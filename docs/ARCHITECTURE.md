@@ -30,13 +30,13 @@ Pour l'arborescence du dépôt et la trajectoire d'évolution par phase, voir [A
 
 ---
 
-## ADR-03 — Isolation du fournisseur de vols par Adapter (pivot post-fermeture Amadeus Self-Service)
-* **Besoin fonctionnel / EPIC lié :** `EPIC-F1` & `EPIC-F2` (données de vols réelles ou sandbox fiables) → `EPIC-T2`.
+## ADR-03 — Isolation du fournisseur de vols par Adapter (Duffel API v2 + Stub local)
+* **Besoin fonctionnel / EPIC lié :** `EPIC-F1` & `EPIC-F2` (données de vols fiables sans coupler le métier à un fournisseur) → `EPIC-T2` ([PRD-F1.md](prd/PRD-F1.md)).
 * **Contexte clé :** Le portail **Amadeus for Developers Self-Service** (tier gratuit) a été **définitivement fermé le 17 juillet 2026** (accès désormais uniquement Enterprise sur contrat + accréditation IATA).
-* **Décision :** Définir une interface métier `FlightProvider` dans le back-end et isoler tout fournisseur externe derrière un **Adapter** (`com.tripmint.client.<fournisseur>`) + un stub/mock pour les tests/CI. En V1, le choix se porte sur **Duffel API (Test Mode 100 % gratuit, illimité)** ou **SerpApi (Google Flights, 250 recherches/mois réelles)** — décision actée dans `PRD-F1.md` (`US-T05`).
+* **Décision :** Définir une interface métier `FlightProvider` côté back-end et isoler **Duffel API v2 (Test Mode, 100 % gratuit et illimité, sans CB)** derrière un **Adapter** (`com.tripmint.client.duffel`), complété par un `StubFlightProvider` déterministe pour les tests, la CI et le dev hors ligne (`FLIGHT_PROVIDER_TYPE=stub|duffel`).
 * **Faiblesses & Compromis :**
-  * Duffel Test Mode fournit des tarifs simulés (non réels) ; SerpApi fournit de vrais prix mais avec un quota mensuel très bas (250 appels/mois, vite consommé par les dates flexibles de `EPIC-F2`).
-  * Ajouter une couche Adapter ajoute un mapping supplémentaire (léger, mais justifié ici par un fait concret : un fournisseur externe peut disparaître !).
+  * Duffel Test Mode retourne des tarifs simulés (*Duffel Airways* `ZZ`) et non des prix publics live (en mode live : \$0,005/recherche sans réservation).
+  * La couche Adapter ajoute un mapping supplémentaire, mais le pivot post-fermeture d'Amadeus prouve concrètement son intérêt (principe SOLID — *Dependency Inversion*).
 * **Condition de révision / EPIC technique :** **`EPIC-T6` (`US-T18`)** étendra ce contrat en pattern **Strategy** (`TransportProvider` / `StayProvider`) pour supporter train et hébergement (`EPIC-F4`).
 
 ---

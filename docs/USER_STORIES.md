@@ -48,7 +48,7 @@ Aucune fonctionnalité n'est codée « par la technique ». Chaque livraison sui
 
 | EPIC | Jalon | Parcours | Objectif métier | Priorité | Charge | PRD | Statut |
 | :--- | :---: | :---: | :--- | :---: | :---: | :---: | :--- |
-| **EPIC-F1** | **V1** | P1 | Trouver le vol le moins cher sur des dates fixes | `P0` | `L` | `docs/prd/PRD-F1.md` *(à rédiger)* | ⚪ À cadrer (Prochaine étape) |
+| **EPIC-F1** | **V1** | P1 | Trouver le vol le moins cher sur des dates fixes | `P0` | `L` | [PRD-F1.md](prd/PRD-F1.md) | 🟡 PRD validée (prête pour implémentation) |
 | **EPIC-F2** | **V1** | P2 | Explorer les meilleurs créneaux sur dates flexibles selon un budget | `P1` | `L` | `docs/prd/PRD-F2.md` *(à rédiger)* | ⚪ À faire |
 | **EPIC-F3** | **V2** | P3 | Suivre l'évolution des prix, gérer son compte et recevoir des alertes | `P1` | `L` | `docs/prd/PRD-F3.md` *(V2)* | ⚪ Planifié |
 | **EPIC-F4** | **V3** | P4 | Comparer plusieurs modes de transport (train/avion) et l'hébergement | `P2` | `L` | `docs/prd/PRD-F4.md` *(V3)* | ⚪ Planifié |
@@ -61,10 +61,10 @@ Aucune fonctionnalité n'est codée « par la technique ». Chaque livraison sui
 
 | ID | User Story fonctionnelle | Priorité | Charge | Statut |
 | :--- | :--- | :---: | :---: | :--- |
-| **US-F01** | **En tant que** voyageur, **je veux** saisir une ville/aéroport de départ, une destination, une date aller (et retour optionnelle) et le nombre de passagers, **afin de** consulter les vols disponibles triés du moins cher au plus cher. | `P0` | `M` | ⚪ À faire |
-| **US-F02** | **En tant que** voyageur soucieux de mon budget, **je veux** indiquer un plafond budgétaire optionnel, **afin de** ne voir que les offres compatibles avec mon budget (ou être informé clairement si aucune ne convient). | `P0` | `S` | ⚪ À faire |
-| **US-F03** | **En tant que** voyageur, **je veux** ouvrir le détail d'une offre (compagnie, horaires, durée totale, nombre et lieux d'escales, prix total), **afin de** décider si l'itinéraire me convient. | `P0` | `S` | ⚪ À faire |
-| **US-F04** | **En tant que** voyageur, **je veux** avoir un retour clair pendant le chargement, en cas de critères invalides, d'absence de vols ou d'indisponibilité temporaire d'un partenaire, **afin de** savoir quoi corriger ou réessayer. | `P0` | `S` | ⚪ À faire |
+| **US-F01** | **En tant que** voyageur, **je veux** saisir une ville/aéroport de départ, une destination, une date aller (et retour optionnelle) et le nombre de passagers, **afin de** consulter les vols disponibles triés du moins cher au plus cher. | `P0` | `M` | 🟡 Cadrée (`PRD-F1`) |
+| **US-F02** | **En tant que** voyageur soucieux de mon budget, **je veux** indiquer un plafond budgétaire optionnel, **afin de** ne voir que les offres compatibles avec mon budget (ou être informé clairement si aucune ne convient). | `P0` | `S` | 🟡 Cadrée (`PRD-F1`) |
+| **US-F03** | **En tant que** voyageur, **je veux** ouvrir le détail d'une offre (compagnie, horaires, durée totale, nombre et lieux d'escales, prix total), **afin de** décider si l'itinéraire me convient. | `P0` | `S` | 🟡 Cadrée (`PRD-F1`) |
+| **US-F04** | **En tant que** voyageur, **je veux** avoir un retour clair pendant le chargement, en cas de critères invalides, d'absence de vols ou d'indisponibilité temporaire d'un partenaire, **afin de** savoir quoi corriger ou réessayer. | `P0` | `S` | 🟡 Cadrée (`PRD-F1`) |
 
 ---
 
@@ -105,8 +105,8 @@ Aucune fonctionnalité n'est codée « par la technique ». Chaque livraison sui
 
 | EPIC Tech | Jalon | Sert l'EPIC Fonctionnelle | Objectif technique | Priorité | Charge | Statut |
 | :--- | :---: | :---: | :--- | :---: | :---: | :--- |
-| **EPIC-T1** | **V1** | Socle commun | Monorepo Spring MVC, Flyway, H2/PostgreSQL Docker, Angular 22+, Conventions & CI | `P0` | `L` | ✅ **Mergé (`develop`, PR `#4`)** *(ajustements en cours sur `chore/refactor-docs-and-conventions`)* |
-| **EPIC-T2** | **V1** | `EPIC-F1` | PRD, contrats API, connecteur vols (Adapter), API dates fixes, transactions & UI Angular | `P0` | `L` | ⚪ À faire *(après rédaction `PRD-F1.md`)* |
+| **EPIC-T1** | **V1** | Socle commun | Monorepo Spring MVC, Flyway, H2/PostgreSQL Docker, Angular 22+, Conventions & CI | `P0` | `L` | ✅ **Mergé (`develop`, PR `#4`)** *(ajustements prêts sur `chore/refactor-docs-and-conventions`)* |
+| **EPIC-T2** | **V1** | `EPIC-F1` | PRD, contrats API, connecteur vols (**Duffel v2** + Stub / Adapter), API dates fixes, transactions & UI Angular | `P0` | `L` | 🟡 En cours (`US-T05` validée) |
 | **EPIC-T3** | **V1** | `EPIC-F2` | Moteur combinatoire dates flexibles, rate-limit/cache, UI flexibles & release V1 | `P1` | `M` | ⚪ À faire *(après `EPIC-T2`)* |
 | **EPIC-T4** | **V2** | Audit Qualité & CI | Tests E2E **Playwright**, analyse **SonarQube**, **Testcontainers** PostgreSQL 18 | `P1` | `M` | ⚪ Planifié *(issu de l'audit `ARCHITECTURE.md`)* |
 | **EPIC-T5** | **V2** | `EPIC-F3` | Historisation SQL (Window Functions), Auth JWT, alertes & CD PostgreSQL `prod` | `P1` | `L` | ⚪ Planifié |
@@ -119,21 +119,21 @@ Aucune fonctionnalité n'est codée « par la technique ». Chaque livraison sui
 | ID | User Story technique | Issue GitHub | Charge | Statut |
 | :--- | :--- | :---: | :---: | :--- |
 | **US-T01** | Configuration Git (`develop`/`main`), `.gitignore`, `.env.example`, `AGENTS.md`, doc structurée et CI GitHub Actions | `#1` | `S` | ✅ Fait *(protections branches GitHub à confirmer)* |
-| **US-T02** | Environnement local PostgreSQL 18 isolé dans `backend/docker-compose.yml` (volume `/var/lib/postgresql`, `pg_isready`, validation `prod`) | `#2` | `S` | ✅ Fait *(déplacement dans `backend/` sur branche courante)* |
-| **US-T03** | Socle Back-end Spring MVC (Java 25, Spring Boot 4.1.2, Flyway `V1__init.sql`, H2/PostgreSQL, `/api/v1/health`, `exception/GlobalExceptionHandler`) | `#3` | `M` | ✅ Fait *(cleanup `exception/` & `package-info` sur branche courante)* |
+| **US-T02** | Environnement local PostgreSQL 18 isolé dans `backend/docker-compose.yml` (volume `/var/lib/postgresql`, `pg_isready`, validation `prod`) | `#2` | `S` | ✅ Fait |
+| **US-T03** | Socle Back-end Spring MVC (Java 25, Spring Boot 4.1.2, Flyway `V1__init.sql`, H2/PostgreSQL, `/api/v1/health`, `exception/GlobalExceptionHandler`) | `#3` | `M` | ✅ Fait |
 | **US-T04** | Socle Front-end Angular 22.3 Standalone Zoneless / Signals, SCSS, strict, proxy `/api`, Vitest | — | `S` | ✅ Fait |
 
 ---
 
 ### EPIC-T2 — Implémentation Technique de `EPIC-F1` (Vols dates fixes) *(V1 · P0)*
 
-> **Prérequis strict :** rédiger et valider `docs/prd/PRD-F1.md` + diagrammes `docs/uml/` avant de démarrer `US-T06`.
+> **Prérequis strict :** valider [docs/prd/PRD-F1.md](prd/PRD-F1.md) + [docs/uml/epic-f1-flight-search.md](uml/epic-f1-flight-search.md) avant de démarrer `US-T06`.
 
 | ID | User Story technique | Sert | Charge | Statut |
 | :--- | :--- | :---: | :---: | :--- |
-| **US-T05** | Rédiger `docs/prd/PRD-F1.md` (règles métier, cas d'erreur, contrats JSON `/api/v1/flights/search`), diagramme de séquence UML (`docs/uml/`) et acter le fournisseur de vols (**Duffel Test Mode** ou **SerpApi**, en remplacement d'Amadeus Self-Service fermé en juillet 2026) | `US-F01`→`F04` | `S` | ⚪ À faire |
-| **US-T06** | Implémenter l'interface `FlightProvider` et son **Adapter** HTTP (`RestClient`, `com.tripmint.client.<fournisseur>`) + stub/mock pour tests/CI + gestion timeouts/erreurs fournisseur | `US-F01`, `US-F04` | `M` | ⚪ À faire |
-| **US-T07** | Implémenter l'endpoint REST `/api/v1/flights/search` (`@Valid`, filtrage budget, tri prix, journalisation `search_logs` en transaction courte hors appel HTTP) + tests unitaires & MockMvc | `US-F01`, `US-F02`, `US-F04` | `M` | ⚪ À faire |
+| **US-T05** | Rédiger [PRD-F1.md](prd/PRD-F1.md) (règles métier, cas d'erreur, contrats JSON `POST /api/v1/flights/search`), diagrammes UML ([epic-f1-flight-search.md](uml/epic-f1-flight-search.md)) et acter le fournisseur **Duffel API v2 (Test Mode) + Stub local** | `US-F01`→`F04` | `S` | ✅ Fait |
+| **US-T06** | Implémenter l'interface `FlightProvider`, l'**Adapter** `DuffelFlightAdapter` (`RestClient`, `com.tripmint.client.duffel`) + `StubFlightProvider` pour tests/CI + gestion timeouts/erreurs fournisseur | `US-F01`, `US-F04` | `M` | ⚪ À faire |
+| **US-T07** | Implémenter `POST /api/v1/flights/search` (`@Valid`, filtrage budget, tri prix/durée, migration `V2__extend_search_logs.sql`, journalisation en `@Transactional` courte hors appel HTTP) + tests unitaires & MockMvc | `US-F01`, `US-F02`, `US-F04` | `M` | ⚪ À faire |
 | **US-T08** | Implémenter l'interface Angular de `EPIC-F1` (service HTTP, formulaire Reactive Forms typé, état Signals, liste triée, vue détail itinéraire, états chargement/vide/erreur) + tests Vitest | `US-F01`→`F04` | `M` | ⚪ À faire |
 
 ---
