@@ -35,5 +35,5 @@ Ce dossier regroupe l'ensemble de la documentation vivante du projet. Chaque fic
 | **[ARCHITECTURE.md](ARCHITECTURE.md)** | Décisions d'architecture (**ADR**) rattachées aux besoins fonctionnels et EPICs techniques + faiblesses/compromis | À chaque décision structurante ou changement de fournisseur/stack |
 | **[ArchitectureRoadMap.md](ArchitectureRoadMap.md)** | Arborescence du monorepo et évolution cible par phase (V1 → V2 → V3 → Phase 4) | Lorsqu'un dossier/module structurant évolue ou qu'une phase est franchie |
 | **[TECHNICAL_TARGETS.md](TECHNICAL_TARGETS.md)** | Objectifs d'apprentissage & sujets techniques ciblés (SQL, Patterns, Playwright, SonarQube, K8s…) | À chaque jalon ou compétence validée |
-| `docs/prd/` *(à créer dès `EPIC-F1`)* | Product Requirements Documents (`PRD-F1.md`, …) et contrats JSON `/api/v1/*` | Avant de découper/coder une EPIC technique |
-| `docs/uml/` *(à créer dès `EPIC-F1`)* | Diagrammes UML (Mermaid / PlantUML) : séquences, cas d'utilisation, MCD/MLD | En parallèle des PRD et des migrations Flyway |
+| **[prd/PRD-F1.md](prd/PRD-F1.md)** | PRD & contrats JSON de `EPIC-F1` (recherche de vols à dates fixes, Duffel v2 + Stub) | Avant de coder `EPIC-T2`, et à chaque évolution de contrat API |
+| **[uml/epic-f1-flight-search.md](uml/epic-f1-flight-search.md)** | Diagrammes UML Mermaid (séquence, classes Adapter, ERD `search_logs` V1→V2) | En parallèle des PRD et des migrations Flyway |
