@@ -1,0 +1,57 @@
+<div class="detail-backdrop" role="dialog" aria-modal="true" aria-labelledby="offer-detail-title">
+  <div class="detail-panel">
+    <header class="detail-header">
+      <div>
+        <span class="provider-pill">{{ offer().provider }}</span>
+        <h2 id="offer-detail-title">{{ offer().airlineName }} ({{ offer().airlineCode }})</h2>
+        @if (formatExpiry(offer().expiresAt); as expiry) {
+          <p class="expiry">Tarif valable jusqu'au {{ expiry }}</p>
+        }
+      </div>
+      <div class="header-right">
+        <strong class="detail-price">{{ formatPrice(offer().totalAmount, offer().currency) }}</strong>
+        <button type="button" class="tm-btn tm-btn-secondary close-btn" (click)="closed.emit()" aria-label="Fermer le détail">
+          Fermer ✕
+        </button>
+      </div>
+    </header>
+
+    <div class="slices-list">
+      @for (slice of offer().slices; track $index) {
+        <section class="slice-card">
+          <div class="slice-head">
+            <span class="direction-badge">
+              {{ slice.direction === 'OUTBOUND' ? 'Aller' : 'Retour' }}
+            </span>
+            <strong>{{ slice.origin }} → {{ slice.destination }}</strong>
+            <span class="slice-meta">
+              {{ formatShortDate(slice.departureAt) }} · {{ formatDuration(slice.durationMinutes) }} · {{ stopsLabel(slice.stops) }}
+            </span>
+          </div>
+
+          <ol class="segments">
+            @for (seg of slice.segments; track seg.flightNumber + seg.departureAt) {
+              <li class="segment-item">
+                <div class="segment-times">
+                  <span class="time">{{ formatTime(seg.departureAt) }}</span>
+                  <span class="iata">{{ seg.origin }}</span>
+                  <span class="arrow">→</span>
+                  <span class="time">{{ formatTime(seg.arrivalAt) }}</span>
+                  <span class="iata">{{ seg.destination }}</span>
+                </div>
+                <div class="segment-info">
+                  <span class="flight-no">Vol {{ seg.flightNumber }}</span>
+                  <span>Durée : {{ formatDuration(seg.durationMinutes) }}</span>
+                  <span>Commercialisé par {{ seg.marketingCarrierName }}</span>
+                  @if (seg.operatingCarrierName && seg.operatingCarrierName !== seg.marketingCarrierName) {
+                    <span class="operating">Opéré par {{ seg.operatingCarrierName }}</span>
+                  }
+                </div>
+              </li>
+            }
+          </ol>
+        </section>
+      }
+    </div>
+  </div>
+</div>
