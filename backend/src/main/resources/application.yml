@@ -11,3 +11,13 @@ spring:
 
 server:
   port: ${SERVER_PORT:8080}
+
+tripmint:
+  flight-provider:
+    type: ${FLIGHT_PROVIDER_TYPE:stub}
+  duffel:
+    base-url: ${DUFFEL_BASE_URL:https://api.duffel.com}
+    access-token: ${DUFFEL_ACCESS_TOKEN:}
+    connect-timeout: 3s
+    read-timeout: 12s
+    supplier-timeout-ms: 10000
