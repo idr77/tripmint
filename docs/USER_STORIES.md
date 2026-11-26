@@ -133,7 +133,7 @@ Aucune fonctionnalité n'est codée « par la technique ». Chaque livraison sui
 | :--- | :--- | :---: | :---: | :--- |
 | **US-T05** | Rédiger [PRD-F1.md](prd/PRD-F1.md) (règles métier, cas d'erreur, contrats JSON `POST /api/v1/flights/search`), diagrammes UML ([epic-f1-flight-search.md](uml/epic-f1-flight-search.md)) et acter le fournisseur **Duffel API v2 (Test Mode) + Stub local** | `US-F01`→`F04` | `S` | ✅ Fait |
 | **US-T06** | Implémenter l'interface `FlightProvider`, l'**Adapter** `DuffelFlightAdapter` (`RestClient`, `com.tripmint.client.duffel`) + `StubFlightProvider` pour tests/CI + gestion timeouts/erreurs fournisseur | `US-F01`, `US-F04` | `M` | ✅ Fait |
-| **US-T07** | Implémenter `POST /api/v1/flights/search` (`@Valid`, filtrage budget, tri prix/durée, migration `V2__extend_search_logs.sql`, journalisation en `@Transactional` courte hors appel HTTP) + tests unitaires & MockMvc | `US-F01`, `US-F02`, `US-F04` | `M` | ⚪ À faire |
+| **US-T07** | Implémenter `POST /api/v1/flights/search` (`@Valid`, filtrage budget, tri prix/durée, migration `V2__extend_search_logs.sql`, journalisation en `@Transactional` courte hors appel HTTP) + tests unitaires & MockMvc | `US-F01`, `US-F02`, `US-F04` | `M` | ✅ Fait |
 | **US-T08** | Implémenter l'interface Angular de `EPIC-F1` (service HTTP, formulaire Reactive Forms typé, état Signals, liste triée, vue détail itinéraire, états chargement/vide/erreur) + tests Vitest | `US-F01`→`F04` | `M` | ⚪ À faire |
 
 ---
