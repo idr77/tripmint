@@ -1,0 +1,291 @@
+.search-card {
+  padding: 1.5rem;
+  border-radius: var(--tm-radius);
+  background: var(--tm-surface);
+  border: 1px solid var(--tm-border);
+  box-shadow: var(--tm-shadow);
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr));
+  gap: 1rem;
+  align-items: start;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+
+  label {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--tm-text-muted);
+  }
+
+  input,
+  select {
+    width: 100%;
+    padding: 0.58rem 0.72rem;
+    border: 1px solid var(--tm-border);
+    border-radius: 0.55rem;
+    background: var(--tm-surface);
+    color: var(--tm-text);
+  }
+
+  input[maxlength='3'] {
+    text-transform: uppercase;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+  }
+}
+
+.swap-cell {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-top: 1.55rem;
+}
+
+.swap-btn {
+  padding: 0.55rem 0.85rem;
+}
+
+.field-error {
+  color: var(--tm-error-text);
+  font-size: 0.78rem;
+}
+
+.form-footer {
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--tm-border);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.presets {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.presets-label {
+  font-size: 0.82rem;
+  color: var(--tm-text-muted);
+}
+
+.preset-chip {
+  padding: 0.3rem 0.65rem;
+  border: 1px solid var(--tm-border);
+  border-radius: 999px;
+  background: var(--tm-surface-muted);
+  color: var(--tm-text);
+  font-size: 0.8rem;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    border-color: var(--tm-primary);
+    color: var(--tm-primary-dark);
+  }
+}
+
+.state-card {
+  margin-top: 1.5rem;
+  padding: 2rem;
+  border-radius: var(--tm-radius);
+  background: var(--tm-surface);
+  border: 1px solid var(--tm-border);
+  text-align: center;
+
+  h2 {
+    margin: 0 0 0.5rem;
+    font-size: 1.2rem;
+  }
+
+  p {
+    margin: 0 0 1rem;
+    color: var(--tm-text-muted);
+  }
+}
+
+.state-budget {
+  background: var(--tm-warn-bg);
+  border-color: var(--tm-warn-border);
+
+  h2 {
+    color: var(--tm-warn-text);
+  }
+}
+
+.state-error {
+  background: var(--tm-error-bg);
+  border-color: var(--tm-error-border);
+
+  h2 {
+    color: var(--tm-error-text);
+  }
+}
+
+.api-errors {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 1rem;
+  color: var(--tm-error-text);
+  font-size: 0.9rem;
+}
+
+.spinner {
+  width: 2.25rem;
+  height: 2.25rem;
+  margin: 0 auto 0.75rem;
+  border: 3px solid var(--tm-primary-soft);
+  border-top-color: var(--tm-primary);
+  border-radius: 50%;
+  animation: spin 0.75s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.results-section {
+  margin-top: 1.5rem;
+}
+
+.results-summary {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.9rem;
+}
+
+.muted,
+.meta {
+  color: var(--tm-text-muted);
+  font-size: 0.85rem;
+}
+
+.provider-badge {
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  background: var(--tm-accent-soft);
+  color: var(--tm-accent);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.offers-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.offer-card {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.1rem 1.2rem;
+  border-radius: var(--tm-radius);
+  background: var(--tm-surface);
+  border: 1px solid var(--tm-border);
+  cursor: pointer;
+
+  &:hover {
+    border-color: var(--tm-primary);
+    box-shadow: var(--tm-shadow);
+  }
+}
+
+.offer-main {
+  flex: 1 1 24rem;
+}
+
+.airline,
+.slice-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.8rem;
+}
+
+.airline {
+  margin-bottom: 0.6rem;
+}
+
+.airline-code {
+  padding: 0.15rem 0.45rem;
+  border-radius: 0.35rem;
+  background: var(--tm-surface-muted);
+  border: 1px solid var(--tm-border);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.airline-name {
+  font-weight: 600;
+}
+
+.slices {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.slice-row {
+  font-size: 0.92rem;
+}
+
+.dir {
+  min-width: 3.2rem;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--tm-text-muted);
+  text-transform: uppercase;
+}
+
+.stops {
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  background: var(--tm-warn-bg);
+  color: var(--tm-warn-text);
+  font-size: 0.76rem;
+  font-weight: 600;
+
+  &.direct {
+    background: var(--tm-primary-soft);
+    color: var(--tm-primary-dark);
+  }
+}
+
+.offer-price-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.5rem;
+}
+
+.price {
+  font-size: 1.35rem;
+  color: var(--tm-primary-dark);
+}
+
+.detail-btn {
+  padding: 0.45rem 0.85rem;
+  font-size: 0.85rem;
+}
