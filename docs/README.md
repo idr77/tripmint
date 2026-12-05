@@ -1,8 +1,39 @@
-# Documentation TripMint
+# Documentation — TripMint
 
-Ce dossier centralise la conception, le pilotage projet et les décisions techniques de **TripMint** :
+Ce dossier regroupe l'ensemble de la documentation vivante du projet. Chaque fichier a une **responsabilité unique** pour éviter la duplication et faciliter la navigation (humains et agents IA).
 
-* [USER_STORIES.md](USER_STORIES.md) : suivi type **JIRA** (**EPICs**, **User Stories**, critères d'acceptation, statuts et journal des commits) — mis à jour à chaque commit.
-* [ARCHITECTURE.md](ARCHITECTURE.md) : décisions d'architecture (ADR), **faiblesses & compromis**, règles erreurs/transactions, comparatif Angular Signals vs historique, analyse MongoDB/Spark et cible Playwright/SonarQube/Kubernetes.
-* **Diagrammes UML & MCD** *(à venir — US-05)* : séquences, cas d'utilisation et modèle de données en lien avec Flyway.
-* **Contrats JSON / OpenAPI** *(à venir — US-05)* : spécification des endpoints exposés sous `/api/v1/*`.
+---
+
+## Cartographie & Liens entre Documentations
+
+```text
+[README.md]  (Entrée rapide & commandes)
+     │
+     ├──► [AGENTS.md]                    (Règles IA, principes code, stratégie tests, workflow)
+     │
+     └──► [docs/README.md]               (Ce hub)
+               │
+               ├──► [USER_STORIES.md]           (1. EPICs Fonctionnels → US Fonctionnelles → EPICs/US Techniques)
+               │         │
+               │         ├──► docs/prd/         (2. PRD & Contrats API JSON par EPIC fonctionnel — à venir)
+               │         ├──► docs/uml/         (3. Diagrammes UML : séquences, cas d'utilisation, MCD — à venir)
+               │         └──► [COMMIT_LOG.md]   (Suivi chronologique des commits liés aux US)
+               │
+               ├──► [ARCHITECTURE.md]           (4. ADRs déduits du fonctionnel, faiblesses & compromis)
+               ├──► [ArchitectureRoadMap.md]    (5. Structure du dépôt & trajectoire d'évolution V1 → Phase 4)
+               └──► [TECHNICAL_TARGETS.md]      (6. Cibles techniques & compétences à travailler)
+```
+
+---
+
+## Index des Fichiers
+
+| Fichier / Dossier | Contenu | Quand le mettre à jour |
+| :--- | :--- | :--- |
+| **[USER_STORIES.md](USER_STORIES.md)** | EPICs fonctionnels, EPICs techniques, User Stories, priorités (`P0`–`P2`), charges (`S`/`M`/`L`) et statuts | À chaque création, avancement ou clôture d'une US |
+| **[COMMIT_LOG.md](COMMIT_LOG.md)** | Journal chronologique des commits reliés aux EPICs / US | **À chaque commit** |
+| **[ARCHITECTURE.md](ARCHITECTURE.md)** | Décisions d'architecture (**ADR**) rattachées aux besoins fonctionnels et EPICs techniques + faiblesses/compromis | À chaque décision structurante ou changement de fournisseur/stack |
+| **[ArchitectureRoadMap.md](ArchitectureRoadMap.md)** | Arborescence du monorepo et évolution cible par phase (V1 → V2 → V3 → Phase 4) | Lorsqu'un dossier/module structurant évolue ou qu'une phase est franchie |
+| **[TECHNICAL_TARGETS.md](TECHNICAL_TARGETS.md)** | Objectifs d'apprentissage & sujets techniques ciblés (SQL, Patterns, Playwright, SonarQube, K8s…) | À chaque jalon ou compétence validée |
+| **[prd/PRD-F1.md](prd/PRD-F1.md)** | PRD & contrats JSON de `EPIC-F1` (recherche de vols à dates fixes, Duffel v2 + Stub) | Avant de coder `EPIC-T2`, et à chaque évolution de contrat API |
+| **[uml/epic-f1-flight-search.md](uml/epic-f1-flight-search.md)** | Diagrammes UML Mermaid (séquence, classes Adapter, ERD `search_logs` V1→V2) | En parallèle des PRD et des migrations Flyway |

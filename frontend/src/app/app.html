@@ -1,9 +1,13 @@
-<main class="home">
-  <section class="hero">
-    <span class="badge">V1 — Socle prêt</span>
-    <h1>{{ appName() }}</h1>
+<div class="app-shell">
+  <header class="app-header">
+    <div class="brand">
+      <span class="badge">V1 · Dates fixes</span>
+      <h1>{{ appName() }}</h1>
+    </div>
     <p class="tagline">{{ tagline() }}</p>
-  </section>
+  </header>
 
-  <router-outlet />
-</main>
+  <main class="app-content">
+    <router-outlet />
+  </main>
+</div>
