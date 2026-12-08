@@ -49,7 +49,7 @@ Aucune fonctionnalité n'est codée « par la technique ». Chaque livraison sui
 | EPIC | Jalon | Parcours | Objectif métier | Priorité | Charge | PRD | Statut |
 | :--- | :---: | :---: | :--- | :---: | :---: | :---: | :--- |
 | **EPIC-F1** | **V1** | P1 | Trouver le vol le moins cher sur des dates fixes | `P0` | `L` | [PRD-F1.md](prd/PRD-F1.md) | ✅ Implémentée (`feature/epic-f1-flight-search`) |
-| **EPIC-F2** | **V1** | P2 | Explorer les meilleurs créneaux sur dates flexibles selon un budget | `P1` | `L` | `docs/prd/PRD-F2.md` *(à rédiger)* | ⚪ À faire |
+| **EPIC-F2** | **V1** | P2 | Explorer les meilleurs créneaux sur dates flexibles selon un budget | `P1` | `L` | [PRD-F2.md](prd/PRD-F2.md) | 🟡 PRD prêt pour revue |
 | **EPIC-F3** | **V2** | P3 | Suivre l'évolution des prix, gérer son compte et recevoir des alertes | `P1` | `L` | `docs/prd/PRD-F3.md` *(V2)* | ⚪ Planifié |
 | **EPIC-F4** | **V3** | P4 | Comparer plusieurs modes de transport (train/avion) et l'hébergement | `P2` | `L` | `docs/prd/PRD-F4.md` *(V3)* | ⚪ Planifié |
 
@@ -140,7 +140,7 @@ Aucune fonctionnalité n'est codée « par la technique ». Chaque livraison sui
 
 ### EPIC-T3 — Implémentation Technique de `EPIC-F2` (Dates flexibles & Release V1) *(V1 · P1)*
 
-> **Prérequis strict :** `EPIC-T2` terminée + `docs/prd/PRD-F2.md` validé.
+> **Prérequis strict :** `EPIC-T2` terminée + [docs/prd/PRD-F2.md](prd/PRD-F2.md) validé ([UML](uml/epic-f2-flexible-search.md)).
 
 | ID | User Story technique | Sert | Charge | Statut |
 | :--- | :--- | :---: | :---: | :--- |

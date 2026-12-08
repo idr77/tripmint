@@ -37,3 +37,5 @@ Ce dossier regroupe l'ensemble de la documentation vivante du projet. Chaque fic
 | **[TECHNICAL_TARGETS.md](TECHNICAL_TARGETS.md)** | Objectifs d'apprentissage & sujets techniques ciblés (SQL, Patterns, Playwright, SonarQube, K8s…) | À chaque jalon ou compétence validée |
 | **[prd/PRD-F1.md](prd/PRD-F1.md)** | PRD & contrats JSON de `EPIC-F1` (recherche de vols à dates fixes, Duffel v2 + Stub) | Avant de coder `EPIC-T2`, et à chaque évolution de contrat API |
 | **[uml/epic-f1-flight-search.md](uml/epic-f1-flight-search.md)** | Diagrammes UML Mermaid (séquence, classes Adapter, ERD `search_logs` V1→V2) | En parallèle des PRD et des migrations Flyway |
+| **[prd/PRD-F2.md](prd/PRD-F2.md)** | PRD & contrats JSON de `EPIC-F2` (recherche à dates flexibles, Decorator cache, résilience) | Avant de coder `EPIC-T3`, et à chaque évolution de contrat API |
+| **[uml/epic-f2-flexible-search.md](uml/epic-f2-flexible-search.md)** | Diagrammes UML Mermaid de `EPIC-F2` (séquence flexible + Pattern Decorator `CachingFlightProvider`) | En parallèle de `PRD-F2.md` et de la migration Flyway `V3` |
