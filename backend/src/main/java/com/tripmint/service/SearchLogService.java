@@ -1,8 +1,11 @@
 package com.tripmint.service;
 
+import com.tripmint.model.FlexibleFlightSearchRequest;
 import com.tripmint.model.FlightSearchRequest;
 import com.tripmint.model.SearchLog;
+import com.tripmint.model.SearchMode;
 import com.tripmint.repository.SearchLogRepository;
+import java.math.BigDecimal;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -16,7 +19,11 @@ public class SearchLogService {
 	}
 
 	@Transactional
-	public SearchLog recordSearch(FlightSearchRequest request, int resultsCount, String provider) {
+	public SearchLog recordSearch(
+			FlightSearchRequest request,
+			int resultsCount,
+			BigDecimal cheapestPrice,
+			String provider) {
 		SearchLog logEntry = new SearchLog(
 				request.origin(),
 				request.destination(),
@@ -25,7 +32,31 @@ public class SearchLogService {
 				request.passengers(),
 				request.maxBudget(),
 				resultsCount,
-				provider);
+				provider,
+				SearchMode.FIXED,
+				null,
+				cheapestPrice);
+		return searchLogRepository.save(logEntry);
+	}
+
+	@Transactional
+	public SearchLog recordFlexibleSearch(
+			FlexibleFlightSearchRequest request,
+			int resultsCount,
+			BigDecimal cheapestPrice,
+			String provider) {
+		SearchLog logEntry = new SearchLog(
+				request.origin(),
+				request.destination(),
+				request.windowStartDate(),
+				request.windowEndDate(),
+				request.passengers(),
+				request.maxBudget(),
+				resultsCount,
+				provider,
+				SearchMode.FLEXIBLE,
+				request.stayDurationDays(),
+				cheapestPrice);
 		return searchLogRepository.save(logEntry);
 	}
 }
