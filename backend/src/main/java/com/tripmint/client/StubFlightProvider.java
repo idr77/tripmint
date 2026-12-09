@@ -10,6 +10,7 @@ import com.tripmint.model.SliceDirection;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Clock;
+import java.time.DayOfWeek;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -17,10 +18,11 @@ import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 
-@Component
+@Component("rawFlightProvider")
 @ConditionalOnProperty(
 		name = "tripmint.flight-provider.type",
 		havingValue = "stub",
@@ -28,6 +30,12 @@ import org.springframework.stereotype.Component;
 public class StubFlightProvider implements FlightProvider {
 
 	private static final String PROVIDER_NAME = "stub";
+	private static final Map<String, List<String>> CITY_AIRPORTS = Map.of(
+			"PAR", List.of("ORY", "CDG"),
+			"LON", List.of("LGW", "LHR"),
+			"MIL", List.of("MXP", "LIN"),
+			"ROM", List.of("FCO", "CIA"),
+			"NYC", List.of("EWR", "JFK"));
 
 	private final Clock clock;
 
@@ -52,6 +60,7 @@ public class StubFlightProvider implements FlightProvider {
 		boolean roundTrip = request.returnDate() != null;
 		BigDecimal multiplier = BigDecimal.valueOf(request.passengers())
 				.multiply(cabinMultiplier(request.cabinClass()))
+				.multiply(dayOfWeekMultiplier(request.departureDate().getDayOfWeek()))
 				.multiply(roundTrip ? BigDecimal.valueOf(1.75) : BigDecimal.ONE);
 		Instant expiresAt = clock.instant().plus(Duration.ofMinutes(30));
 
@@ -59,18 +68,26 @@ public class StubFlightProvider implements FlightProvider {
 		offers.add(buildDirectOffer(
 				"stub_off_01", "TM", "TripMint Air", "TM104",
 				price(new BigDecimal("89.50"), multiplier),
+				resolveAirport(request.origin(), 0),
+				resolveAirport(request.destination(), 0),
 				request, LocalTime.of(7, 15), 145, expiresAt));
 		offers.add(buildOneStopOffer(
 				"stub_off_02", "EJ", "EuroJet Connect", "EJ221", "EJ418", "MAD",
 				price(new BigDecimal("112.00"), multiplier),
+				resolveAirport(request.origin(), 1),
+				resolveAirport(request.destination(), 1),
 				request, LocalTime.of(9, 40), 105, 65, 95, expiresAt));
 		offers.add(buildDirectOffer(
 				"stub_off_03", "AF", "Air Horizon", "AF812",
 				price(new BigDecimal("142.50"), multiplier),
+				resolveAirport(request.origin(), 1),
+				resolveAirport(request.destination(), 0),
 				request, LocalTime.of(13, 20), 135, expiresAt));
 		offers.add(buildDirectOffer(
 				"stub_off_04", "TP", "Atlantic Wings", "TP439",
 				price(new BigDecimal("215.00"), multiplier),
+				resolveAirport(request.origin(), 0),
+				resolveAirport(request.destination(), 1),
 				request, LocalTime.of(18, 5), 130, expiresAt));
 
 		return List.copyOf(offers);
@@ -82,6 +99,8 @@ public class StubFlightProvider implements FlightProvider {
 			String airlineName,
 			String flightNumber,
 			BigDecimal totalAmount,
+			String resolvedOrigin,
+			String resolvedDestination,
 			FlightSearchRequest request,
 			LocalTime departureTime,
 			int durationMinutes,
@@ -89,8 +108,8 @@ public class StubFlightProvider implements FlightProvider {
 		List<FlightSlice> slices = new ArrayList<>();
 		slices.add(directSlice(
 				SliceDirection.OUTBOUND,
-				request.origin(),
-				request.destination(),
+				resolvedOrigin,
+				resolvedDestination,
 				request.departureDate(),
 				departureTime,
 				durationMinutes,
@@ -101,8 +120,8 @@ public class StubFlightProvider implements FlightProvider {
 		if (request.returnDate() != null) {
 			slices.add(directSlice(
 					SliceDirection.INBOUND,
-					request.destination(),
-					request.origin(),
+					resolvedDestination,
+					resolvedOrigin,
 					request.returnDate(),
 					departureTime.plusHours(3),
 					durationMinutes + 10,
@@ -130,18 +149,20 @@ public class StubFlightProvider implements FlightProvider {
 			String secondFlightNumber,
 			String layoverAirport,
 			BigDecimal totalAmount,
+			String resolvedOrigin,
+			String resolvedDestination,
 			FlightSearchRequest request,
 			LocalTime departureTime,
 			int firstLegMinutes,
 			int layoverMinutes,
 			int secondLegMinutes,
 			Instant expiresAt) {
-		String hub = resolveLayoverHub(request.origin(), request.destination(), layoverAirport);
+		String hub = resolveLayoverHub(resolvedOrigin, resolvedDestination, layoverAirport);
 		List<FlightSlice> slices = new ArrayList<>();
 		slices.add(oneStopSlice(
 				SliceDirection.OUTBOUND,
-				request.origin(),
-				request.destination(),
+				resolvedOrigin,
+				resolvedDestination,
 				hub,
 				request.departureDate(),
 				departureTime,
@@ -156,8 +177,8 @@ public class StubFlightProvider implements FlightProvider {
 		if (request.returnDate() != null) {
 			slices.add(oneStopSlice(
 					SliceDirection.INBOUND,
-					request.destination(),
-					request.origin(),
+					resolvedDestination,
+					resolvedOrigin,
 					hub,
 					request.returnDate(),
 					departureTime.plusHours(2),
@@ -257,6 +278,26 @@ public class StubFlightProvider implements FlightProvider {
 			return preferredHub;
 		}
 		return !"AMS".equals(origin) && !"AMS".equals(destination) ? "AMS" : "FRA";
+	}
+
+	private static String resolveAirport(String iataCode, int offerIndex) {
+		List<String> airports = CITY_AIRPORTS.get(iataCode);
+		if (airports == null || airports.isEmpty()) {
+			return iataCode;
+		}
+		return airports.get(offerIndex % airports.size());
+	}
+
+	private static BigDecimal dayOfWeekMultiplier(DayOfWeek dayOfWeek) {
+		return switch (dayOfWeek) {
+			case TUESDAY -> new BigDecimal("0.90");
+			case WEDNESDAY -> new BigDecimal("0.92");
+			case MONDAY -> BigDecimal.ONE;
+			case THURSDAY -> new BigDecimal("1.04");
+			case SATURDAY -> new BigDecimal("1.10");
+			case FRIDAY -> new BigDecimal("1.15");
+			case SUNDAY -> new BigDecimal("1.18");
+		};
 	}
 
 	private static BigDecimal cabinMultiplier(CabinClass cabinClass) {

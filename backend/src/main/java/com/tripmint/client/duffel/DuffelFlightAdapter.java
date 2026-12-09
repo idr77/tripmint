@@ -28,7 +28,7 @@ import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestClientResponseException;
 
-@Component
+@Component("rawFlightProvider")
 @ConditionalOnProperty(name = "tripmint.flight-provider.type", havingValue = "duffel")
 public class DuffelFlightAdapter implements FlightProvider {
 

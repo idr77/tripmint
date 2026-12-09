@@ -72,7 +72,7 @@ class FlightSearchServiceTest {
 		assertThat(response.meta().cheapestAvailablePrice()).isEqualByComparingTo("120.00");
 		assertThat(response.meta().provider()).isEqualTo("duffel");
 		assertThat(response.meta().searchedAt()).isEqualTo(FIXED_NOW);
-		verify(searchLogService).recordSearch(request, 3, "duffel");
+		verify(searchLogService).recordSearch(request, 3, new BigDecimal("120.00"), "duffel");
 	}
 
 	@Test
@@ -96,7 +96,7 @@ class FlightSearchServiceTest {
 		assertThat(response.meta().totalReturned()).isZero();
 		assertThat(response.meta().filteredOutByBudget()).isEqualTo(2);
 		assertThat(response.meta().cheapestAvailablePrice()).isEqualByComparingTo("310.00");
-		verify(searchLogService).recordSearch(request, 0, "duffel");
+		verify(searchLogService).recordSearch(request, 0, new BigDecimal("310.00"), "duffel");
 	}
 
 	@Test
@@ -148,7 +148,7 @@ class FlightSearchServiceTest {
 		when(flightProvider.searchFlights(any())).thenReturn(List.of(offer("off_1", "99.00", 130, 0)));
 		doThrow(new RuntimeException("DB connection temporarily unavailable"))
 				.when(searchLogService)
-				.recordSearch(any(), anyInt(), anyString());
+				.recordSearch(any(), anyInt(), any(), anyString());
 
 		FlightSearchRequest request = new FlightSearchRequest(
 				"CDG", "LIS",
@@ -163,7 +163,7 @@ class FlightSearchServiceTest {
 
 		assertThat(response.offers()).hasSize(1);
 		assertThat(response.offers().getFirst().id()).isEqualTo("off_1");
-		verify(searchLogService).recordSearch(request, 1, "duffel");
+		verify(searchLogService).recordSearch(request, 1, new BigDecimal("99.00"), "duffel");
 	}
 
 	private FlightOffer offer(String id, String amount, int durationMinutes, int stops) {

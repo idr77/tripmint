@@ -146,7 +146,7 @@ Aucune fonctionnalité n'est codée « par la technique ». Chaque livraison sui
 
 | ID | User Story technique | Sert | Charge | Statut |
 | :--- | :--- | :---: | :---: | :--- |
-| **US-T09** | Implémenter le moteur combinatoire borné de dates flexibles (`<= 7`), le Decorator `CachingFlightProvider`, le filtrage budget strict, l'enrichissement `StubFlightProvider` (variation jour + codes villes `PAR`), et Flyway `V3__extend_search_logs_for_flexible_search.sql` (`search_mode`, `stay_duration_days`, `cheapest_price`) + tests unitaires & intégration | `US-F05`, `US-F06` | `M` | ⚪ À faire |
+| **US-T09** | Implémenter le moteur combinatoire borné de dates flexibles (`<= 7`), le Decorator `CachingFlightProvider`, le filtrage budget strict, l'enrichissement `StubFlightProvider` (variation jour + codes villes `PAR`), et Flyway `V3__extend_search_logs_for_flexible_search.sql` (`search_mode`, `stay_duration_days`, `cheapest_price`) + tests unitaires & intégration | `US-F05`, `US-F06` | `M` | 🟡 Implémenté (`feature/epic-f2-flexible-search`) |
 | **US-T10** | Ajouter le mode « Dates flexibles » dans Angular (fenêtre retour inclus + aperçu créneaux, suggestions codes villes IATA, aéroport réel, bouton « Voir toutes les offres de cette date ») + tests Vitest + **PR de jalon `develop` → `main` (`v1.0.0`)** | `US-F05`, `US-F06` | `M` | ⚪ À faire |
 
 ---
