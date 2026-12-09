@@ -1,151 +1,404 @@
 <section class="search-card" aria-label="Formulaire de recherche de vols">
-  <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
-    <div class="form-grid">
-      <div class="field">
-        <label for="origin">Départ (IATA)</label>
-        <input
-          id="origin"
-          type="text"
-          formControlName="origin"
-          maxlength="3"
-          placeholder="CDG"
-          autocomplete="off"
-        />
-        @if (form.controls.origin.touched && form.controls.origin.invalid) {
-          <small class="field-error">Code IATA à 3 lettres requis (ex. CDG).</small>
-        }
-      </div>
-
-      <div class="swap-cell">
-        <button
-          type="button"
-          class="tm-btn tm-btn-secondary swap-btn"
-          (click)="swapAirports()"
-          aria-label="Inverser départ et destination"
-          title="Inverser départ et destination"
-        >
-          ⇄
-        </button>
-      </div>
-
-      <div class="field">
-        <label for="destination">Destination (IATA)</label>
-        <input
-          id="destination"
-          type="text"
-          formControlName="destination"
-          maxlength="3"
-          placeholder="LIS"
-          autocomplete="off"
-        />
-        @if (form.controls.destination.touched && form.controls.destination.invalid) {
-          <small class="field-error">Code IATA à 3 lettres requis (ex. LIS).</small>
-        }
-        @if (form.hasError('sameAirport') && (form.controls.destination.touched || form.controls.origin.touched)) {
-          <small class="field-error">La destination doit être différente du départ.</small>
-        }
-      </div>
-
-      <div class="field">
-        <label for="departureDate">Date aller</label>
-        <input id="departureDate" type="date" formControlName="departureDate" [min]="minDate" />
-        @if (form.controls.departureDate.touched && form.controls.departureDate.hasError('required')) {
-          <small class="field-error">Date aller obligatoire.</small>
-        }
-        @if (form.hasError('departureInPast') && form.controls.departureDate.touched) {
-          <small class="field-error">La date aller ne peut pas être dans le passé.</small>
-        }
-      </div>
-
-      <div class="field">
-        <label for="returnDate">Date retour (optionnel)</label>
-        <input id="returnDate" type="date" formControlName="returnDate" [min]="form.controls.departureDate.value || minDate" />
-        @if (form.hasError('returnBeforeDeparture') && form.controls.returnDate.touched) {
-          <small class="field-error">Le retour doit être postérieur ou égal à l'aller.</small>
-        }
-      </div>
-
-      <div class="field">
-        <label for="passengers">Passagers</label>
-        <input id="passengers" type="number" formControlName="passengers" min="1" max="9" />
-        @if (form.controls.passengers.touched && form.controls.passengers.invalid) {
-          <small class="field-error">Entre 1 et 9 passagers.</small>
-        }
-      </div>
-
-      <div class="field">
-        <label for="maxBudget">Budget max (€)</label>
-        <input id="maxBudget" type="number" formControlName="maxBudget" min="1" step="1" placeholder="Optionnel" />
-        @if (form.controls.maxBudget.touched && form.controls.maxBudget.invalid) {
-          <small class="field-error">Le budget doit être strictement positif.</small>
-        }
-      </div>
-
-      <div class="field">
-        <label for="cabinClass">Cabine</label>
-        <select id="cabinClass" formControlName="cabinClass">
-          @for (option of cabinOptions; track option.value) {
-            <option [value]="option.value">{{ option.label }}</option>
-          }
-        </select>
-      </div>
-
-      <div class="field">
-        <label for="maxStops">Escales max</label>
-        <select id="maxStops" formControlName="maxStops">
-          <option [ngValue]="null">Indifférent</option>
-          <option [ngValue]="0">Vol direct uniquement</option>
-          <option [ngValue]="1">1 escale max</option>
-          <option [ngValue]="2">2 escales max</option>
-        </select>
-      </div>
-    </div>
-
-    <div class="form-footer">
-      <div class="presets">
-        <span class="presets-label">Tester rapidement :</span>
-        @for (preset of presets; track preset.label) {
-          <button
-            type="button"
-            class="preset-chip"
-            [disabled]="status() === 'loading'"
-            (click)="applyPreset(preset)"
-          >
-            {{ preset.label }}
-          </button>
-        }
-      </div>
-
-      <button type="submit" class="tm-btn tm-btn-primary submit-btn" [disabled]="status() === 'loading'">
-        @if (status() === 'loading') {
-          Recherche en cours...
-        } @else {
-          Rechercher des vols
-        }
+  <div class="mode-bar">
+    <div class="mode-tabs" role="tablist" aria-label="Mode de recherche">
+      <button
+        type="button"
+        role="tab"
+        id="tab-fixed"
+        class="mode-tab"
+        [class.active]="searchMode() === 'fixed'"
+        [attr.aria-selected]="searchMode() === 'fixed'"
+        (click)="switchMode('fixed')"
+      >
+        Dates fixes
+      </button>
+      <button
+        type="button"
+        role="tab"
+        id="tab-flexible"
+        class="mode-tab"
+        [class.active]="searchMode() === 'flexible'"
+        [attr.aria-selected]="searchMode() === 'flexible'"
+        (click)="switchMode('flexible')"
+      >
+        Dates flexibles
       </button>
     </div>
-  </form>
+
+    <div class="city-hints" aria-label="Codes villes multi-aéroports">
+      <span class="presets-label">Multi-aéroports (code ville) :</span>
+      @for (city of cityCodeSuggestions; track city.code) {
+        <button
+          type="button"
+          class="city-chip"
+          [disabled]="status() === 'loading'"
+          (click)="applyCityOrigin(city.code)"
+        >
+          {{ city.label }}
+        </button>
+      }
+    </div>
+  </div>
+
+  @if (searchMode() === 'fixed') {
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+      <div class="form-grid">
+        <div class="field">
+          <label for="origin">Départ (aéroport ou ville IATA)</label>
+          <input
+            id="origin"
+            type="text"
+            formControlName="origin"
+            maxlength="3"
+            placeholder="PAR, CDG, ORY"
+            autocomplete="off"
+          />
+          @if (form.controls.origin.touched && form.controls.origin.invalid) {
+            <small class="field-error">Code IATA à 3 lettres requis (ex. PAR ou CDG).</small>
+          }
+        </div>
+
+        <div class="swap-cell">
+          <button
+            type="button"
+            class="tm-btn tm-btn-secondary swap-btn"
+            (click)="swapAirports()"
+            aria-label="Inverser départ et destination"
+            title="Inverser départ et destination"
+          >
+            ⇄
+          </button>
+        </div>
+
+        <div class="field">
+          <label for="destination">Destination (IATA)</label>
+          <input
+            id="destination"
+            type="text"
+            formControlName="destination"
+            maxlength="3"
+            placeholder="LIS"
+            autocomplete="off"
+          />
+          @if (form.controls.destination.touched && form.controls.destination.invalid) {
+            <small class="field-error">Code IATA à 3 lettres requis (ex. LIS).</small>
+          }
+          @if (form.hasError('sameAirport') && (form.controls.destination.touched || form.controls.origin.touched)) {
+            <small class="field-error">La destination doit être différente du départ.</small>
+          }
+        </div>
+
+        <div class="field">
+          <label for="departureDate">Date aller</label>
+          <input id="departureDate" type="date" formControlName="departureDate" [min]="minDate" />
+          @if (form.controls.departureDate.touched && form.controls.departureDate.hasError('required')) {
+            <small class="field-error">Date aller obligatoire.</small>
+          }
+          @if (form.hasError('departureInPast') && form.controls.departureDate.touched) {
+            <small class="field-error">La date aller ne peut pas être dans le passé.</small>
+          }
+        </div>
+
+        <div class="field">
+          <label for="returnDate">Date retour (optionnel)</label>
+          <input id="returnDate" type="date" formControlName="returnDate" [min]="form.controls.departureDate.value || minDate" />
+          @if (form.hasError('returnBeforeDeparture') && form.controls.returnDate.touched) {
+            <small class="field-error">Le retour doit être postérieur ou égal à l'aller.</small>
+          }
+        </div>
+
+        <div class="field">
+          <label for="passengers">Passagers</label>
+          <input id="passengers" type="number" formControlName="passengers" min="1" max="9" />
+          @if (form.controls.passengers.touched && form.controls.passengers.invalid) {
+            <small class="field-error">Entre 1 et 9 passagers.</small>
+          }
+        </div>
+
+        <div class="field">
+          <label for="maxBudget">Budget max (€)</label>
+          <input id="maxBudget" type="number" formControlName="maxBudget" min="1" step="1" placeholder="Optionnel" />
+          @if (form.controls.maxBudget.touched && form.controls.maxBudget.invalid) {
+            <small class="field-error">Le budget doit être strictement positif.</small>
+          }
+        </div>
+
+        <div class="field">
+          <label for="cabinClass">Cabine</label>
+          <select id="cabinClass" formControlName="cabinClass">
+            @for (option of cabinOptions; track option.value) {
+              <option [value]="option.value">{{ option.label }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="maxStops">Escales max</label>
+          <select id="maxStops" formControlName="maxStops">
+            <option [ngValue]="null">Indifférent</option>
+            <option [ngValue]="0">Vol direct uniquement</option>
+            <option [ngValue]="1">1 escale max</option>
+            <option [ngValue]="2">2 escales max</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-footer">
+        <div class="presets">
+          <span class="presets-label">Tester rapidement :</span>
+          @for (preset of presets; track preset.label) {
+            <button
+              type="button"
+              class="preset-chip"
+              [disabled]="status() === 'loading'"
+              (click)="applyPreset(preset)"
+            >
+              {{ preset.label }}
+            </button>
+          }
+        </div>
+
+        <button type="submit" class="tm-btn tm-btn-primary submit-btn" [disabled]="status() === 'loading'">
+          @if (status() === 'loading') {
+            Recherche en cours...
+          } @else {
+            Rechercher des vols
+          }
+        </button>
+      </div>
+    </form>
+  } @else {
+    <form [formGroup]="flexibleForm" (ngSubmit)="onSubmit()" novalidate>
+      <div class="form-grid">
+        <div class="field">
+          <label for="flex-origin">Départ (aéroport ou ville IATA)</label>
+          <input
+            id="flex-origin"
+            type="text"
+            formControlName="origin"
+            maxlength="3"
+            placeholder="PAR, CDG, ORY"
+            autocomplete="off"
+          />
+          @if (flexibleForm.controls.origin.touched && flexibleForm.controls.origin.invalid) {
+            <small class="field-error">Code IATA à 3 lettres requis (ex. PAR ou CDG).</small>
+          }
+        </div>
+
+        <div class="swap-cell">
+          <button
+            type="button"
+            class="tm-btn tm-btn-secondary swap-btn"
+            (click)="swapAirports()"
+            aria-label="Inverser départ et destination"
+            title="Inverser départ et destination"
+          >
+            ⇄
+          </button>
+        </div>
+
+        <div class="field">
+          <label for="flex-destination">Destination (IATA)</label>
+          <input
+            id="flex-destination"
+            type="text"
+            formControlName="destination"
+            maxlength="3"
+            placeholder="LIS"
+            autocomplete="off"
+          />
+          @if (flexibleForm.controls.destination.touched && flexibleForm.controls.destination.invalid) {
+            <small class="field-error">Code IATA à 3 lettres requis (ex. LIS).</small>
+          }
+          @if (flexibleForm.hasError('sameAirport') && (flexibleForm.controls.destination.touched || flexibleForm.controls.origin.touched)) {
+            <small class="field-error">La destination doit être différente du départ.</small>
+          }
+        </div>
+
+        <div class="field">
+          <label for="windowStartDate">Début de période</label>
+          <input id="windowStartDate" type="date" formControlName="windowStartDate" [min]="minDate" />
+          @if (flexibleForm.controls.windowStartDate.touched && flexibleForm.controls.windowStartDate.hasError('required')) {
+            <small class="field-error">Date de début obligatoire.</small>
+          }
+          @if (flexibleForm.hasError('windowStartInPast') && flexibleForm.controls.windowStartDate.touched) {
+            <small class="field-error">La date de début ne peut pas être dans le passé.</small>
+          }
+        </div>
+
+        <div class="field">
+          <label for="windowEndDate">Fin de période (retour inclus)</label>
+          <input
+            id="windowEndDate"
+            type="date"
+            formControlName="windowEndDate"
+            [min]="flexibleForm.controls.windowStartDate.value || minDate"
+          />
+          @if (flexibleForm.hasError('windowEndBeforeStart') && flexibleForm.controls.windowEndDate.touched) {
+            <small class="field-error">La fin de période doit être postérieure ou égale au début.</small>
+          }
+          @if (flexibleForm.hasError('tooManySlots')) {
+            <small class="field-error">
+              Maximum {{ maxFlexibleSlots }} créneaux autorisés ; réduisez votre fenêtre de dates.
+            </small>
+          }
+        </div>
+
+        <div class="field">
+          <label for="stayDurationDays">Durée du séjour (jours)</label>
+          <input
+            id="stayDurationDays"
+            type="number"
+            formControlName="stayDurationDays"
+            min="1"
+            max="30"
+            placeholder="Vide = aller simple"
+          />
+          @if (flexibleForm.controls.stayDurationDays.touched && flexibleForm.controls.stayDurationDays.invalid) {
+            <small class="field-error">Entre 1 et 30 jours (ou vide pour un aller simple).</small>
+          }
+          @if (flexibleForm.hasError('stayExceedsWindow')) {
+            <small class="field-error">La durée du séjour dépasse la période choisie (retour inclus).</small>
+          }
+        </div>
+
+        <div class="field">
+          <label for="flex-passengers">Passagers</label>
+          <input id="flex-passengers" type="number" formControlName="passengers" min="1" max="9" />
+          @if (flexibleForm.controls.passengers.touched && flexibleForm.controls.passengers.invalid) {
+            <small class="field-error">Entre 1 et 9 passagers.</small>
+          }
+        </div>
+
+        <div class="field">
+          <label for="flex-maxBudget">Budget max (€)</label>
+          <input id="flex-maxBudget" type="number" formControlName="maxBudget" min="1" step="1" placeholder="Optionnel" />
+          @if (flexibleForm.controls.maxBudget.touched && flexibleForm.controls.maxBudget.invalid) {
+            <small class="field-error">Le budget doit être strictement positif.</small>
+          }
+        </div>
+
+        <div class="field">
+          <label for="flex-cabinClass">Cabine</label>
+          <select id="flex-cabinClass" formControlName="cabinClass">
+            @for (option of cabinOptions; track option.value) {
+              <option [value]="option.value">{{ option.label }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="flex-maxStops">Escales max</label>
+          <select id="flex-maxStops" formControlName="maxStops">
+            <option [ngValue]="null">Indifférent</option>
+            <option [ngValue]="0">Vol direct uniquement</option>
+            <option [ngValue]="1">1 escale max</option>
+            <option [ngValue]="2">2 escales max</option>
+          </select>
+        </div>
+      </div>
+
+      @if (slotPreview(); as preview) {
+        <div
+          class="slot-preview-bar"
+          [class.invalid]="preview.count < 1 || preview.count > maxFlexibleSlots"
+          aria-live="polite"
+        >
+          @if (preview.count >= 1 && preview.count <= maxFlexibleSlots) {
+            <span>
+              <strong>{{ preview.count }}</strong>
+              {{ preview.count > 1 ? 'créneaux à explorer' : 'créneau à explorer' }}
+              (max {{ maxFlexibleSlots }}) :
+              @if (preview.firstReturn) {
+                du <strong>{{ formatShortDate(preview.firstDeparture) }} → {{ formatShortDate(preview.firstReturn) }}</strong>
+                @if (preview.count > 1 && preview.lastReturn) {
+                  au <strong>{{ formatShortDate(preview.lastDeparture) }} → {{ formatShortDate(preview.lastReturn) }}</strong>
+                }
+              } @else {
+                départs du <strong>{{ formatShortDate(preview.firstDeparture) }}</strong>
+                @if (preview.count > 1) {
+                  au <strong>{{ formatShortDate(preview.lastDeparture) }}</strong>
+                }
+                (aller simple)
+              }
+            </span>
+          } @else if (preview.count > maxFlexibleSlots) {
+            <span>
+              <strong>{{ preview.count }} créneaux</strong> calculés : limite fixée à {{ maxFlexibleSlots }} créneaux maximum.
+            </span>
+          } @else {
+            <span>
+              Aucun créneau ne tient dans cette période avec cette durée de séjour (le retour doit être inclus avant la fin de période).
+            </span>
+          }
+        </div>
+      }
+
+      <div class="form-footer">
+        <div class="presets">
+          <span class="presets-label">Tester rapidement :</span>
+          @for (preset of presets; track preset.label) {
+            <button
+              type="button"
+              class="preset-chip"
+              [disabled]="status() === 'loading'"
+              (click)="applyPreset(preset)"
+            >
+              {{ preset.label }}
+            </button>
+          }
+        </div>
+
+        <button
+          type="submit"
+          class="tm-btn tm-btn-primary submit-btn"
+          [disabled]="status() === 'loading' || flexibleForm.hasError('tooManySlots') || flexibleForm.hasError('stayExceedsWindow')"
+        >
+          @if (status() === 'loading') {
+            Exploration en cours...
+          } @else {
+            Explorer les créneaux
+          }
+        </button>
+      </div>
+    </form>
+  }
 </section>
 
 @switch (status()) {
   @case ('idle') {
-    <section class="state-card state-idle">
-      <h2>Comparez vos vols en un clic</h2>
-      <p>
-        Saisissez vos codes IATA et dates fixes ci-dessus, ou cliquez sur une route de test pour visualiser les résultats triés par prix.
-      </p>
+    <section class="tm-state-card state-idle">
+      @if (searchMode() === 'flexible') {
+        <h2>Explorez les meilleurs départs sur votre période</h2>
+        <p>
+          Indiquez votre période de disponibilité (retour inclus), votre durée de séjour et votre budget plafond :
+          TripMint compare jusqu'à {{ maxFlexibleSlots }} créneaux et met en avant les départs les plus économiques.
+        </p>
+      } @else {
+        <h2>Comparez vos vols en un clic</h2>
+        <p>
+          Saisissez vos codes IATA (aéroport ou code ville comme PAR) et dates fixes ci-dessus, ou cliquez sur une route de test.
+        </p>
+      }
     </section>
   }
 
   @case ('loading') {
-    <section class="state-card state-loading" aria-live="polite" aria-busy="true">
-      <div class="spinner" aria-hidden="true"></div>
-      <p>Recherche des meilleures offres en cours...</p>
+    <section class="tm-state-card state-loading" aria-live="polite" aria-busy="true">
+      <div class="tm-spinner" aria-hidden="true"></div>
+      @if (searchMode() === 'flexible' && loadingSlotCount() > 0) {
+        <p>
+          Exploration de {{ loadingSlotCount() }}
+          {{ loadingSlotCount() > 1 ? 'créneaux' : 'créneau' }} en cours...
+        </p>
+      } @else {
+        <p>Recherche des meilleures offres en cours...</p>
+      }
     </section>
   }
 
   @case ('error') {
-    <section class="state-card state-error" role="alert">
+    <section class="tm-state-card state-error" role="alert">
       <h2>Impossible de récupérer les vols</h2>
       <p>{{ errorMessage() }}</p>
       @if (apiFieldErrorEntries().length > 0) {
@@ -162,88 +415,219 @@
   }
 
   @case ('success') {
-    @if (response(); as res) {
-      @if (res.offers.length === 0) {
-        @if (isFilteredOutByBudget()) {
-          <section class="state-card state-budget">
-            <h2>Aucun vol sous votre budget de {{ formatPrice(res.meta.maxBudget ?? 0, res.meta.currency) }}</h2>
-            <p>
-              <strong>{{ res.meta.filteredOutByBudget }}</strong>
-              {{ res.meta.filteredOutByBudget > 1 ? 'vols existent' : 'vol existe' }} sur ce trajet dès
-              <strong>{{ formatPrice(res.meta.cheapestAvailablePrice ?? 0, res.meta.currency) }}</strong>.
-            </p>
-            <button type="button" class="tm-btn tm-btn-primary" (click)="raiseBudgetToCheapest()">
-              Ajuster mon budget à {{ formatPrice(res.meta.cheapestAvailablePrice ?? 0, res.meta.currency) }}
-            </button>
-          </section>
+    @if (searchMode() === 'fixed') {
+      @if (response(); as res) {
+        @if (res.offers.length === 0) {
+          @if (isFilteredOutByBudget()) {
+            <section class="tm-state-card state-budget">
+              <h2>Aucun vol sous votre budget de {{ formatPrice(res.meta.maxBudget ?? 0, res.meta.currency) }}</h2>
+              <p>
+                <strong>{{ res.meta.filteredOutByBudget }}</strong>
+                {{ res.meta.filteredOutByBudget > 1 ? 'vols existent' : 'vol existe' }} sur ce trajet dès
+                <strong>{{ formatPrice(res.meta.cheapestAvailablePrice ?? 0, res.meta.currency) }}</strong>.
+              </p>
+              <button type="button" class="tm-btn tm-btn-primary" (click)="raiseBudgetToCheapest()">
+                Ajuster mon budget à {{ formatPrice(res.meta.cheapestAvailablePrice ?? 0, res.meta.currency) }}
+              </button>
+            </section>
+          } @else {
+            <section class="tm-state-card state-empty">
+              <h2>Aucun vol trouvé</h2>
+              <p>
+                Aucune offre n'est disponible pour <strong>{{ res.meta.origin }} → {{ res.meta.destination }}</strong>
+                aux dates sélectionnées. Essayez d'autres dates ou un code ville (ex. PAR).
+              </p>
+            </section>
+          }
         } @else {
-          <section class="state-card state-empty">
-            <h2>Aucun vol trouvé</h2>
-            <p>
-              Aucune offre n'est disponible pour <strong>{{ res.meta.origin }} → {{ res.meta.destination }}</strong>
-              aux dates sélectionnées. Essayez d'autres dates ou un autre aéroport.
-            </p>
+          <section class="results-section" aria-label="Résultats de recherche">
+            <div class="results-summary">
+              <div>
+                <strong>{{ res.meta.totalReturned }}</strong>
+                {{ res.meta.totalReturned > 1 ? 'offres trouvées' : 'offre trouvée' }}
+                pour <strong>{{ res.meta.origin }} → {{ res.meta.destination }}</strong>
+                @if (res.meta.filteredOutByBudget > 0) {
+                  <span class="muted">({{ res.meta.filteredOutByBudget }} masquées au-dessus du budget)</span>
+                }
+              </div>
+              <span class="provider-badge">Source : {{ res.meta.provider }}</span>
+            </div>
+
+            <ul class="offers-list">
+              @for (offer of res.offers; track offer.id) {
+                <li>
+                  <article class="offer-card" (click)="openOfferDetail(offer)">
+                    <div class="offer-main">
+                      <div class="airline">
+                        <span class="airline-code">{{ offer.airlineCode }}</span>
+                        <span class="airline-name">{{ offer.airlineName }}</span>
+                      </div>
+
+                      <div class="slices">
+                        @for (slice of offer.slices; track $index) {
+                          <div class="slice-row">
+                            <span class="dir">{{ slice.direction === 'OUTBOUND' ? 'Aller' : 'Retour' }}</span>
+                            <span class="hours">
+                              <strong>{{ formatTime(slice.departureAt) }}</strong> {{ slice.origin }}
+                              →
+                              <strong>{{ formatTime(slice.arrivalAt) }}</strong> {{ slice.destination }}
+                            </span>
+                            <span class="meta">
+                              {{ formatShortDate(slice.departureAt) }} · {{ formatDuration(slice.durationMinutes) }}
+                            </span>
+                            <span class="stops" [class.direct]="slice.stops === 0">
+                              {{ stopsLabel(slice.stops) }}
+                            </span>
+                          </div>
+                        }
+                      </div>
+                    </div>
+
+                    <div class="offer-price-col">
+                      <strong class="price">{{ formatPrice(offer.totalAmount, offer.currency) }}</strong>
+                      <button
+                        type="button"
+                        class="tm-btn tm-btn-secondary detail-btn"
+                        (click)="$event.stopPropagation(); openOfferDetail(offer)"
+                      >
+                        Voir le détail
+                      </button>
+                    </div>
+                  </article>
+                </li>
+              }
+            </ul>
           </section>
         }
-      } @else {
-        <section class="results-section" aria-label="Résultats de recherche">
-          <div class="results-summary">
-            <div>
-              <strong>{{ res.meta.totalReturned }}</strong>
-              {{ res.meta.totalReturned > 1 ? 'offres trouvées' : 'offre trouvée' }}
-              pour <strong>{{ res.meta.origin }} → {{ res.meta.destination }}</strong>
-              @if (res.meta.filteredOutByBudget > 0) {
-                <span class="muted">({{ res.meta.filteredOutByBudget }} masquées au-dessus du budget)</span>
-              }
-            </div>
-            <span class="provider-badge">Source : {{ res.meta.provider }}</span>
+      }
+    } @else {
+      @if (flexibleResponse(); as flexRes) {
+        @if (flexRes.meta.failedSlots > 0) {
+          <div class="tm-warning-banner partial-warning" role="status">
+            ⚠️ {{ flexRes.meta.failedSlots }}
+            {{ flexRes.meta.failedSlots > 1 ? "créneaux n'ont pas pu être interrogés" : "créneau n'a pas pu être interrogé" }}
+            suite à une indisponibilité temporaire du fournisseur. Les autres créneaux restent disponibles.
           </div>
+        }
 
-          <ul class="offers-list">
-            @for (offer of res.offers; track offer.id) {
-              <li>
-                <article class="offer-card" (click)="openOfferDetail(offer.id)">
-                  <div class="offer-main">
-                    <div class="airline">
-                      <span class="airline-code">{{ offer.airlineCode }}</span>
-                      <span class="airline-name">{{ offer.airlineName }}</span>
+        @if (flexRes.slots.length === 0) {
+          @if (isFilteredOutByBudget()) {
+            <section class="tm-state-card state-budget">
+              <h2>Aucun créneau sous votre budget de {{ formatPrice(flexRes.meta.maxBudget ?? 0, flexRes.meta.currency) }}</h2>
+              <p>
+                <strong>{{ flexRes.meta.filteredOutByBudget }}</strong>
+                {{ flexRes.meta.filteredOutByBudget > 1 ? 'créneaux existent' : 'créneau existe' }} dès
+                <strong>{{ formatPrice(flexRes.meta.cheapestAvailablePrice ?? 0, flexRes.meta.currency) }}</strong>
+                @if (flexRes.meta.cheapestAvailableDepartureDate) {
+                  (départ le <strong>{{ formatShortDate(flexRes.meta.cheapestAvailableDepartureDate) }}</strong>)
+                }.
+              </p>
+              <button type="button" class="tm-btn tm-btn-primary" (click)="raiseBudgetToCheapest()">
+                Ajuster mon budget à {{ formatPrice(flexRes.meta.cheapestAvailablePrice ?? 0, flexRes.meta.currency) }}
+              </button>
+            </section>
+          } @else {
+            <section class="tm-state-card state-empty">
+              <h2>Aucun vol trouvé sur cette période</h2>
+              <p>
+                Aucune offre n'est disponible pour <strong>{{ flexRes.meta.origin }} → {{ flexRes.meta.destination }}</strong>
+                entre le {{ formatShortDate(flexRes.meta.windowStartDate) }} et le {{ formatShortDate(flexRes.meta.windowEndDate) }}.
+              </p>
+            </section>
+          }
+        } @else {
+          <section class="results-section" aria-label="Créneaux flexibles triés par prix">
+            <div class="results-summary">
+              <div>
+                <strong>{{ flexRes.meta.returnedSlots }}</strong>
+                {{ flexRes.meta.returnedSlots > 1 ? 'créneaux retenus' : 'créneau retenu' }}
+                sur {{ flexRes.meta.evaluatedSlots }} explorés pour
+                <strong>{{ flexRes.meta.origin }} → {{ flexRes.meta.destination }}</strong>
+                @if (flexRes.meta.filteredOutByBudget > 0) {
+                  <span class="muted">({{ flexRes.meta.filteredOutByBudget }} masqués au-dessus du budget)</span>
+                }
+              </div>
+              <div class="summary-badges">
+                @if (flexRes.meta.cacheHits > 0) {
+                  <span class="cache-badge">{{ flexRes.meta.cacheHits }} depuis le cache</span>
+                }
+                <span class="provider-badge">Source : {{ flexRes.meta.provider }}</span>
+              </div>
+            </div>
+
+            <ul class="offers-list">
+              @for (slot of flexRes.slots; track slot.departureDate + '-' + (slot.returnDate ?? 'ow'); let idx = $index) {
+                <li>
+                  <article class="offer-card slot-card" (click)="openOfferDetail(slot.bestOffer)">
+                    <div class="offer-main">
+                      <div class="slot-header">
+                        @if (idx === 0) {
+                          <span class="best-price-badge">Meilleur prix</span>
+                        }
+                        <strong class="slot-dates">
+                          {{ formatShortDate(slot.departureDate) }}
+                          @if (slot.returnDate) {
+                            → {{ formatShortDate(slot.returnDate) }}
+                            @if (flexRes.meta.stayDurationDays) {
+                              <span class="muted">· {{ flexRes.meta.stayDurationDays }} jours</span>
+                            }
+                          } @else {
+                            <span class="muted">· Aller simple</span>
+                          }
+                        </strong>
+                        @if (slot.bestOffer.slices[0]; as outbound) {
+                          <span class="airport-pill">
+                            {{ outbound.origin }} → {{ outbound.destination }}
+                          </span>
+                        }
+                      </div>
+
+                      <div class="slot-meta-row">
+                        <span class="airline-code">{{ slot.bestOffer.airlineCode }}</span>
+                        <span class="airline-name">{{ slot.bestOffer.airlineName }}</span>
+                        <span class="meta">Durée totale : {{ formatDuration(totalDurationMinutes(slot.bestOffer)) }}</span>
+                        <span class="stops" [class.direct]="maxStopsInOffer(slot.bestOffer) === 0">
+                          {{ stopsLabel(maxStopsInOffer(slot.bestOffer)) }}
+                        </span>
+                      </div>
                     </div>
 
-                    <div class="slices">
-                      @for (slice of offer.slices; track $index) {
-                        <div class="slice-row">
-                          <span class="dir">{{ slice.direction === 'OUTBOUND' ? 'Aller' : 'Retour' }}</span>
-                          <span class="hours">
-                            <strong>{{ formatTime(slice.departureAt) }}</strong> {{ slice.origin }}
-                            →
-                            <strong>{{ formatTime(slice.arrivalAt) }}</strong> {{ slice.destination }}
-                          </span>
-                          <span class="meta">
-                            {{ formatShortDate(slice.departureAt) }} · {{ formatDuration(slice.durationMinutes) }}
-                          </span>
-                          <span class="stops" [class.direct]="slice.stops === 0">
-                            {{ stopsLabel(slice.stops) }}
-                          </span>
-                        </div>
+                    <div class="offer-price-col">
+                      <strong class="price">{{ formatPrice(slot.bestOffer.totalAmount, slot.bestOffer.currency) }}</strong>
+                      @if (slot.budgetDelta !== null) {
+                        <span class="savings-badge">
+                          @if (slot.budgetDelta === 0) {
+                            Budget exact
+                          } @else {
+                            −{{ formatPrice(-slot.budgetDelta, slot.bestOffer.currency) }} sous budget
+                          }
+                        </span>
                       }
+                      <div class="slot-actions">
+                        <button
+                          type="button"
+                          class="tm-btn tm-btn-secondary detail-btn"
+                          (click)="$event.stopPropagation(); openOfferDetail(slot.bestOffer)"
+                        >
+                          Voir le détail
+                        </button>
+                        @if (slot.matchingOffersCount > 1) {
+                          <button
+                            type="button"
+                            class="tm-btn tm-btn-secondary all-offers-btn"
+                            (click)="$event.stopPropagation(); viewAllOffersForSlot(slot)"
+                          >
+                            Voir toutes les offres ({{ slot.matchingOffersCount }})
+                          </button>
+                        }
+                      </div>
                     </div>
-                  </div>
-
-                  <div class="offer-price-col">
-                    <strong class="price">{{ formatPrice(offer.totalAmount, offer.currency) }}</strong>
-                    <button
-                      type="button"
-                      class="tm-btn tm-btn-secondary detail-btn"
-                      (click)="$event.stopPropagation(); openOfferDetail(offer.id)"
-                    >
-                      Voir le détail
-                    </button>
-                  </div>
-                </article>
-              </li>
-            }
-          </ul>
-        </section>
+                  </article>
+                </li>
+              }
+            </ul>
+          </section>
+        }
       }
     }
   }

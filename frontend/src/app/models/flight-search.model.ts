@@ -67,6 +67,53 @@ export interface FlightSearchResponse {
   offers: FlightOffer[];
 }
 
+export type SearchMode = 'fixed' | 'flexible';
+
+export interface FlexibleFlightSearchRequest {
+  origin: string;
+  destination: string;
+  windowStartDate: string;
+  windowEndDate: string;
+  stayDurationDays?: number | null;
+  passengers: number;
+  maxBudget?: number | null;
+  cabinClass: CabinClass;
+  maxStops?: number | null;
+}
+
+export interface FlexibleSearchMeta {
+  origin: string;
+  destination: string;
+  windowStartDate: string;
+  windowEndDate: string;
+  stayDurationDays: number | null;
+  passengers: number;
+  maxBudget: number | null;
+  provider: string;
+  evaluatedSlots: number;
+  returnedSlots: number;
+  filteredOutByBudget: number;
+  failedSlots: number;
+  cacheHits: number;
+  cheapestAvailablePrice: number | null;
+  cheapestAvailableDepartureDate: string | null;
+  currency: string;
+  searchedAt: string;
+}
+
+export interface FlexibleDateSlotOffer {
+  departureDate: string;
+  returnDate: string | null;
+  budgetDelta: number | null;
+  matchingOffersCount: number;
+  bestOffer: FlightOffer;
+}
+
+export interface FlexibleFlightSearchResponse {
+  meta: FlexibleSearchMeta;
+  slots: FlexibleDateSlotOffer[];
+}
+
 export interface ApiError {
   timestamp: string;
   status: number;
