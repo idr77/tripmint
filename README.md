@@ -1,90 +1,76 @@
-# TripMint — Optimiseur de Voyages Multi-Critères à Bas Coût
+# TripMint — Monorepo Full Stack
 
-**TripMint** est une application web Full Stack permettant de trouver et d'organiser des voyages au meilleur prix (**avion, train, et à terme hébergement**) à partir d'un budget maximum et d'une fenêtre de dates flexibles.
+**TripMint** est un optimiseur de voyages multi-critères à bas coût (dates fixes et flexibles sous contrainte de budget).
 
----
-
-## Vision & Proposition de Valeur
-
-**TripMint** combine la précision d'un comparateur classique et la puissance d'un moteur d'exploration budgétaire :
-* **Double mode de recherche (Dates fixes & flexibles) :** Recherche directe sur des dates précises (aller simple ou aller-retour exact) ou recherche exploratoire à partir d'une ville de départ, d'un plafond budgétaire, d'une durée de séjour et d'une plage de dates flexibles.
-* **Historique & Tendances tarifaires :** Relevé périodique des prix afin de détecter les baisses significatives par rapport à la moyenne historique d'un trajet.
-* **Architecture extensible multi-fournisseurs :** Conception modulaire permettant d'agréger différents modes de transport (vols, trains) et d'intégrer l'hébergement (hôtels, appartements) sans refonte du moteur de recherche.
----
-
-## Stack Technique & Choix d'Architecture
-
-| Couche | Technologies | Points clés d'implémentation |
-| :--- | :--- | :--- |
-| **Back-end** | **Java 25 (LTS)**, **Spring Boot 4.x**, **Spring Framework 7.x** | API RESTful, `Records` pour les DTOs, `Sealed Classes`, parallélisation des appels fournisseurs via **Virtual Threads** et *Scoped Values*, authentification JWT. |
-| **Architecture** | **Monolithe Modulaire (Spring Modulith)**, **SOLID**, **Design Patterns (Strategy / Adapter)** | Abstraction des sources de données (`TransportProvider`, `StayProvider`) permettant l'ajout indépendant des connecteurs Avion, Train et Hébergement. |
-| **Base de données** | **PostgreSQL 18+**, **Spring Data JPA 5**, **Flyway** | Migrations SQL versionnées, prévention du problème **N+1** (`JOIN FETCH`, `@EntityGraph`), indexation composite et **Window Functions** pour l'analyse des prix. |
-| **Front-end** | **Angular 22+**, **TypeScript 5.8+**, **RxJS** | **Standalone Components**, détection de changement **Zoneless**, gestion d'état réactive avec **Angular Signals**, **Reactive Forms** avec validateurs personnalisés. |
-| **Tests & Qualité** | **JUnit 5**, **Mockito**, **Testcontainers**, **Jasmine** | Tests unitaires sur le moteur de scoring/budget, tests d'intégration API/BDD (`@WebMvcTest`, `@DataJpaTest`) et tests de composants/services Angular. |
-| **DevOps & CI/CD** | **Docker Compose**, **GitHub Actions** | Environnement local conteneurisé (PostgreSQL) et pipeline CI automatisé sur chaque Pull Request (build + tests Back & Front). |
+Ce README sert de **point d'entrée rapide (développeurs & agents IA)**. La vision produit détaillée, l'arborescence complète et les décisions d'architecture sont isolées dans leurs documents dédiés ci-dessous afin d'éviter toute redondance.
 
 ---
 
-## Structure du Dépôt (Monorepo)
+## Navigation de la Documentation (Sources de Vérité)
 
-```text
-tripmint/
-├── .github/
-│   ├── ISSUE_TEMPLATE/        # Modèles de User Stories
-│   └── workflows/             # Pipelines CI/CD GitHub Actions
-├── backend/                   # API REST Spring Boot 4 (Java 25 / Maven)
-│   ├── src/main/java/...
-│   └── src/main/resources/
-│       └── db/migration/      # Scripts SQL Flyway
-├── frontend/                  # Application SPA Angular 22+
-├── docs/                      # Architecture, schémas MCD et décisions techniques
-├── docker-compose.yml         # Infrastructure locale (PostgreSQL 18+)
-├── .env.example               # Variables d'environnement requises
-└── README.md
-```
+| Document | Rôle unique |
+| :--- | :--- |
+| **[AGENTS.md](AGENTS.md)** | Règles d'ingénierie (KISS/DRY/SOLID), conventions IA, stratégie de tests détaillée, règles erreurs/transactions et workflow PR |
+| **[docs/README.md](docs/README.md)** | Cartographie des liens entre documentations + emplacement des futurs **PRD** et **diagrammes UML** |
+| **[docs/USER_STORIES.md](docs/USER_STORIES.md)** | Backlog structuré : **EPICs Fonctionnels → US Fonctionnelles → PRD → EPICs Techniques → US Techniques** (priorités & charges) |
+| **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)** | Décisions d'architecture (**ADR**) reliées aux besoins fonctionnels, **faiblesses/compromis** et analyses (Signals, NoSQL, fournisseurs) |
+| **[docs/ArchitectureRoadMap.md](docs/ArchitectureRoadMap.md)** | **Structure du dépôt** et feuille de route d'évolution architecturale (Phase 1 → Phase 4) |
+| **[docs/TECHNICAL_TARGETS.md](docs/TECHNICAL_TARGETS.md)** | Cibles techniques & compétences à travailler sur le projet (SQL, Patterns, Playwright, SonarQube, K8s…) |
+| **[docs/COMMIT_LOG.md](docs/COMMIT_LOG.md)** | Journal chronologique des commits reliés aux EPICs / User Stories |
 
 ---
 
-## Roadmap Technique
+## Stack Technique (V1)
 
-* [ ] **Phase 1 — Socle & API Core :** Initialisation du monorepo, modélisation PostgreSQL/Flyway, API REST de gestion des recherches flexibles, intégration d'un premier fournisseur de vols (sandbox) avec parallélisation via Virtual Threads.
-* [ ] **Phase 2 — Historisation, SQL Avancé & CI/CD :** Tâche planifiée de suivi des tarifs, requêtes analytiques PostgreSQL (tendances et variations de prix), couverture de tests JUnit/Mockito/Testcontainers et pipeline GitHub Actions.
-* [ ] **Phase 3 — Interface Utilisateur Angular :** Développement du dashboard de recherche multi-critères (Reactive Forms), affichage dynamique des résultats piloté par Signals/Zoneless et fiche détaillée d'itinéraire.
-* [ ] **Phase 4 — Extensions Multi-Modales (V2) :** Ajout du connecteur ferroviaire (train), module de comparaison d'hébergements et alertes automatiques de baisse de prix.
+* **Back-end (`backend/`) :** Java 25 (LTS), Spring Boot 4.1.x (Spring MVC classique), Spring Data JPA, Flyway, H2 (`MODE=PostgreSQL` en local/tests), PostgreSQL 18 (`backend/docker-compose.yml` & profil `prod`).
+* **Front-end (`frontend/`) :** Angular 22+ (Standalone Components, Zoneless, Angular Signals, SCSS, TypeScript strict), Vitest, proxy local `/api` → `http://localhost:8080`.
+* **CI/CD (`.github/workflows/ci.yml`) :** GitHub Actions sur `pull_request` et `push` vers `develop` et `main` (`./mvnw test`, `npm test`, `npm run build`, validation `backend/docker-compose.yml`).
 
 ---
 
 ## Démarrage Rapide (Local)
 
 ### Prérequis
-* **Java 25 (LTS)** & **Maven 3.9+**
-* **Node.js 24 LTS** & **Angular CLI**
-* **Docker** & **Docker Compose**
+* **Java 25 (LTS)**
+* **Node.js 24 LTS** (ou `>= 22.22.3`) & **npm**
+* **Docker** & **Docker Compose** *(optionnel en local H2, requis pour PostgreSQL 18)*
 
-### Installation
+### Commandes essentielles
 ```bash
-# 1. Cloner le dépôt
-git clone [https://github.com/](https://github.com/)<ton-username>/tripmint.git
-cd tripmint
-
-# 2. Configurer les variables d'environnement
+# 1. Configurer les variables d'environnement locales (jamais commitées)
 cp .env.example .env
 
-# 3. Démarrer la base de données PostgreSQL
-docker compose up -d
+# 2. (Optionnel) Démarrer PostgreSQL 18 dédié au back-end
+docker compose -f backend/docker-compose.yml --env-file .env up -d
+docker compose -f backend/docker-compose.yml ps
 
-# 4. Lancer le back-end Spring Boot
+# 3. Lancer le back-end (profil local H2 actif par défaut, port 8080)
 cd backend && ./mvnw spring-boot:run
+# Health : http://localhost:8080/api/v1/health
+# H2 Console : http://localhost:8080/h2-console (JDBC URL: jdbc:h2:mem:tripmint)
 
-# 5. Lancer le front-end Angular (dans un second terminal)
-cd frontend && npm install && ng serve
+# 4. Lancer le front-end Angular avec proxy /api (second terminal, port 4200)
+cd frontend && npm ci && npm start
+```
+
+> **Profil PostgreSQL (`prod`) :** exécuter avec `SPRING_PROFILES_ACTIVE=prod` et les variables `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` (voir [.env.example](.env.example)).
+
+### Commandes de validation (CI locale)
+```bash
+# Back-end
+cd backend && ./mvnw test
+
+# Front-end
+cd frontend && npm test -- --watch=false && npm run build
+
+# Docker Compose back-end
+docker compose -f backend/docker-compose.yml --env-file .env.example config --quiet
 ```
 
 ---
 
-## Workflow de Développement
+## Workflow Git
 
-Le projet est piloté via **GitHub Projects** :
-1. Chaque fonctionnalité ou tâche technique fait l'objet d'une **User Story** (Issue).
-2. Développement isolé sur une branche dédiée (`feature/<id>-nom-fonctionnalite`).
-3. Ouverture d'une **Pull Request** vers `main` soumise à la validation automatique de la CI avant merge.
+1. **Branches de travail** créées depuis `develop` : `feature/<id>-...`, `fix/<id>-...`, `chore/<id>-...`.
+2. **Pull Requests courantes → `develop`** (1 PR = 1 périmètre cohérent, revue critique obligatoire avant merge, CI verte).
+3. **Pull Requests de jalon (`V1`, `V2`, `V3`…) → `main`** depuis `develop`.

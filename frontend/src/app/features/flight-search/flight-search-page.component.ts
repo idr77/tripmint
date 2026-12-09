@@ -1,0 +1,417 @@
+import { HttpErrorResponse } from '@angular/common/http';
+import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { startWith, Subscription } from 'rxjs';
+import {
+  ApiError,
+  CabinClass,
+  FlexibleDateSlotOffer,
+  FlexibleFlightSearchRequest,
+  FlexibleFlightSearchResponse,
+  FlightOffer,
+  FlightSearchRequest,
+  FlightSearchResponse,
+  SearchMode,
+} from '../../models/flight-search.model';
+import { FlightSearchService } from '../../services/flight-search.service';
+import {
+  formatDuration,
+  formatPrice,
+  formatShortDate,
+  formatTime,
+  stopsLabel,
+} from './flight-format.utils';
+import { FlightOfferDetailComponent } from './flight-offer-detail.component';
+import {
+  addDaysIso,
+  computeFlexibleSlotPreview,
+  flexibleSearchCrossFieldValidator,
+  flightSearchCrossFieldValidator,
+  iataCodeValidator,
+  MAX_FLEXIBLE_SLOTS,
+  todayUtcIso,
+} from './flight-search.validators';
+
+type SearchStatus = 'idle' | 'loading' | 'success' | 'error';
+
+interface QuickRoutePreset {
+  readonly label: string;
+  readonly origin: string;
+  readonly destination: string;
+  readonly maxBudget: number | null;
+}
+
+interface CityCodeSuggestion {
+  readonly code: string;
+  readonly label: string;
+}
+
+@Component({
+  selector: 'app-flight-search-page',
+  imports: [ReactiveFormsModule, FlightOfferDetailComponent],
+  templateUrl: './flight-search-page.component.html',
+  styleUrl: './flight-search-page.component.scss',
+})
+export class FlightSearchPageComponent {
+  private readonly fb = inject(FormBuilder);
+  private readonly flightSearchService = inject(FlightSearchService);
+  private readonly destroyRef = inject(DestroyRef);
+
+  private activeSubscription: Subscription | null = null;
+
+  protected readonly minDate = todayUtcIso();
+  protected readonly maxFlexibleSlots = MAX_FLEXIBLE_SLOTS;
+
+  protected readonly cityCodeSuggestions: readonly CityCodeSuggestion[] = [
+    { code: 'PAR', label: 'PAR — Paris (tous)' },
+    { code: 'LON', label: 'LON — Londres (tous)' },
+    { code: 'NYC', label: 'NYC — New York (tous)' },
+  ];
+
+  protected readonly presets: readonly QuickRoutePreset[] = [
+    { label: 'PAR → LIS (Multi-aéroports)', origin: 'PAR', destination: 'LIS', maxBudget: 220 },
+    { label: 'CDG → LIS (Nominal)', origin: 'CDG', destination: 'LIS', maxBudget: 260 },
+    { label: 'LHR → DXB (Escales)', origin: 'LHR', destination: 'DXB', maxBudget: null },
+    { label: 'PVD → RAI (0 vol)', origin: 'PVD', destination: 'RAI', maxBudget: null },
+    { label: 'STN → LHR (Timeout 504)', origin: 'STN', destination: 'LHR', maxBudget: null },
+  ];
+
+  protected readonly cabinOptions: readonly { value: CabinClass; label: string }[] = [
+    { value: 'ECONOMY', label: 'Économique' },
+    { value: 'PREMIUM_ECONOMY', label: 'Premium Éco' },
+    { value: 'BUSINESS', label: 'Affaires' },
+    { value: 'FIRST', label: 'Première' },
+  ];
+
+  protected readonly form = this.fb.group(
+    {
+      origin: this.fb.nonNullable.control('CDG', [Validators.required, iataCodeValidator()]),
+      destination: this.fb.nonNullable.control('LIS', [Validators.required, iataCodeValidator()]),
+      departureDate: this.fb.nonNullable.control(addDaysIso(14), [Validators.required]),
+      returnDate: this.fb.control<string | null>(addDaysIso(19)),
+      passengers: this.fb.nonNullable.control(1, [
+        Validators.required,
+        Validators.min(1),
+        Validators.max(9),
+      ]),
+      maxBudget: this.fb.control<number | null>(260, [Validators.min(0.01)]),
+      cabinClass: this.fb.nonNullable.control<CabinClass>('ECONOMY'),
+      maxStops: this.fb.control<number | null>(null),
+    },
+    { validators: [flightSearchCrossFieldValidator()] },
+  );
+
+  protected readonly flexibleForm = this.fb.group(
+    {
+      origin: this.fb.nonNullable.control('PAR', [Validators.required, iataCodeValidator()]),
+      destination: this.fb.nonNullable.control('LIS', [Validators.required, iataCodeValidator()]),
+      windowStartDate: this.fb.nonNullable.control(addDaysIso(14), [Validators.required]),
+      windowEndDate: this.fb.nonNullable.control(addDaysIso(24), [Validators.required]),
+      stayDurationDays: this.fb.control<number | null>(5, [Validators.min(1), Validators.max(30)]),
+      passengers: this.fb.nonNullable.control(1, [
+        Validators.required,
+        Validators.min(1),
+        Validators.max(9),
+      ]),
+      maxBudget: this.fb.control<number | null>(220, [Validators.min(0.01)]),
+      cabinClass: this.fb.nonNullable.control<CabinClass>('ECONOMY'),
+      maxStops: this.fb.control<number | null>(null),
+    },
+    { validators: [flexibleSearchCrossFieldValidator()] },
+  );
+
+  private readonly flexibleFormValues = toSignal(
+    this.flexibleForm.valueChanges.pipe(startWith(this.flexibleForm.getRawValue())),
+    { initialValue: this.flexibleForm.getRawValue() },
+  );
+
+  protected readonly searchMode = signal<SearchMode>('fixed');
+  protected readonly status = signal<SearchStatus>('idle');
+  protected readonly response = signal<FlightSearchResponse | null>(null);
+  protected readonly flexibleResponse = signal<FlexibleFlightSearchResponse | null>(null);
+  protected readonly selectedOffer = signal<FlightOffer | null>(null);
+  protected readonly errorMessage = signal<string | null>(null);
+  protected readonly apiFieldErrors = signal<Record<string, string>>({});
+
+  protected readonly slotPreview = computed(() => {
+    const val = this.flexibleFormValues();
+    return computeFlexibleSlotPreview(
+      val.windowStartDate,
+      val.windowEndDate,
+      val.stayDurationDays ?? null,
+    );
+  });
+
+  protected readonly apiFieldErrorEntries = computed(() => Object.entries(this.apiFieldErrors()));
+
+  protected readonly isFilteredOutByBudget = computed(() => {
+    if (this.searchMode() === 'flexible') {
+      const current = this.flexibleResponse();
+      return current !== null && current.slots.length === 0 && current.meta.filteredOutByBudget > 0;
+    }
+    const current = this.response();
+    return current !== null && current.offers.length === 0 && current.meta.filteredOutByBudget > 0;
+  });
+
+  protected readonly loadingSlotCount = computed(() => this.slotPreview()?.count ?? 0);
+
+  protected readonly formatDuration = formatDuration;
+  protected readonly formatPrice = formatPrice;
+  protected readonly formatShortDate = formatShortDate;
+  protected readonly formatTime = formatTime;
+  protected readonly stopsLabel = stopsLabel;
+
+  constructor() {
+    this.destroyRef.onDestroy(() => this.activeSubscription?.unsubscribe());
+  }
+
+  protected switchMode(mode: SearchMode): void {
+    if (this.searchMode() === mode) {
+      return;
+    }
+    this.syncSharedCriteria(this.searchMode(), mode);
+    this.activeSubscription?.unsubscribe();
+    this.searchMode.set(mode);
+    this.status.set('idle');
+    this.errorMessage.set(null);
+    this.apiFieldErrors.set({});
+    this.selectedOffer.set(null);
+  }
+
+  protected onSubmit(): void {
+    if (this.searchMode() === 'flexible') {
+      this.submitFlexible();
+      return;
+    }
+    this.submitFixed();
+  }
+
+  protected swapAirports(): void {
+    if (this.searchMode() === 'flexible') {
+      const origin = this.flexibleForm.controls.origin.value;
+      const destination = this.flexibleForm.controls.destination.value;
+      this.flexibleForm.patchValue({ origin: destination, destination: origin });
+      return;
+    }
+    const origin = this.form.controls.origin.value;
+    const destination = this.form.controls.destination.value;
+    this.form.patchValue({ origin: destination, destination: origin });
+  }
+
+  protected applyCityOrigin(code: string): void {
+    if (this.searchMode() === 'flexible') {
+      this.flexibleForm.controls.origin.setValue(code);
+      this.flexibleForm.controls.origin.markAsTouched();
+      return;
+    }
+    this.form.controls.origin.setValue(code);
+    this.form.controls.origin.markAsTouched();
+  }
+
+  protected applyPreset(preset: QuickRoutePreset): void {
+    if (this.searchMode() === 'flexible') {
+      this.flexibleForm.patchValue({
+        origin: preset.origin,
+        destination: preset.destination,
+        maxBudget: preset.maxBudget,
+      });
+      this.submitFlexible();
+      return;
+    }
+    this.form.patchValue({
+      origin: preset.origin,
+      destination: preset.destination,
+      maxBudget: preset.maxBudget,
+    });
+    this.submitFixed();
+  }
+
+  protected raiseBudgetToCheapest(): void {
+    if (this.searchMode() === 'flexible') {
+      const cheapest = this.flexibleResponse()?.meta.cheapestAvailablePrice;
+      if (cheapest === null || cheapest === undefined) {
+        return;
+      }
+      this.flexibleForm.controls.maxBudget.setValue(Math.ceil(cheapest));
+      this.submitFlexible();
+      return;
+    }
+    const cheapest = this.response()?.meta.cheapestAvailablePrice;
+    if (cheapest === null || cheapest === undefined) {
+      return;
+    }
+    this.form.controls.maxBudget.setValue(Math.ceil(cheapest));
+    this.submitFixed();
+  }
+
+  protected openOfferDetail(offer: FlightOffer): void {
+    this.selectedOffer.set(offer);
+  }
+
+  protected closeOfferDetail(): void {
+    this.selectedOffer.set(null);
+  }
+
+  protected viewAllOffersForSlot(slot: FlexibleDateSlotOffer): void {
+    const flexMeta = this.flexibleResponse()?.meta;
+    const rawFlex = this.flexibleForm.getRawValue();
+    this.form.patchValue({
+      origin: flexMeta?.origin ?? rawFlex.origin,
+      destination: flexMeta?.destination ?? rawFlex.destination,
+      departureDate: slot.departureDate,
+      returnDate: slot.returnDate,
+      passengers: flexMeta?.passengers ?? rawFlex.passengers,
+      maxBudget: flexMeta ? flexMeta.maxBudget : rawFlex.maxBudget,
+      cabinClass: rawFlex.cabinClass,
+      maxStops: rawFlex.maxStops,
+    });
+    this.searchMode.set('fixed');
+    this.submitFixed();
+  }
+
+  protected totalDurationMinutes(offer: FlightOffer): number {
+    return offer.slices.reduce((sum, slice) => sum + slice.durationMinutes, 0);
+  }
+
+  protected maxStopsInOffer(offer: FlightOffer): number {
+    return offer.slices.reduce((max, slice) => Math.max(max, slice.stops), 0);
+  }
+
+  private submitFixed(): void {
+    this.form.markAllAsTouched();
+    if (this.form.invalid) {
+      return;
+    }
+
+    const raw = this.form.getRawValue();
+    const payload: FlightSearchRequest = {
+      origin: raw.origin.trim().toUpperCase(),
+      destination: raw.destination.trim().toUpperCase(),
+      departureDate: raw.departureDate,
+      returnDate: raw.returnDate?.trim() ? raw.returnDate.trim() : null,
+      passengers: Number(raw.passengers),
+      maxBudget: raw.maxBudget !== null && raw.maxBudget !== undefined ? Number(raw.maxBudget) : null,
+      cabinClass: raw.cabinClass,
+      maxStops: raw.maxStops !== null && raw.maxStops !== undefined ? Number(raw.maxStops) : null,
+    };
+
+    this.prepareLoadingState();
+    this.activeSubscription = this.flightSearchService.search(payload).subscribe({
+      next: (result) => {
+        this.response.set(result);
+        this.status.set('success');
+      },
+      error: (err: unknown) => {
+        this.handleHttpError(err);
+      },
+    });
+  }
+
+  private submitFlexible(): void {
+    this.flexibleForm.markAllAsTouched();
+    if (this.flexibleForm.invalid) {
+      return;
+    }
+
+    const raw = this.flexibleForm.getRawValue();
+    const stay =
+      raw.stayDurationDays !== null && raw.stayDurationDays !== undefined && `${raw.stayDurationDays}` !== ''
+        ? Number(raw.stayDurationDays)
+        : null;
+    const payload: FlexibleFlightSearchRequest = {
+      origin: raw.origin.trim().toUpperCase(),
+      destination: raw.destination.trim().toUpperCase(),
+      windowStartDate: raw.windowStartDate,
+      windowEndDate: raw.windowEndDate,
+      stayDurationDays: stay,
+      passengers: Number(raw.passengers),
+      maxBudget: raw.maxBudget !== null && raw.maxBudget !== undefined ? Number(raw.maxBudget) : null,
+      cabinClass: raw.cabinClass,
+      maxStops: raw.maxStops !== null && raw.maxStops !== undefined ? Number(raw.maxStops) : null,
+    };
+
+    this.prepareLoadingState();
+    this.activeSubscription = this.flightSearchService.searchFlexible(payload).subscribe({
+      next: (result) => {
+        this.flexibleResponse.set(result);
+        this.status.set('success');
+      },
+      error: (err: unknown) => {
+        this.handleHttpError(err);
+      },
+    });
+  }
+
+  private prepareLoadingState(): void {
+    this.activeSubscription?.unsubscribe();
+    this.status.set('loading');
+    this.errorMessage.set(null);
+    this.apiFieldErrors.set({});
+    this.selectedOffer.set(null);
+  }
+
+  private syncSharedCriteria(from: SearchMode, to: SearchMode): void {
+    if (from === 'fixed' && to === 'flexible') {
+      const raw = this.form.getRawValue();
+      this.flexibleForm.patchValue({
+        origin: raw.origin,
+        destination: raw.destination,
+        passengers: raw.passengers,
+        maxBudget: raw.maxBudget,
+        cabinClass: raw.cabinClass,
+        maxStops: raw.maxStops,
+      });
+    } else if (from === 'flexible' && to === 'fixed') {
+      const raw = this.flexibleForm.getRawValue();
+      this.form.patchValue({
+        origin: raw.origin,
+        destination: raw.destination,
+        passengers: raw.passengers,
+        maxBudget: raw.maxBudget,
+        cabinClass: raw.cabinClass,
+        maxStops: raw.maxStops,
+      });
+    }
+  }
+
+  private handleHttpError(err: unknown): void {
+    this.status.set('error');
+    if (this.searchMode() === 'flexible') {
+      this.flexibleResponse.set(null);
+    } else {
+      this.response.set(null);
+    }
+
+    if (err instanceof HttpErrorResponse) {
+      if (err.status === 0) {
+        this.errorMessage.set(
+          'Impossible de joindre le serveur TripMint. Vérifiez que le back-end tourne sur le port 8080.',
+        );
+        return;
+      }
+
+      const apiError = err.error as Partial<ApiError> | null;
+      if (apiError?.message) {
+        this.errorMessage.set(this.translateApiErrorMessage(err.status, apiError.message));
+        this.apiFieldErrors.set(apiError.fieldErrors ?? {});
+        return;
+      }
+    }
+
+    this.errorMessage.set('Une erreur inattendue est survenue lors de la recherche de vols.');
+  }
+
+  private translateApiErrorMessage(status: number, fallback: string): string {
+    if (status === 504) {
+      return 'Le fournisseur de vols a mis trop de temps à répondre (504). Veuillez réessayer.';
+    }
+    if (status === 502) {
+      return 'Le fournisseur de vols est temporairement indisponible (502). Veuillez réessayer.';
+    }
+    if (status === 400) {
+      return 'Certains critères de recherche sont invalides (400).';
+    }
+    return fallback;
+  }
+}

@@ -1,0 +1,43 @@
+# Documentation — TripMint
+
+Ce dossier regroupe l'ensemble de la documentation vivante du projet. Chaque fichier a une **responsabilité unique** pour éviter la duplication et faciliter la navigation (humains et agents IA).
+
+---
+
+## Cartographie & Liens entre Documentations
+
+```text
+[README.md]  (Entrée rapide & commandes)
+     │
+     ├──► [AGENTS.md]                    (Règles IA, principes code, stratégie tests, workflow)
+     │
+     └──► [docs/README.md]               (Ce hub)
+               │
+               ├──► [USER_STORIES.md]           (1. EPICs Fonctionnels → US Fonctionnelles → EPICs/US Techniques)
+               │         │
+               │         ├──► docs/prd/         (2. PRD & Contrats API JSON par EPIC fonctionnel)
+               │         ├──► docs/uml/         (3. Diagrammes UML : séquences, classes, MCD)
+               │         ├──► docs/providers/   (4. Documentation des fournisseurs externes — Duffel API v2)
+               │         └──► [COMMIT_LOG.md]   (Suivi chronologique des commits liés aux US)
+               │
+               ├──► [ARCHITECTURE.md]           (5. ADRs déduits du fonctionnel, faiblesses & compromis)
+               ├──► [ArchitectureRoadMap.md]    (6. Structure du dépôt & trajectoire d'évolution V1 → Phase 4)
+               └──► [TECHNICAL_TARGETS.md]      (7. Cibles techniques & compétences à travailler)
+```
+
+---
+
+## Index des Fichiers
+
+| Fichier / Dossier | Contenu | Quand le mettre à jour |
+| :--- | :--- | :--- |
+| **[USER_STORIES.md](USER_STORIES.md)** | EPICs fonctionnels, EPICs techniques, User Stories, priorités (`P0`–`P2`), charges (`S`/`M`/`L`) et statuts | À chaque création, avancement ou clôture d'une US |
+| **[COMMIT_LOG.md](COMMIT_LOG.md)** | Journal chronologique des commits reliés aux EPICs / US | **À chaque commit** |
+| **[ARCHITECTURE.md](ARCHITECTURE.md)** | Décisions d'architecture (**ADR**) rattachées aux besoins fonctionnels et EPICs techniques + faiblesses/compromis | À chaque décision structurante ou changement de fournisseur/stack |
+| **[ArchitectureRoadMap.md](ArchitectureRoadMap.md)** | Arborescence du monorepo et évolution cible par phase (V1 → V2 → V3 → Phase 4) | Lorsqu'un dossier/module structurant évolue ou qu'une phase est franchie |
+| **[TECHNICAL_TARGETS.md](TECHNICAL_TARGETS.md)** | Objectifs d'apprentissage & sujets techniques ciblés (SQL, Patterns, Playwright, SonarQube, K8s…) | À chaque jalon ou compétence validée |
+| **[providers/DUFFEL.md](providers/DUFFEL.md)** | Guide technique de l'intégration **Duffel API v2** (config, timeouts, codes villes IATA, mapping, gestion `502`/`504`/`200`, routes sandbox) | À chaque évolution du connecteur ou changement d'API fournisseur |
+| **[prd/PRD-F1.md](prd/PRD-F1.md)** | PRD & contrats JSON de `EPIC-F1` (recherche de vols à dates fixes, Duffel v2 + Stub) | Avant de coder `EPIC-T2`, et à chaque évolution de contrat API |
+| **[uml/epic-f1-flight-search.md](uml/epic-f1-flight-search.md)** | Diagrammes UML Mermaid (séquence, classes Adapter, ERD `search_logs` V1→V2) | En parallèle des PRD et des migrations Flyway |
+| **[prd/PRD-F2.md](prd/PRD-F2.md)** | PRD & contrats JSON de `EPIC-F2` (recherche à dates flexibles, Decorator cache, résilience, `search_logs` V3) | Avant de coder `EPIC-T3`, et à chaque évolution de contrat API |
+| **[uml/epic-f2-flexible-search.md](uml/epic-f2-flexible-search.md)** | Diagrammes UML Mermaid de `EPIC-F2` (séquence flexible, Pattern Decorator `CachingFlightProvider`, ERD `search_logs` V3) | En parallèle de `PRD-F2.md` et de la migration Flyway `V3` |

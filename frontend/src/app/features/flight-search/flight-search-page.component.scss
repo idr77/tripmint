@@ -1,0 +1,303 @@
+.search-card,
+.offer-card {
+  border-radius: var(--tm-radius);
+  background: var(--tm-surface);
+  border: 1px solid var(--tm-border);
+}
+
+.search-card {
+  padding: 1.5rem;
+  box-shadow: var(--tm-shadow);
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr));
+  gap: 1rem;
+  align-items: start;
+}
+
+.field,
+.slices {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.field {
+  label {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--tm-text-muted);
+  }
+
+  input,
+  select {
+    width: 100%;
+    padding: 0.58rem 0.72rem;
+    border: 1px solid var(--tm-border);
+    border-radius: 0.55rem;
+    background: var(--tm-surface);
+    color: var(--tm-text);
+  }
+
+  input[maxlength='3'] {
+    text-transform: uppercase;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+  }
+}
+
+.swap-cell {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-top: 1.55rem;
+}
+
+.swap-btn {
+  padding: 0.55rem 0.85rem;
+}
+
+.field-error {
+  color: var(--tm-error-text);
+  font-size: 0.78rem;
+}
+
+.mode-bar,
+.form-footer,
+.results-summary,
+.offer-card {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.mode-bar {
+  margin-bottom: 1.15rem;
+  padding-bottom: 0.9rem;
+  border-bottom: 1px solid var(--tm-border);
+}
+
+.form-footer {
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--tm-border);
+}
+
+.presets,
+.city-hints,
+.summary-badges,
+.slot-header,
+.airline,
+.slice-row,
+.slot-meta-row,
+.slot-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.presets-label,
+.muted,
+.meta {
+  font-size: 0.84rem;
+  color: var(--tm-text-muted);
+}
+
+.preset-chip,
+.city-chip {
+  padding: 0.25rem 0.62rem;
+  border: 1px solid var(--tm-border);
+  border-radius: 999px;
+  background: var(--tm-surface-muted);
+  color: var(--tm-text);
+  font-size: 0.78rem;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    border-color: var(--tm-primary);
+    color: var(--tm-primary-dark);
+  }
+}
+
+.city-chip {
+  background: var(--tm-surface);
+  font-weight: 600;
+}
+
+.mode-tabs {
+  display: inline-flex;
+  padding: 0.2rem;
+  border-radius: 0.65rem;
+  background: var(--tm-surface-muted);
+  border: 1px solid var(--tm-border);
+  gap: 0.2rem;
+}
+
+.mode-tab {
+  padding: 0.45rem 0.95rem;
+  border: none;
+  border-radius: 0.5rem;
+  background: transparent;
+  color: var(--tm-text-muted);
+  font-weight: 600;
+  font-size: 0.88rem;
+  cursor: pointer;
+
+  &.active {
+    background: var(--tm-primary);
+    color: #fff;
+  }
+}
+
+.slot-preview-bar {
+  margin-top: 1rem;
+  padding: 0.65rem 0.9rem;
+  border-radius: 0.55rem;
+  background: var(--tm-primary-soft);
+  color: var(--tm-primary-dark);
+  font-size: 0.86rem;
+
+  &.invalid {
+    background: var(--tm-error-bg);
+    color: var(--tm-error-text);
+  }
+}
+
+.api-errors {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 1rem;
+  color: var(--tm-error-text);
+  font-size: 0.9rem;
+}
+
+.results-section {
+  margin-top: 1.5rem;
+}
+
+.results-summary {
+  margin-bottom: 0.9rem;
+}
+
+.provider-badge,
+.cache-badge,
+.savings-badge,
+.best-price-badge,
+.stops {
+  padding: 0.16rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.provider-badge {
+  background: var(--tm-accent-soft);
+  color: var(--tm-accent);
+  text-transform: uppercase;
+}
+
+.cache-badge,
+.savings-badge,
+.stops.direct {
+  background: var(--tm-primary-soft);
+  color: var(--tm-primary-dark);
+}
+
+.best-price-badge {
+  background: var(--tm-primary);
+  color: #fff;
+  text-transform: uppercase;
+}
+
+.stops {
+  background: var(--tm-warn-bg);
+  color: var(--tm-warn-text);
+}
+
+.offers-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.offer-card {
+  gap: 1rem;
+  padding: 1.1rem 1.2rem;
+  cursor: pointer;
+
+  &:hover {
+    border-color: var(--tm-primary);
+    box-shadow: var(--tm-shadow);
+  }
+}
+
+.offer-main {
+  flex: 1 1 24rem;
+}
+
+.airline,
+.slot-header {
+  margin-bottom: 0.55rem;
+}
+
+.airline-code,
+.airport-pill {
+  padding: 0.14rem 0.48rem;
+  border-radius: 0.38rem;
+  background: var(--tm-surface-muted);
+  border: 1px solid var(--tm-border);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.airline-name {
+  font-weight: 600;
+}
+
+.slice-row,
+.slot-meta-row {
+  gap: 0.5rem 0.8rem;
+  font-size: 0.9rem;
+}
+
+.dir {
+  min-width: 3.2rem;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--tm-text-muted);
+  text-transform: uppercase;
+}
+
+.slot-dates {
+  font-size: 1rem;
+}
+
+.offer-price-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.5rem;
+}
+
+.price {
+  font-size: 1.35rem;
+  color: var(--tm-primary-dark);
+}
+
+.detail-btn,
+.all-offers-btn {
+  padding: 0.45rem 0.85rem;
+  font-size: 0.85rem;
+}
+
+.slot-actions {
+  justify-content: flex-end;
+}

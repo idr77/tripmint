@@ -1,0 +1,142 @@
+:root {
+  --tm-bg: #f4f8f7;
+  --tm-surface: #ffffff;
+  --tm-surface-muted: #f8fafc;
+  --tm-border: #e2e8f0;
+  --tm-text: #0f172a;
+  --tm-text-muted: #475569;
+  --tm-primary: #059669;
+  --tm-primary-dark: #047857;
+  --tm-primary-soft: #d1fae5;
+  --tm-accent: #0284c7;
+  --tm-accent-soft: #e0f2fe;
+  --tm-warn-bg: #fffbeb;
+  --tm-warn-border: #fde68a;
+  --tm-warn-text: #92400e;
+  --tm-error-bg: #fef2f2;
+  --tm-error-border: #fecaca;
+  --tm-error-text: #991b1b;
+  --tm-radius: 0.875rem;
+  --tm-shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: linear-gradient(180deg, #ecfdf5 0%, var(--tm-bg) 260px);
+  color: var(--tm-text);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+.tm-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.65rem 1.2rem;
+  border: 1px solid transparent;
+  border-radius: 0.6rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}
+
+.tm-btn-primary {
+  background: var(--tm-primary);
+  color: #ffffff;
+
+  &:hover:not(:disabled) {
+    background: var(--tm-primary-dark);
+  }
+}
+
+.tm-btn-secondary {
+  background: var(--tm-surface);
+  color: var(--tm-text);
+  border-color: var(--tm-border);
+
+  &:hover:not(:disabled) {
+    background: var(--tm-surface-muted);
+  }
+}
+
+.tm-state-card {
+  margin-top: 1.5rem;
+  padding: 2rem;
+  border-radius: var(--tm-radius);
+  background: var(--tm-surface);
+  border: 1px solid var(--tm-border);
+  text-align: center;
+
+  h2 {
+    margin: 0 0 0.5rem;
+    font-size: 1.2rem;
+  }
+
+  p {
+    margin: 0 0 1rem;
+    color: var(--tm-text-muted);
+  }
+
+  &.state-budget {
+    background: var(--tm-warn-bg);
+    border-color: var(--tm-warn-border);
+
+    h2 {
+      color: var(--tm-warn-text);
+    }
+  }
+
+  &.state-error {
+    background: var(--tm-error-bg);
+    border-color: var(--tm-error-border);
+
+    h2 {
+      color: var(--tm-error-text);
+    }
+  }
+}
+
+.tm-warning-banner {
+  margin-top: 1.25rem;
+  padding: 0.8rem 1rem;
+  border-radius: var(--tm-radius);
+  background: var(--tm-warn-bg);
+  border: 1px solid var(--tm-warn-border);
+  color: var(--tm-warn-text);
+  font-size: 0.9rem;
+}
+
+.tm-spinner {
+  width: 2.25rem;
+  height: 2.25rem;
+  margin: 0 auto 0.75rem;
+  border: 3px solid var(--tm-primary-soft);
+  border-top-color: var(--tm-primary);
+  border-radius: 50%;
+  animation: tm-spin 0.75s linear infinite;
+}
+
+@keyframes tm-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
