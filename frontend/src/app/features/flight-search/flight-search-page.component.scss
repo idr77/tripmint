@@ -1,8 +1,12 @@
-.search-card {
-  padding: 1.5rem;
+.search-card,
+.offer-card {
   border-radius: var(--tm-radius);
   background: var(--tm-surface);
   border: 1px solid var(--tm-border);
+}
+
+.search-card {
+  padding: 1.5rem;
   box-shadow: var(--tm-shadow);
 }
 
@@ -13,11 +17,14 @@
   align-items: start;
 }
 
-.field {
+.field,
+.slices {
   display: flex;
   flex-direction: column;
   gap: 0.35rem;
+}
 
+.field {
   label {
     font-size: 0.82rem;
     font-weight: 600;
@@ -57,10 +64,10 @@
   font-size: 0.78rem;
 }
 
-.form-footer {
-  margin-top: 1.25rem;
-  padding-top: 1rem;
-  border-top: 1px solid var(--tm-border);
+.mode-bar,
+.form-footer,
+.results-summary,
+.offer-card {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
@@ -68,25 +75,47 @@
   gap: 0.75rem;
 }
 
-.presets {
+.mode-bar {
+  margin-bottom: 1.15rem;
+  padding-bottom: 0.9rem;
+  border-bottom: 1px solid var(--tm-border);
+}
+
+.form-footer {
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--tm-border);
+}
+
+.presets,
+.city-hints,
+.summary-badges,
+.slot-header,
+.airline,
+.slice-row,
+.slot-meta-row,
+.slot-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.45rem;
 }
 
-.presets-label {
-  font-size: 0.82rem;
+.presets-label,
+.muted,
+.meta {
+  font-size: 0.84rem;
   color: var(--tm-text-muted);
 }
 
-.preset-chip {
-  padding: 0.3rem 0.65rem;
+.preset-chip,
+.city-chip {
+  padding: 0.25rem 0.62rem;
   border: 1px solid var(--tm-border);
   border-radius: 999px;
   background: var(--tm-surface-muted);
   color: var(--tm-text);
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   cursor: pointer;
 
   &:hover:not(:disabled) {
@@ -95,39 +124,46 @@
   }
 }
 
-.state-card {
-  margin-top: 1.5rem;
-  padding: 2rem;
-  border-radius: var(--tm-radius);
+.city-chip {
   background: var(--tm-surface);
+  font-weight: 600;
+}
+
+.mode-tabs {
+  display: inline-flex;
+  padding: 0.2rem;
+  border-radius: 0.65rem;
+  background: var(--tm-surface-muted);
   border: 1px solid var(--tm-border);
-  text-align: center;
+  gap: 0.2rem;
+}
 
-  h2 {
-    margin: 0 0 0.5rem;
-    font-size: 1.2rem;
-  }
+.mode-tab {
+  padding: 0.45rem 0.95rem;
+  border: none;
+  border-radius: 0.5rem;
+  background: transparent;
+  color: var(--tm-text-muted);
+  font-weight: 600;
+  font-size: 0.88rem;
+  cursor: pointer;
 
-  p {
-    margin: 0 0 1rem;
-    color: var(--tm-text-muted);
+  &.active {
+    background: var(--tm-primary);
+    color: #fff;
   }
 }
 
-.state-budget {
-  background: var(--tm-warn-bg);
-  border-color: var(--tm-warn-border);
+.slot-preview-bar {
+  margin-top: 1rem;
+  padding: 0.65rem 0.9rem;
+  border-radius: 0.55rem;
+  background: var(--tm-primary-soft);
+  color: var(--tm-primary-dark);
+  font-size: 0.86rem;
 
-  h2 {
-    color: var(--tm-warn-text);
-  }
-}
-
-.state-error {
-  background: var(--tm-error-bg);
-  border-color: var(--tm-error-border);
-
-  h2 {
+  &.invalid {
+    background: var(--tm-error-bg);
     color: var(--tm-error-text);
   }
 }
@@ -140,49 +176,47 @@
   font-size: 0.9rem;
 }
 
-.spinner {
-  width: 2.25rem;
-  height: 2.25rem;
-  margin: 0 auto 0.75rem;
-  border: 3px solid var(--tm-primary-soft);
-  border-top-color: var(--tm-primary);
-  border-radius: 50%;
-  animation: spin 0.75s linear infinite;
-}
-
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
 .results-section {
   margin-top: 1.5rem;
 }
 
 .results-summary {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 0.5rem;
   margin-bottom: 0.9rem;
 }
 
-.muted,
-.meta {
-  color: var(--tm-text-muted);
-  font-size: 0.85rem;
+.provider-badge,
+.cache-badge,
+.savings-badge,
+.best-price-badge,
+.stops {
+  padding: 0.16rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 700;
 }
 
 .provider-badge {
-  padding: 0.2rem 0.6rem;
-  border-radius: 999px;
   background: var(--tm-accent-soft);
   color: var(--tm-accent);
-  font-size: 0.78rem;
-  font-weight: 700;
   text-transform: uppercase;
+}
+
+.cache-badge,
+.savings-badge,
+.stops.direct {
+  background: var(--tm-primary-soft);
+  color: var(--tm-primary-dark);
+}
+
+.best-price-badge {
+  background: var(--tm-primary);
+  color: #fff;
+  text-transform: uppercase;
+}
+
+.stops {
+  background: var(--tm-warn-bg);
+  color: var(--tm-warn-text);
 }
 
 .offers-list {
@@ -195,15 +229,8 @@
 }
 
 .offer-card {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
   gap: 1rem;
   padding: 1.1rem 1.2rem;
-  border-radius: var(--tm-radius);
-  background: var(--tm-surface);
-  border: 1px solid var(--tm-border);
   cursor: pointer;
 
   &:hover {
@@ -217,20 +244,14 @@
 }
 
 .airline,
-.slice-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem 0.8rem;
+.slot-header {
+  margin-bottom: 0.55rem;
 }
 
-.airline {
-  margin-bottom: 0.6rem;
-}
-
-.airline-code {
-  padding: 0.15rem 0.45rem;
-  border-radius: 0.35rem;
+.airline-code,
+.airport-pill {
+  padding: 0.14rem 0.48rem;
+  border-radius: 0.38rem;
   background: var(--tm-surface-muted);
   border: 1px solid var(--tm-border);
   font-size: 0.78rem;
@@ -241,14 +262,10 @@
   font-weight: 600;
 }
 
-.slices {
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-}
-
-.slice-row {
-  font-size: 0.92rem;
+.slice-row,
+.slot-meta-row {
+  gap: 0.5rem 0.8rem;
+  font-size: 0.9rem;
 }
 
 .dir {
@@ -259,18 +276,8 @@
   text-transform: uppercase;
 }
 
-.stops {
-  padding: 0.1rem 0.5rem;
-  border-radius: 999px;
-  background: var(--tm-warn-bg);
-  color: var(--tm-warn-text);
-  font-size: 0.76rem;
-  font-weight: 600;
-
-  &.direct {
-    background: var(--tm-primary-soft);
-    color: var(--tm-primary-dark);
-  }
+.slot-dates {
+  font-size: 1rem;
 }
 
 .offer-price-col {
@@ -285,7 +292,12 @@
   color: var(--tm-primary-dark);
 }
 
-.detail-btn {
+.detail-btn,
+.all-offers-btn {
   padding: 0.45rem 0.85rem;
   font-size: 0.85rem;
+}
+
+.slot-actions {
+  justify-content: flex-end;
 }
