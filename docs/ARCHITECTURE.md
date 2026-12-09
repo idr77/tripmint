@@ -86,3 +86,16 @@ Pour l'arborescence du dépôt et la trajectoire d'évolution par phase, voir [A
   * **Apache Spark :** ❌ Surdimensionné tant que le volume reste sous plusieurs millions d'événements/jour ; les **Window Functions PostgreSQL** (`EPIC-T5` / `US-T14`) couvrent largement l'analyse tarifaire.
   * **Playwright & SonarQube :** Planifiés en **`EPIC-T4` (`US-T11`, `US-T12`)** dès que les premiers parcours utilisateur (`EPIC-F1`) existent.
   * **Kubernetes :** Reporté en **Phase 3–4 (`EPIC-T6` / `US-T20`)** en raison de son coût opérationnel (manifests/Helm, ingress, observabilité, coordination Flyway multi-réplicas).
+
+---
+
+## ADR-08 — Cache applicatif Decorator (`CachingFlightProvider`) & combinatoire bornée en V1 (vs Redis)
+* **Besoin fonctionnel / EPIC lié :** `EPIC-F2` (`US-F05`, `US-F06` — explorer des dates flexibles sans saturer le fournisseur et rendre instantané le drill-down « Voir toutes les offres ») → `EPIC-T3` (`US-T09`, [PRD-F2.md](prd/PRD-F2.md)).
+* **Décision :**
+  * Appliquer le pattern **Decorator** (`@Primary` + `@Qualifier("rawFlightProvider")`) avec `CachingFlightProvider` devant `FlightProvider`, partagé entre dates fixes (`EPIC-F1`) et dates flexibles (`EPIC-F2`).
+  * Stockage en mémoire JVM via `LinkedHashMap(accessOrder = true)` borné (LRU 256 entrées max, TTL 5 min piloté par `Clock`), verrouillage `synchronized` strictement limité aux accès mémoire (jamais autour de l'appel HTTP), clé sans `maxBudget` et aucune mise en cache des erreurs/timeouts.
+  * Exécution séquentielle bornée à **7 créneaux maximum** (`returnDate <= windowEndDate`) avec résilience partielle (`meta.failedSlots`).
+* **Faiblesses & Compromis :**
+  * Cache non partagé entre plusieurs instances back-end et vidé au redémarrage.
+  * Latence cumulée sur cache froid (appels séquentiels) et absence de déduplication *single-flight* si deux requêtes strictement identiques arrivent simultanément.
+* **Condition de révision / EPIC technique :** Parallélisation bornée par **Virtual Threads + `Semaphore`** en **`EPIC-T6` (`US-T19`)** et passage éventuel à **Redis** en **`EPIC-T6` (`US-T20`)** dès déploiement multi-instances.
