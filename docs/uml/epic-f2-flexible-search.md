@@ -56,14 +56,14 @@ sequenceDiagram
             Advice-->>UI: 504 / 502 (ApiError)
             UI-->>User: Message erreur + bouton Réessayer
         else Au moins 1 créneau évalué avec succès
-            FlexSvc->>FlexSvc: Meilleure offre par créneau + budgetDelta + tri prix/durée/date
-            FlexSvc->>LogSvc: recordFlexibleSearch(request, returnedSlots, provider)
-            Note over LogSvc,DB: Transaction courte (@Transactional) — 1 ligne search_mode='FLEXIBLE'
+            FlexSvc->>FlexSvc: Meilleure offre par créneau + filtre strict <= maxBudget + budgetDelta + tri prix/durée/date
+            FlexSvc->>LogSvc: recordFlexibleSearch(request, returnedSlots, cheapestPrice, provider)
+            Note over LogSvc,DB: Transaction courte (@Transactional) — 1 ligne (search_mode='FLEXIBLE', stay_duration_days, cheapest_price)
             LogSvc->>DB: INSERT INTO search_logs (...)
             DB-->>LogSvc: OK
             FlexSvc-->>Ctrl: FlexibleFlightSearchResponse (meta + slots)
             Ctrl-->>UI: 200 OK (JSON)
-            UI-->>User: Tableau comparatif créneaux (+ clic -> FlightOfferDetail)
+            UI-->>User: Créneaux sous budget (+ détail offre / "Voir toutes les offres de cette date")
         end
     end
 ```
@@ -142,7 +142,6 @@ classDiagram
         <<record>>
         +LocalDate departureDate
         +LocalDate returnDate
-        +boolean withinBudget
         +BigDecimal budgetDelta
         +int matchingOffersCount
         +FlightOffer bestOffer
@@ -158,4 +157,27 @@ classDiagram
     FlexibleFlightSearchService ..> FlexibleFlightSearchRequest
     FlexibleFlightSearchService ..> FlexibleFlightSearchResponse
     FlexibleFlightSearchResponse *-- FlexibleDateSlotOffer
+```
+
+---
+
+## 3. Évolution du Modèle de Données (`search_logs` — Flyway `V2` → `V3`)
+
+```mermaid
+erDiagram
+    search_logs {
+        BIGINT id PK
+        VARCHAR_10 origin_code "NOT NULL (ex. CDG, PAR)"
+        VARCHAR_10 destination_code "ex. LIS"
+        DATE departure_date "FIXED: départ / FLEXIBLE: windowStartDate"
+        DATE return_date "FIXED: retour / FLEXIBLE: windowEndDate"
+        INTEGER passengers "NOT NULL DEFAULT 1"
+        NUMERIC_10_2 max_budget "NULLABLE"
+        INTEGER results_count "NOT NULL DEFAULT 0"
+        VARCHAR_32 provider "NOT NULL DEFAULT 'stub'"
+        VARCHAR_16 search_mode "V3: NOT NULL DEFAULT 'FIXED' (FIXED | FLEXIBLE)"
+        INTEGER stay_duration_days "V3: NULLABLE (durée séjour en mode FLEXIBLE)"
+        NUMERIC_10_2 cheapest_price "V3: NULLABLE (meilleur prix observé avant filtre budget)"
+        TIMESTAMPTZ created_at "NOT NULL DEFAULT CURRENT_TIMESTAMP"
+    }
 ```
