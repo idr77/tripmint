@@ -63,7 +63,7 @@ public class FlightSearchService {
 		int filteredOutByBudget = eligibleOffers.size() - filteredOffers.size();
 
 		String providerName = flightProvider.providerName();
-		recordSearchSafely(request, filteredOffers.size(), providerName);
+		recordSearchSafely(request, filteredOffers.size(), cheapestAvailablePrice, providerName);
 
 		SearchMeta meta = new SearchMeta(
 				request.origin(),
@@ -86,9 +86,13 @@ public class FlightSearchService {
 		return maxStops == null || offer.maxStopsAcrossSlices() <= maxStops;
 	}
 
-	private void recordSearchSafely(FlightSearchRequest request, int resultsCount, String providerName) {
+	private void recordSearchSafely(
+			FlightSearchRequest request,
+			int resultsCount,
+			BigDecimal cheapestPrice,
+			String providerName) {
 		try {
-			searchLogService.recordSearch(request, resultsCount, providerName);
+			searchLogService.recordSearch(request, resultsCount, cheapestPrice, providerName);
 		} catch (RuntimeException ex) {
 			log.warn(
 					"Failed to persist search log for {} -> {} (provider={}): {}",

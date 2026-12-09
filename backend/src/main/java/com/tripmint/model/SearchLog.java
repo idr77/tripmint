@@ -2,6 +2,8 @@ package com.tripmint.model;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -44,6 +46,16 @@ public class SearchLog {
 	@Column(name = "provider", nullable = false, length = 32)
 	private String provider = "stub";
 
+	@Enumerated(EnumType.STRING)
+	@Column(name = "search_mode", nullable = false, length = 16)
+	private SearchMode searchMode = SearchMode.FIXED;
+
+	@Column(name = "stay_duration_days")
+	private Integer stayDurationDays;
+
+	@Column(name = "cheapest_price", precision = 10, scale = 2)
+	private BigDecimal cheapestPrice;
+
 	@Column(name = "created_at", nullable = false)
 	private OffsetDateTime createdAt;
 
@@ -51,7 +63,7 @@ public class SearchLog {
 	}
 
 	public SearchLog(String originCode, String destinationCode, BigDecimal maxBudget) {
-		this(originCode, destinationCode, null, null, 1, maxBudget, 0, "stub");
+		this(originCode, destinationCode, null, null, 1, maxBudget, 0, "stub", SearchMode.FIXED, null, null);
 	}
 
 	public SearchLog(
@@ -63,6 +75,32 @@ public class SearchLog {
 			BigDecimal maxBudget,
 			int resultsCount,
 			String provider) {
+		this(
+				originCode,
+				destinationCode,
+				departureDate,
+				returnDate,
+				passengers,
+				maxBudget,
+				resultsCount,
+				provider,
+				SearchMode.FIXED,
+				null,
+				null);
+	}
+
+	public SearchLog(
+			String originCode,
+			String destinationCode,
+			LocalDate departureDate,
+			LocalDate returnDate,
+			int passengers,
+			BigDecimal maxBudget,
+			int resultsCount,
+			String provider,
+			SearchMode searchMode,
+			Integer stayDurationDays,
+			BigDecimal cheapestPrice) {
 		this.originCode = originCode;
 		this.destinationCode = destinationCode;
 		this.departureDate = departureDate;
@@ -71,12 +109,18 @@ public class SearchLog {
 		this.maxBudget = maxBudget;
 		this.resultsCount = resultsCount;
 		this.provider = provider;
+		this.searchMode = searchMode == null ? SearchMode.FIXED : searchMode;
+		this.stayDurationDays = stayDurationDays;
+		this.cheapestPrice = cheapestPrice;
 	}
 
 	@PrePersist
 	void prePersist() {
 		if (this.createdAt == null) {
 			this.createdAt = OffsetDateTime.now(ZoneOffset.UTC);
+		}
+		if (this.searchMode == null) {
+			this.searchMode = SearchMode.FIXED;
 		}
 	}
 
@@ -114,6 +158,18 @@ public class SearchLog {
 
 	public String getProvider() {
 		return provider;
+	}
+
+	public SearchMode getSearchMode() {
+		return searchMode;
+	}
+
+	public Integer getStayDurationDays() {
+		return stayDurationDays;
+	}
+
+	public BigDecimal getCheapestPrice() {
+		return cheapestPrice;
 	}
 
 	public OffsetDateTime getCreatedAt() {

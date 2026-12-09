@@ -15,6 +15,13 @@ server:
 tripmint:
   flight-provider:
     type: ${FLIGHT_PROVIDER_TYPE:stub}
+  flexible-search:
+    max-slots: 7
+    time-budget: 25s
+  cache:
+    enabled: true
+    flight-offers-ttl: 10m
+    max-entries: 200
   duffel:
     base-url: ${DUFFEL_BASE_URL:https://api.duffel.com}
     access-token: ${DUFFEL_ACCESS_TOKEN:}

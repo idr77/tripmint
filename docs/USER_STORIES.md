@@ -49,7 +49,7 @@ Aucune fonctionnalité n'est codée « par la technique ». Chaque livraison sui
 | EPIC | Jalon | Parcours | Objectif métier | Priorité | Charge | PRD | Statut |
 | :--- | :---: | :---: | :--- | :---: | :---: | :---: | :--- |
 | **EPIC-F1** | **V1** | P1 | Trouver le vol le moins cher sur des dates fixes | `P0` | `L` | [PRD-F1.md](prd/PRD-F1.md) | ✅ **Mergé dans `develop`** |
-| **EPIC-F2** | **V1** | P2 | Explorer les meilleurs créneaux sur dates flexibles selon un budget | `P1` | `L` | [PRD-F2.md](prd/PRD-F2.md) | 🟢 PRD validé (prêt pour `EPIC-T3`) |
+| **EPIC-F2** | **V1** | P2 | Explorer les meilleurs créneaux sur dates flexibles selon un budget | `P1` | `L` | [PRD-F2.md](prd/PRD-F2.md) | 🟡 Implémenté (`feature/epic-f2-flexible-search`) |
 | **EPIC-F3** | **V2** | P3 | Suivre l'évolution des prix, gérer son compte et recevoir des alertes | `P1` | `L` | `docs/prd/PRD-F3.md` *(V2)* | ⚪ Planifié |
 | **EPIC-F4** | **V3** | P4 | Comparer plusieurs modes de transport (train/avion) et l'hébergement | `P2` | `L` | `docs/prd/PRD-F4.md` *(V3)* | ⚪ Planifié |
 
@@ -74,8 +74,8 @@ Aucune fonctionnalité n'est codée « par la technique ». Chaque livraison sui
 
 | ID | User Story fonctionnelle | Priorité | Charge | Statut |
 | :--- | :--- | :---: | :---: | :--- |
-| **US-F05** | **En tant que** voyageur flexible, **je veux** saisir un départ (aéroport ou code ville IATA), une destination, une période de disponibilité (retour inclus), une durée de séjour (en jours) et un budget maximum, **afin que** TripMint explore les créneaux possibles pour moi. | `P1` | `M` | ⚪ À faire |
-| **US-F06** | **En tant que** voyageur flexible, **je veux** comparer les meilleurs créneaux respectant mon budget (dates aller/retour, aéroport réel, prix, économie réalisée) et consulter toutes les offres d'un créneau, **afin de** choisir le départ le plus avantageux. | `P1` | `M` | ⚪ À faire |
+| **US-F05** | **En tant que** voyageur flexible, **je veux** saisir un départ (aéroport ou code ville IATA), une destination, une période de disponibilité (retour inclus), une durée de séjour (en jours) et un budget maximum, **afin que** TripMint explore les créneaux possibles pour moi. | `P1` | `M` | 🟡 Implémenté (`feature/epic-f2-flexible-search`) |
+| **US-F06** | **En tant que** voyageur flexible, **je veux** comparer les meilleurs créneaux respectant mon budget (dates aller/retour, aéroport réel, prix, économie réalisée) et consulter toutes les offres d'un créneau, **afin de** choisir le départ le plus avantageux. | `P1` | `M` | 🟡 Implémenté (`feature/epic-f2-flexible-search`) |
 
 ---
 
@@ -109,7 +109,7 @@ Aucune fonctionnalité n'est codée « par la technique ». Chaque livraison sui
 | :--- | :---: | :---: | :--- | :---: | :---: | :--- |
 | **EPIC-T1** | **V1** | Socle commun | Monorepo Spring MVC, Flyway, H2/PostgreSQL Docker, Angular 22+, Conventions & CI | `P0` | `L` | ✅ **Mergé dans `develop`** |
 | **EPIC-T2** | **V1** | `EPIC-F1` | PRD, contrats API, connecteur vols (**Duffel v2** + Stub / Adapter), API dates fixes, transactions & UI Angular | `P0` | `L` | ✅ **Mergé dans `develop`** |
-| **EPIC-T3** | **V1** | `EPIC-F2` | Moteur combinatoire dates flexibles, Decorator cache, Flyway `V3` (`search_logs` enrichi), UI flexibles & release V1 | `P1` | `M` | ⚪ Prêt à démarrer (`PRD-F2` validé) |
+| **EPIC-T3** | **V1** | `EPIC-F2` | Moteur combinatoire dates flexibles, Decorator cache, Flyway `V3` (`search_logs` enrichi), UI flexibles & release V1 | `P1` | `M` | 🟡 Implémenté (`feature/epic-f2-flexible-search`) |
 | **EPIC-T4** | **V2** | Audit Qualité & CI | Tests E2E **Playwright**, analyse **SonarQube**, **Testcontainers** PostgreSQL 18 | `P1` | `M` | ⚪ Planifié *(issu de l'audit `ARCHITECTURE.md`)* |
 | **EPIC-T5** | **V2** | `EPIC-F3` | Historisation SQL (Window Functions), Auth JWT, alertes & CD PostgreSQL `prod` | `P1` | `L` | ⚪ Planifié |
 | **EPIC-T6** | **V3 / Ph. 3–4** | `EPIC-F4` & Ops | Strategy multi-fournisseurs, Virtual Threads bornés, **Kubernetes** & étude NoSQL | `P2` | `L` | ⚪ Planifié |
@@ -146,8 +146,8 @@ Aucune fonctionnalité n'est codée « par la technique ». Chaque livraison sui
 
 | ID | User Story technique | Sert | Charge | Statut |
 | :--- | :--- | :---: | :---: | :--- |
-| **US-T09** | Implémenter le moteur combinatoire borné de dates flexibles (`<= 7`), le Decorator `CachingFlightProvider`, le filtrage budget strict, l'enrichissement `StubFlightProvider` (variation jour + codes villes `PAR`), et Flyway `V3__extend_search_logs_for_flexible_search.sql` (`search_mode`, `stay_duration_days`, `cheapest_price`) + tests unitaires & intégration | `US-F05`, `US-F06` | `M` | ⚪ À faire |
-| **US-T10** | Ajouter le mode « Dates flexibles » dans Angular (fenêtre retour inclus + aperçu créneaux, suggestions codes villes IATA, aéroport réel, bouton « Voir toutes les offres de cette date ») + tests Vitest + **PR de jalon `develop` → `main` (`v1.0.0`)** | `US-F05`, `US-F06` | `M` | ⚪ À faire |
+| **US-T09** | Implémenter le moteur combinatoire borné de dates flexibles (`<= 7`), le Decorator `CachingFlightProvider`, le filtrage budget strict, l'enrichissement `StubFlightProvider` (variation jour + codes villes `PAR`), et Flyway `V3__extend_search_logs_for_flexible_search.sql` (`search_mode`, `stay_duration_days`, `cheapest_price`) + tests unitaires & intégration | `US-F05`, `US-F06` | `M` | 🟡 Implémenté (`feature/epic-f2-flexible-search`) |
+| **US-T10** | Ajouter le mode « Dates flexibles » dans Angular (fenêtre retour inclus + aperçu créneaux, suggestions codes villes IATA, aéroport réel, bouton « Voir toutes les offres de cette date ») + tests Vitest + **PR de jalon `develop` → `main` (`v1.0.0`)** | `US-F05`, `US-F06` | `M` | 🟡 Implémenté (`feature/epic-f2-flexible-search`) *(PR `v1.0.0` après merge `develop`)* |
 
 ---
 
