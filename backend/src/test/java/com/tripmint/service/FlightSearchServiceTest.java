@@ -33,16 +33,19 @@ class FlightSearchServiceTest {
 
 	private FlightProvider flightProvider;
 	private SearchLogService searchLogService;
+	private PriceSnapshotService priceSnapshotService;
 	private FlightSearchService service;
 
 	@BeforeEach
 	void setUp() {
 		this.flightProvider = mock(FlightProvider.class);
 		this.searchLogService = mock(SearchLogService.class);
+		this.priceSnapshotService = mock(PriceSnapshotService.class);
 		when(flightProvider.providerName()).thenReturn("duffel");
 		this.service = new FlightSearchService(
 				flightProvider,
 				searchLogService,
+				priceSnapshotService,
 				Clock.fixed(FIXED_NOW, ZoneOffset.UTC));
 	}
 
@@ -73,6 +76,16 @@ class FlightSearchServiceTest {
 		assertThat(response.meta().provider()).isEqualTo("duffel");
 		assertThat(response.meta().searchedAt()).isEqualTo(FIXED_NOW);
 		verify(searchLogService).recordSearch(request, 3, new BigDecimal("120.00"), "duffel");
+		verify(priceSnapshotService).recordSnapshot(
+				"CDG",
+				"LIS",
+				LocalDate.of(2026, 12, 15),
+				LocalDate.of(2026, 12, 20),
+				CabinClass.ECONOMY,
+				new BigDecimal("120.00"),
+				"EUR",
+				"duffel",
+				com.tripmint.model.SnapshotSource.SEARCH);
 	}
 
 	@Test

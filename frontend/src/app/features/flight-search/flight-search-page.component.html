@@ -453,6 +453,10 @@
               <span class="provider-badge">Source : {{ res.meta.provider }}</span>
             </div>
 
+            @if (priceTrend(); as trend) {
+              <app-price-trend-badge [trend]="trend" />
+            }
+
             <ul class="offers-list">
               @for (offer of res.offers; track offer.id) {
                 <li>
@@ -554,6 +558,10 @@
                 <span class="provider-badge">Source : {{ flexRes.meta.provider }}</span>
               </div>
             </div>
+
+            @if (priceTrend(); as trend) {
+              <app-price-trend-badge [trend]="trend" />
+            }
 
             <ul class="offers-list">
               @for (slot of flexRes.slots; track slot.departureDate + '-' + (slot.returnDate ?? 'ow'); let idx = $index) {

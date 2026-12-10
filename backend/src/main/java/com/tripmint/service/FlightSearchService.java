@@ -5,6 +5,7 @@ import com.tripmint.model.FlightOffer;
 import com.tripmint.model.FlightSearchRequest;
 import com.tripmint.model.FlightSearchResponse;
 import com.tripmint.model.SearchMeta;
+import com.tripmint.model.SnapshotSource;
 import java.math.BigDecimal;
 import java.time.Clock;
 import java.util.Comparator;
@@ -25,14 +26,17 @@ public class FlightSearchService {
 
 	private final FlightProvider flightProvider;
 	private final SearchLogService searchLogService;
+	private final PriceSnapshotService priceSnapshotService;
 	private final Clock clock;
 
 	public FlightSearchService(
 			FlightProvider flightProvider,
 			SearchLogService searchLogService,
+			PriceSnapshotService priceSnapshotService,
 			Clock clock) {
 		this.flightProvider = flightProvider;
 		this.searchLogService = searchLogService;
+		this.priceSnapshotService = priceSnapshotService;
 		this.clock = clock;
 	}
 
@@ -64,6 +68,7 @@ public class FlightSearchService {
 
 		String providerName = flightProvider.providerName();
 		recordSearchSafely(request, filteredOffers.size(), cheapestAvailablePrice, providerName);
+		recordSnapshotSafely(request, cheapestAvailablePrice, currency, providerName);
 
 		SearchMeta meta = new SearchMeta(
 				request.origin(),
@@ -96,6 +101,35 @@ public class FlightSearchService {
 		} catch (RuntimeException ex) {
 			log.warn(
 					"Failed to persist search log for {} -> {} (provider={}): {}",
+					request.origin(),
+					request.destination(),
+					providerName,
+					ex.getMessage());
+		}
+	}
+
+	private void recordSnapshotSafely(
+			FlightSearchRequest request,
+			BigDecimal cheapestPrice,
+			String currency,
+			String providerName) {
+		if (cheapestPrice == null) {
+			return;
+		}
+		try {
+			priceSnapshotService.recordSnapshot(
+					request.origin(),
+					request.destination(),
+					request.departureDate(),
+					request.returnDate(),
+					request.cabinClass(),
+					cheapestPrice,
+					currency,
+					providerName,
+					SnapshotSource.SEARCH);
+		} catch (RuntimeException ex) {
+			log.warn(
+					"Failed to persist price snapshot for {} -> {} (provider={}): {}",
 					request.origin(),
 					request.destination(),
 					providerName,
