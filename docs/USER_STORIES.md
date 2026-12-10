@@ -50,7 +50,7 @@ Aucune fonctionnalité n'est codée « par la technique ». Chaque livraison sui
 | :--- | :---: | :---: | :--- | :---: | :---: | :---: | :--- |
 | **EPIC-F1** | **V1** | P1 | Trouver le vol le moins cher sur des dates fixes | `P0` | `L` | [PRD-F1.md](prd/PRD-F1.md) | ✅ **Mergé dans `develop`** |
 | **EPIC-F2** | **V1** | P2 | Explorer les meilleurs créneaux sur dates flexibles selon un budget | `P1` | `L` | [PRD-F2.md](prd/PRD-F2.md) | 🟡 Implémenté (`feature/epic-f2-flexible-search`) |
-| **EPIC-F3** | **V2** | P3 | Suivre l'évolution des prix, gérer son compte et recevoir des alertes | `P1` | `L` | `docs/prd/PRD-F3.md` *(V2)* | ⚪ Planifié |
+| **EPIC-F3** | **V2** | P3 | Suivre l'évolution des prix, gérer son compte et recevoir des alertes | `P1` | `L` | [PRD-F3.md](prd/PRD-F3.md) | 🟡 PRD rédigée (`feature/epic-f3-prd-pricing-alerts`) |
 | **EPIC-F4** | **V3** | P4 | Comparer plusieurs modes de transport (train/avion) et l'hébergement | `P2` | `L` | `docs/prd/PRD-F4.md` *(V3)* | ⚪ Planifié |
 
 ---
@@ -81,13 +81,13 @@ Aucune fonctionnalité n'est codée « par la technique ». Chaque livraison sui
 
 ### EPIC-F3 — Suivre les prix, sauvegarder ses recherches & être alerté *(V2 · P1 · Parcours P3)*
 
-> **Évolution fonctionnelle notée pour la V2 :** challenger le périmètre exact du compte utilisateur avant `PRD-F3`, et évaluer l'ajout de la **recherche multi-aéroports inter-villes** (ex. comparer `LYS` et `GVA` en une recherche).
+> **Périmètre validé ([PRD-F3.md](prd/PRD-F3.md), [UML](uml/epic-f3-pricing-auth-alerts.md)) :** compte email + mot de passe (`BCrypt`) + **JWT stateless**, alertes **in-app** extensibles (`AlertNotifier`), historisation **hybride** (`price_snapshots` passif + `@Scheduled`), **Testcontainers PostgreSQL 18** (`US-T13`) en prérequis des *Window Functions* ; multi-aéroports inter-villes (`LYS`/`GVA`) laissé hors périmètre `EPIC-F3`.
 
 | ID | User Story fonctionnelle | Priorité | Charge | Statut |
 | :--- | :--- | :---: | :---: | :--- |
-| **US-F07** | **En tant que** voyageur, **je veux** voir si le tarif affiché est inférieur ou supérieur au prix moyen observé récemment sur ce trajet, **afin de** savoir si c'est le bon moment pour acheter. | `P1` | `M` | ⚪ Planifié |
-| **US-F08** | **En tant que** voyageur régulier, **je veux** créer un compte personnel et sauvegarder mes recherches favorites, **afin de** les retrouver facilement sans les ressaisir. | `P1` | `M` | ⚪ Planifié |
-| **US-F09** | **En tant qu'** utilisateur connecté, **je veux** définir un prix cible sur un trajet suivi et être alerté dès qu'une offre passe dessous, **afin de** ne rater aucune baisse tarifaire. | `P1` | `M` | ⚪ Planifié |
+| **US-F07** | **En tant que** voyageur, **je veux** voir si le tarif affiché est inférieur ou supérieur au prix moyen observé récemment sur ce trajet, **afin de** savoir si c'est le bon moment pour acheter. | `P1` | `M` | 🟡 PRD rédigée |
+| **US-F08** | **En tant que** voyageur régulier, **je veux** créer un compte personnel et sauvegarder mes recherches favorites, **afin de** les retrouver facilement sans les ressaisir. | `P1` | `M` | 🟡 PRD rédigée |
+| **US-F09** | **En tant qu'** utilisateur connecté, **je veux** définir un prix cible sur un trajet suivi et être alerté dès qu'une offre passe dessous, **afin de** ne rater aucune baisse tarifaire. | `P1` | `M` | 🟡 PRD rédigée |
 
 ---
 
@@ -162,6 +162,8 @@ Aucune fonctionnalité n'est codée « par la technique ». Chaque livraison sui
 ---
 
 ### EPIC-T5 — Implémentation Technique de `EPIC-F3` (Historique, Auth, Alertes & Prod) *(V2 · P1)*
+
+> **Prérequis strict :** [docs/prd/PRD-F3.md](prd/PRD-F3.md) ([UML](uml/epic-f3-pricing-auth-alerts.md)) + `US-T13` (**Testcontainers PostgreSQL 18**) avant les *Window Functions* de `US-T14`.
 
 | ID | User Story technique | Sert | Charge | Statut |
 | :--- | :--- | :---: | :---: | :--- |
