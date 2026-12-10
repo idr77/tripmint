@@ -5,6 +5,7 @@ import {
   FlexibleFlightSearchResponse,
   FlightSearchResponse,
 } from '../../models/flight-search.model';
+import { PriceTrendResponse } from '../../models/pricing.model';
 import { FlightSearchPageComponent } from './flight-search-page.component';
 import { addDaysIso } from './flight-search.validators';
 
@@ -46,7 +47,7 @@ describe('FlightSearchPageComponent', () => {
     expect(text).toContain("Le retour doit être postérieur ou égal à l'aller.");
   });
 
-  it('shows loading state, renders sorted offers, and opens the detail drawer on click', async () => {
+  it('shows loading state, renders sorted offers with price trend badge, and opens the detail drawer on click', async () => {
     const fixture = TestBed.createComponent(FlightSearchPageComponent);
     await fixture.whenStable();
 
@@ -61,12 +62,16 @@ describe('FlightSearchPageComponent', () => {
 
     const req = httpMock.expectOne('/api/v1/flights/search');
     req.flush(sampleSuccessResponse());
+    flushTrend(httpMock, sampleGoodDealTrend());
     await fixture.whenStable();
 
     const host = fixture.nativeElement as HTMLElement;
     expect(submitButton.disabled).toBe(false);
     expect(host.textContent).toContain('Duffel Airways');
     expect(host.textContent).toContain('Source : duffel');
+    expect(host.querySelector('app-price-trend-badge')).toBeTruthy();
+    expect(host.textContent).toContain('Bonne affaire');
+    expect(host.textContent).toContain('−15,6 %');
 
     const detailButton = host.querySelector('.detail-btn') as HTMLButtonElement;
     detailButton.click();
@@ -122,6 +127,7 @@ describe('FlightSearchPageComponent', () => {
     const req2 = httpMock.expectOne('/api/v1/flights/search');
     expect(req2.request.body.maxBudget).toBe(157);
     req2.flush(sampleSuccessResponse());
+    flushTrend(httpMock, sampleGoodDealTrend());
     await fixture.whenStable();
 
     expect(host.textContent).toContain('Duffel Airways');
@@ -190,6 +196,7 @@ describe('FlightSearchPageComponent', () => {
 
     const req2 = httpMock.expectOne('/api/v1/flights/search');
     req2.flush(sampleSuccessResponse());
+    flushTrend(httpMock, sampleGoodDealTrend());
     await fixture.whenStable();
 
     expect(host.textContent).toContain('Duffel Airways');
@@ -241,6 +248,7 @@ describe('FlightSearchPageComponent', () => {
     const flexReq = httpMock.expectOne('/api/v1/flights/search/flexible');
     expect(flexReq.request.method).toBe('POST');
     flexReq.flush(sampleFlexibleSuccessResponse());
+    flushTrend(httpMock, sampleGoodDealTrend());
     await fixture.whenStable();
 
     expect(host.textContent).toContain('Meilleur prix');
@@ -248,6 +256,7 @@ describe('FlightSearchPageComponent', () => {
     expect(host.textContent).toContain('sous budget');
     expect(host.textContent).toContain("1 créneau n'a pas pu être interrogé");
     expect(host.textContent).toContain('2 depuis le cache');
+    expect(host.textContent).toContain('Bonne affaire');
 
     // Open detail drawer directly from flexible slot
     (host.querySelector('.detail-btn') as HTMLButtonElement).click();
@@ -265,6 +274,7 @@ describe('FlightSearchPageComponent', () => {
     expect(fixedReq.request.body.departureDate).toBe('2026-12-12');
     expect(fixedReq.request.body.returnDate).toBe('2026-12-17');
     fixedReq.flush(sampleSuccessResponse());
+    flushTrend(httpMock, sampleGoodDealTrend());
     await fixture.whenStable();
 
     expect(host.textContent).toContain('Duffel Airways');
@@ -312,11 +322,38 @@ describe('FlightSearchPageComponent', () => {
     const req2 = httpMock.expectOne('/api/v1/flights/search/flexible');
     expect(req2.request.body.maxBudget).toBe(141);
     req2.flush(sampleFlexibleSuccessResponse());
+    flushTrend(httpMock, sampleGoodDealTrend());
     await fixture.whenStable();
 
     expect(host.textContent).toContain('Meilleur prix');
   });
 });
+
+function flushTrend(httpMock: HttpTestingController, payload: PriceTrendResponse): void {
+  const trendReq = httpMock.expectOne((r) => r.url === '/api/v1/pricing/trends');
+  expect(trendReq.request.method).toBe('GET');
+  trendReq.flush(payload);
+}
+
+function sampleGoodDealTrend(): PriceTrendResponse {
+  return {
+    origin: 'PAR',
+    destination: 'LIS',
+    cabinClass: 'ECONOMY',
+    currency: 'EUR',
+    windowDays: 30,
+    sampleCount: 5,
+    avgPrice: 180,
+    minPrice: 150,
+    maxPrice: 210,
+    rollingAvg7d: 174,
+    currentPrice: 152,
+    deltaFromAvg: -28,
+    deltaPercent: -15.6,
+    verdict: 'GOOD_DEAL',
+    points: [],
+  };
+}
 
 function sampleSuccessResponse(): FlightSearchResponse {
   return {

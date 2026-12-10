@@ -50,7 +50,7 @@ Aucune fonctionnalité n'est codée « par la technique ». Chaque livraison sui
 | :--- | :---: | :---: | :--- | :---: | :---: | :---: | :--- |
 | **EPIC-F1** | **V1** | P1 | Trouver le vol le moins cher sur des dates fixes | `P0` | `L` | [PRD-F1.md](prd/PRD-F1.md) | ✅ **Mergé dans `develop`** |
 | **EPIC-F2** | **V1** | P2 | Explorer les meilleurs créneaux sur dates flexibles selon un budget | `P1` | `L` | [PRD-F2.md](prd/PRD-F2.md) | 🟡 Implémenté (`feature/epic-f2-flexible-search`) |
-| **EPIC-F3** | **V2** | P3 | Suivre l'évolution des prix, gérer son compte et recevoir des alertes | `P1` | `L` | [PRD-F3.md](prd/PRD-F3.md) | 🟡 PRD rédigée (`feature/epic-f3-prd-pricing-alerts`) |
+| **EPIC-F3** | **V2** | P3 | Suivre l'évolution des prix, gérer son compte et recevoir des alertes | `P1` | `L` | [PRD-F3.md](prd/PRD-F3.md) | 🟡 En cours (`US-F07` implémentée sur `feature/epic-f3-prd-pricing-alerts`) |
 | **EPIC-F4** | **V3** | P4 | Comparer plusieurs modes de transport (train/avion) et l'hébergement | `P2` | `L` | `docs/prd/PRD-F4.md` *(V3)* | ⚪ Planifié |
 
 ---
@@ -85,7 +85,7 @@ Aucune fonctionnalité n'est codée « par la technique ». Chaque livraison sui
 
 | ID | User Story fonctionnelle | Priorité | Charge | Statut |
 | :--- | :--- | :---: | :---: | :--- |
-| **US-F07** | **En tant que** voyageur, **je veux** voir si le tarif affiché est inférieur ou supérieur au prix moyen observé récemment sur ce trajet, **afin de** savoir si c'est le bon moment pour acheter. | `P1` | `M` | 🟡 PRD rédigée |
+| **US-F07** | **En tant que** voyageur, **je veux** voir si le tarif affiché est inférieur ou supérieur au prix moyen observé récemment sur ce trajet, **afin de** savoir si c'est le bon moment pour acheter. | `P1` | `M` | 🟡 Implémenté (`feature/epic-f3-prd-pricing-alerts`) |
 | **US-F08** | **En tant que** voyageur régulier, **je veux** créer un compte personnel et sauvegarder mes recherches favorites, **afin de** les retrouver facilement sans les ressaisir. | `P1` | `M` | 🟡 PRD rédigée |
 | **US-F09** | **En tant qu'** utilisateur connecté, **je veux** définir un prix cible sur un trajet suivi et être alerté dès qu'une offre passe dessous, **afin de** ne rater aucune baisse tarifaire. | `P1` | `M` | 🟡 PRD rédigée |
 
@@ -111,7 +111,7 @@ Aucune fonctionnalité n'est codée « par la technique ». Chaque livraison sui
 | **EPIC-T2** | **V1** | `EPIC-F1` | PRD, contrats API, connecteur vols (**Duffel v2** + Stub / Adapter), API dates fixes, transactions & UI Angular | `P0` | `L` | ✅ **Mergé dans `develop`** |
 | **EPIC-T3** | **V1** | `EPIC-F2` | Moteur combinatoire dates flexibles, Decorator cache, Flyway `V3` (`search_logs` enrichi), UI flexibles & release V1 | `P1` | `M` | 🟡 Implémenté (`feature/epic-f2-flexible-search`) |
 | **EPIC-T4** | **V2** | Audit Qualité & CI | Tests E2E **Playwright**, analyse **SonarQube**, **Testcontainers** PostgreSQL 18 | `P1` | `M` | ⚪ Planifié *(issu de l'audit `ARCHITECTURE.md`)* |
-| **EPIC-T5** | **V2** | `EPIC-F3` | Historisation SQL (Window Functions), Auth JWT, alertes & CD PostgreSQL `prod` | `P1` | `L` | ⚪ Planifié |
+| **EPIC-T5** | **V2** | `EPIC-F3` | Historisation SQL (Window Functions), Auth JWT, alertes & CD PostgreSQL `prod` | `P1` | `L` | 🟡 En cours (`US-T14` socle & API livrés) |
 | **EPIC-T6** | **V3 / Ph. 3–4** | `EPIC-F4` & Ops | Strategy multi-fournisseurs, Virtual Threads bornés, **Kubernetes** & étude NoSQL | `P2` | `L` | ⚪ Planifié |
 
 ---
@@ -163,13 +163,13 @@ Aucune fonctionnalité n'est codée « par la technique ». Chaque livraison sui
 
 ### EPIC-T5 — Implémentation Technique de `EPIC-F3` (Historique, Auth, Alertes & Prod) *(V2 · P1)*
 
-> **Prérequis strict :** [docs/prd/PRD-F3.md](prd/PRD-F3.md) ([UML](uml/epic-f3-pricing-auth-alerts.md)) + `US-T13` (**Testcontainers PostgreSQL 18**) avant les *Window Functions* de `US-T14`.
+> **Prérequis strict :** [docs/prd/PRD-F3.md](prd/PRD-F3.md) ([UML](uml/epic-f3-pricing-auth-alerts.md)) · validation complémentaire des *Window Functions* sur PostgreSQL 18 réel prévue via `US-T13` (`EPIC-T4`).
 
 | ID | User Story technique | Sert | Charge | Statut |
 | :--- | :--- | :---: | :---: | :--- |
-| **US-T14** | Migration Flyway `price_snapshots`, tâche planifiée `@Scheduled` (transactions courtes) et requêtes analytiques PostgreSQL (*Window Functions*) | `US-F07` | `M` | ⚪ Planifié |
+| **US-T14** | Migration Flyway `V4__create_price_snapshots.sql`, capture passive (`SEARCH`), requêtes analytiques SQL (*Window Functions*), API `GET /api/v1/pricing/trends` & badge Angular *(branchement `@Scheduled` sur `saved_searches` complété en `US-T16`)* | `US-F07` | `M` | 🟡 Implémenté (`feature/epic-f3-prd-pricing-alerts`) |
 | **US-T15** | Authentification Spring Security + JWT (hachage BCrypt, rôles) + intercepteur & route guard Angular | `US-F08` | `M` | ⚪ Planifié |
-| **US-T16** | CRUD recherches favorites & moteur de détection d'alertes sous budget (pivot *Package by Feature*) | `US-F08`, `US-F09` | `M` | ⚪ Planifié |
+| **US-T16** | CRUD recherches favorites, tâche `@Scheduled` de surveillance & moteur de détection d'alertes sous budget (pivot *Package by Feature*) | `US-F08`, `US-F09` | `M` | ⚪ Planifié |
 | **US-T17** | Pipeline CD `.github/workflows/cd.yml` sur PostgreSQL managé (`prod`) + **PR `develop` → `main` (`v2.0.0`)** | Déploiement V2 | `M` | ⚪ Planifié |
 
 ---
