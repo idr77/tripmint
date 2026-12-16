@@ -50,7 +50,7 @@ Aucune fonctionnalité n'est codée « par la technique ». Chaque livraison sui
 | :--- | :---: | :---: | :--- | :---: | :---: | :---: | :--- |
 | **EPIC-F1** | **V1** | P1 | Trouver le vol le moins cher sur des dates fixes | `P0` | `L` | [PRD-F1.md](prd/PRD-F1.md) | ✅ **Mergé dans `develop`** |
 | **EPIC-F2** | **V1** | P2 | Explorer les meilleurs créneaux sur dates flexibles selon un budget | `P1` | `L` | [PRD-F2.md](prd/PRD-F2.md) | 🟡 Implémenté (`feature/epic-f2-flexible-search`) |
-| **EPIC-F3** | **V2** | P3 | Suivre l'évolution des prix, gérer son compte et recevoir des alertes | `P1` | `L` | [PRD-F3.md](prd/PRD-F3.md) | 🟡 En cours (`US-F07` implémentée sur `feature/epic-f3-prd-pricing-alerts`) |
+| **EPIC-F3** | **V2** | P3 | Suivre l'évolution des prix, gérer son compte et recevoir des alertes | `P1` | `L` | [PRD-F3.md](prd/PRD-F3.md) | 🟡 En cours (`US-F07` et `US-F13` implémentées sur `feature/epic-f3-prd-pricing-alerts`) |
 | **EPIC-F4** | **V3** | P4 | Comparer plusieurs modes de transport (train/avion) et l'hébergement | `P2` | `L` | `docs/prd/PRD-F4.md` *(V3)* | ⚪ Planifié |
 
 ---
@@ -88,7 +88,7 @@ Aucune fonctionnalité n'est codée « par la technique ». Chaque livraison sui
 | **US-F07** | **En tant que** voyageur, **je veux** voir si le tarif affiché est inférieur ou supérieur au prix moyen observé récemment sur ce trajet, **afin de** savoir si c'est le bon moment pour acheter. | `P1` | `M` | 🟡 Implémenté (`feature/epic-f3-prd-pricing-alerts`) |
 | **US-F08** | **En tant que** voyageur régulier, **je veux** créer un compte personnel et sauvegarder mes recherches favorites, **afin de** les retrouver facilement sans les ressaisir. | `P1` | `M` | 🟡 PRD rédigée |
 | **US-F09** | **En tant qu'** utilisateur connecté, **je veux** définir un prix cible sur un trajet suivi et être alerté dès qu'une offre passe dessous, **afin de** ne rater aucune baisse tarifaire. | `P1` | `M` | 🟡 PRD rédigée |
-| **US-F13** | **En tant que** voyageur, **je veux** sélectionner mon aéroport de départ et d'arrivée depuis une liste récupérée via API (autocomplétion), **afin d'** éviter les erreurs de saisie de code IATA. | `P1` | `S` | ⚪ À rédiger (PRD) |
+| **US-F13** | **En tant que** voyageur, **je veux** sélectionner mon aéroport de départ et d'arrivée depuis une liste récupérée via API (autocomplétion), **afin d'** éviter les erreurs de saisie de code IATA. | `P1` | `S` | 🟡 Implémenté (`feature/epic-f3-prd-pricing-alerts`) |
 
 ---
 
@@ -112,7 +112,7 @@ Aucune fonctionnalité n'est codée « par la technique ». Chaque livraison sui
 | **EPIC-T2** | **V1** | `EPIC-F1` | PRD, contrats API, connecteur vols (**Duffel v2** + Stub / Adapter), API dates fixes, transactions & UI Angular | `P0` | `L` | ✅ **Mergé dans `develop`** |
 | **EPIC-T3** | **V1** | `EPIC-F2` | Moteur combinatoire dates flexibles, Decorator cache, Flyway `V3` (`search_logs` enrichi), UI flexibles & release V1 | `P1` | `M` | 🟡 Implémenté (`feature/epic-f2-flexible-search`) |
 | **EPIC-T4** | **V2** | Audit Qualité & CI | Tests E2E **Playwright**, analyse **SonarQube**, **Testcontainers** PostgreSQL 18 | `P1` | `M` | ⚪ Planifié *(issu de l'audit `ARCHITECTURE.md`)* |
-| **EPIC-T5** | **V2** | `EPIC-F3` | Historisation SQL (Window Functions), Auth JWT, alertes & CD PostgreSQL `prod` | `P1` | `L` | 🟡 En cours (`US-T14` socle & API livrés) |
+| **EPIC-T5** | **V2** | `EPIC-F3` | Historisation SQL (Window Functions), Auth JWT, alertes & CD PostgreSQL `prod` | `P1` | `L` | 🟡 En cours (`US-T14` livré ; `US-T15`→`US-T17` planifiés) |
 | **EPIC-T6** | **V3 / Ph. 3–4** | `EPIC-F4` & Ops | Strategy multi-fournisseurs, Virtual Threads bornés, **Kubernetes** & étude NoSQL | `P2` | `L` | ⚪ Planifié |
 
 ---
