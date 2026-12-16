@@ -1,8 +1,16 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { startWith, Subscription } from 'rxjs';
+import {
+  catchError,
+  debounceTime,
+  distinctUntilChanged,
+  of,
+  startWith,
+  Subscription,
+  switchMap,
+} from 'rxjs';
 import {
   ApiError,
   CabinClass,
@@ -14,7 +22,9 @@ import {
   FlightSearchResponse,
   SearchMode,
 } from '../../models/flight-search.model';
+import { AirportSuggestion } from '../../models/airport.model';
 import { PriceTrendResponse } from '../../models/pricing.model';
+import { AirportService } from '../../services/airport.service';
 import { FlightSearchService } from '../../services/flight-search.service';
 import { PricingService } from '../../services/pricing.service';
 import {
@@ -58,6 +68,7 @@ interface CityCodeSuggestion {
 })
 export class FlightSearchPageComponent {
   private readonly fb = inject(FormBuilder);
+  private readonly airportService = inject(AirportService);
   private readonly flightSearchService = inject(FlightSearchService);
   private readonly pricingService = inject(PricingService);
   private readonly destroyRef = inject(DestroyRef);
@@ -73,6 +84,9 @@ export class FlightSearchPageComponent {
     { code: 'LON', label: 'LON — Londres (tous)' },
     { code: 'NYC', label: 'NYC — New York (tous)' },
   ];
+
+  protected readonly originSuggestions = signal<readonly AirportSuggestion[]>([]);
+  protected readonly destinationSuggestions = signal<readonly AirportSuggestion[]>([]);
 
   protected readonly presets: readonly QuickRoutePreset[] = [
     { label: 'PAR → LIS (Multi-aéroports)', origin: 'PAR', destination: 'LIS', maxBudget: 220 },
@@ -169,10 +183,28 @@ export class FlightSearchPageComponent {
   protected readonly stopsLabel = stopsLabel;
 
   constructor() {
+    this.bindAirportAutocomplete(this.form.controls.origin, this.originSuggestions);
+    this.bindAirportAutocomplete(this.form.controls.destination, this.destinationSuggestions);
     this.destroyRef.onDestroy(() => {
       this.activeSubscription?.unsubscribe();
       this.trendSubscription?.unsubscribe();
     });
+  }
+
+  private bindAirportAutocomplete(
+    control: { valueChanges: import('rxjs').Observable<string> },
+    target: ReturnType<typeof signal<readonly AirportSuggestion[]>>,
+  ): void {
+    control.valueChanges
+      .pipe(
+        debounceTime(250),
+        distinctUntilChanged(),
+        switchMap((query) =>
+          this.airportService.searchAirports(query ?? '').pipe(catchError(() => of([]))),
+        ),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe((suggestions) => target.set(suggestions));
   }
 
   protected switchMode(mode: SearchMode): void {

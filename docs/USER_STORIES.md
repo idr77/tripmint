@@ -88,6 +88,7 @@ Aucune fonctionnalité n'est codée « par la technique ». Chaque livraison sui
 | **US-F07** | **En tant que** voyageur, **je veux** voir si le tarif affiché est inférieur ou supérieur au prix moyen observé récemment sur ce trajet, **afin de** savoir si c'est le bon moment pour acheter. | `P1` | `M` | 🟡 Implémenté (`feature/epic-f3-prd-pricing-alerts`) |
 | **US-F08** | **En tant que** voyageur régulier, **je veux** créer un compte personnel et sauvegarder mes recherches favorites, **afin de** les retrouver facilement sans les ressaisir. | `P1` | `M` | 🟡 PRD rédigée |
 | **US-F09** | **En tant qu'** utilisateur connecté, **je veux** définir un prix cible sur un trajet suivi et être alerté dès qu'une offre passe dessous, **afin de** ne rater aucune baisse tarifaire. | `P1` | `M` | 🟡 PRD rédigée |
+| **US-F13** | **En tant que** voyageur, **je veux** sélectionner mon aéroport de départ et d'arrivée depuis une liste récupérée via API (autocomplétion), **afin d'** éviter les erreurs de saisie de code IATA. | `P1` | `S` | ⚪ À rédiger (PRD) |
 
 ---
 

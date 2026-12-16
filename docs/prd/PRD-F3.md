@@ -3,7 +3,7 @@
 | Champ | Valeur |
 | :--- | :--- |
 | **EPIC Fonctionnelle** | `EPIC-F3` — Suivre les prix, sauvegarder ses recherches & être alerté (Parcours `P3`, Jalon **V2**, Priorité `P1`) |
-| **User Stories Fonctionnelles** | `US-F07`, `US-F08`, `US-F09` ([USER_STORIES.md](../USER_STORIES.md)) |
+| **User Stories Fonctionnelles** | `US-F07`, `US-F08`, `US-F09`, `US-F13` ([USER_STORIES.md](../USER_STORIES.md)) |
 | **EPICs Techniques associées** | `EPIC-T4` (`US-T13` Testcontainers PG 18 en prérequis SQL) + `EPIC-T5` (`US-T14`, `US-T15`, `US-T16`, `US-T17`) |
 | **Diagrammes UML associés** | [docs/uml/epic-f3-pricing-auth-alerts.md](../uml/epic-f3-pricing-auth-alerts.md) |
 | **Dépendance stricte** | V1 complète (`EPIC-F1` + `EPIC-F2` mergées dans `develop` / `v1.0.0`) |
@@ -33,6 +33,9 @@ Faire passer TripMint d'un comparateur ponctuel (V1) à un **assistant d'achat i
   * Capture passive non bloquante du meilleur prix observé à chaque recherche réussie (`FIXED` et `FLEXIBLE`, uniquement si au moins 1 offre existe).
   * Requête analytique PostgreSQL utilisant des **Window Functions** (`AVG() OVER`, `MIN()/MAX() OVER`, `LAG() OVER`) calculant sur 30 jours : moyenne, min, max, moyenne glissante 7 jours, variation par rapport au relevé précédent, nombre d'échantillons et verdict (`GOOD_DEAL`, `FAIR`, `HIGH`, `INSUFFICIENT_DATA`).
   * Endpoint public `GET /api/v1/pricing/trends` utilisable sans compte sur les écrans de recherche.
+* **Autocomplétion des aéroports (`US-F13`) :**
+  * Endpoint public `GET /api/v1/airports?q=<query>` retournant une liste d'aéroports (`iataCode`, `name`, `cityName`, `countryCode`) via l'API Duffel (`/places/suggestions`) ou un jeu de données stub en mode local/test, sans exposer de DTO brut externe.
+  * Champs départ/arrivée du formulaire Angular enrichis par une autocomplétion réactive (`debounceTime`, `switchMap`).
 * **Authentification & Comptes (`US-F08` / `US-T15`) :**
   * Endpoints `POST /api/v1/auth/register`, `POST /api/v1/auth/login`, `GET /api/v1/auth/me`.
   * Spring Security stateless + JWT signé HMAC-SHA256 (`HS256`, secret externe via `JWT_SECRET`, TTL configurable par défaut 24 h), hachage `BCrypt`, réponses d'erreurs `401`/`403` normalisées au format `ApiError`.

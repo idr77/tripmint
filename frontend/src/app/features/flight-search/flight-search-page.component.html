@@ -52,7 +52,15 @@
             maxlength="3"
             placeholder="PAR, CDG, ORY"
             autocomplete="off"
+            list="origin-airports"
           />
+          <datalist id="origin-airports">
+            @for (airport of originSuggestions(); track airport.iataCode) {
+              <option [value]="airport.iataCode">
+                {{ airport.iataCode }} — {{ airport.name }} ({{ airport.cityName }})
+              </option>
+            }
+          </datalist>
           @if (form.controls.origin.touched && form.controls.origin.invalid) {
             <small class="field-error">Code IATA à 3 lettres requis (ex. PAR ou CDG).</small>
           }
@@ -79,7 +87,15 @@
             maxlength="3"
             placeholder="LIS"
             autocomplete="off"
+            list="destination-airports"
           />
+          <datalist id="destination-airports">
+            @for (airport of destinationSuggestions(); track airport.iataCode) {
+              <option [value]="airport.iataCode">
+                {{ airport.iataCode }} — {{ airport.name }} ({{ airport.cityName }})
+              </option>
+            }
+          </datalist>
           @if (form.controls.destination.touched && form.controls.destination.invalid) {
             <small class="field-error">Code IATA à 3 lettres requis (ex. LIS).</small>
           }
@@ -179,7 +195,15 @@
             maxlength="3"
             placeholder="PAR, CDG, ORY"
             autocomplete="off"
+            list="origin-airports"
           />
+          <datalist id="origin-airports">
+            @for (airport of originSuggestions(); track airport.iataCode) {
+              <option [value]="airport.iataCode">
+                {{ airport.iataCode }} — {{ airport.name }} ({{ airport.cityName }})
+              </option>
+            }
+          </datalist>
           @if (flexibleForm.controls.origin.touched && flexibleForm.controls.origin.invalid) {
             <small class="field-error">Code IATA à 3 lettres requis (ex. PAR ou CDG).</small>
           }
@@ -206,7 +230,15 @@
             maxlength="3"
             placeholder="LIS"
             autocomplete="off"
+            list="destination-airports"
           />
+          <datalist id="destination-airports">
+            @for (airport of destinationSuggestions(); track airport.iataCode) {
+              <option [value]="airport.iataCode">
+                {{ airport.iataCode }} — {{ airport.name }} ({{ airport.cityName }})
+              </option>
+            }
+          </datalist>
           @if (flexibleForm.controls.destination.touched && flexibleForm.controls.destination.invalid) {
             <small class="field-error">Code IATA à 3 lettres requis (ex. LIS).</small>
           }
