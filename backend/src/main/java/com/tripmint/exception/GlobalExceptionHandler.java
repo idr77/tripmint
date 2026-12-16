@@ -92,6 +92,20 @@ public class GlobalExceptionHandler {
 		return buildError(HttpStatus.BAD_REQUEST, "Malformed request payload or invalid field format", request, Map.of());
 	}
 
+	@ExceptionHandler(ConflictException.class)
+	public ResponseEntity<ApiError> handleConflict(
+			ConflictException ex,
+			HttpServletRequest request) {
+		return buildError(HttpStatus.CONFLICT, ex.getMessage(), request, Map.of());
+	}
+
+	@ExceptionHandler(UnauthorizedException.class)
+	public ResponseEntity<ApiError> handleUnauthorized(
+			UnauthorizedException ex,
+			HttpServletRequest request) {
+		return buildError(HttpStatus.UNAUTHORIZED, ex.getMessage(), request, Map.of());
+	}
+
 	@ExceptionHandler(IllegalArgumentException.class)
 	public ResponseEntity<ApiError> handleIllegalArgument(
 			IllegalArgumentException ex,

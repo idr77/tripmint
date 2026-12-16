@@ -1,9 +1,23 @@
 <div class="app-shell">
   <header class="app-header">
     <div class="brand">
-      <span class="badge">V1 · Dates fixes</span>
+      <span class="badge">V2 · TripMint</span>
       <h1>{{ appName() }}</h1>
     </div>
+
+    <nav class="app-nav" aria-label="Navigation principale">
+      <a routerLink="/">Recherche</a>
+      @if (authService.isAuthenticated()) {
+        <span class="nav-user">{{ authService.currentUser()?.displayName }}</span>
+        <button class="tm-btn tm-btn-secondary nav-logout" type="button" (click)="authService.logout()">
+          Déconnexion
+        </button>
+      } @else {
+        <a routerLink="/login">Connexion</a>
+        <a routerLink="/register">Inscription</a>
+      }
+    </nav>
+
     <p class="tagline">{{ tagline() }}</p>
   </header>
 
