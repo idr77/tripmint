@@ -41,17 +41,20 @@ class FlexibleFlightSearchServiceTest {
 
 	private FlightProvider flightProvider;
 	private SearchLogService searchLogService;
+	private PriceSnapshotService priceSnapshotService;
 	private FlexibleFlightSearchService service;
 
 	@BeforeEach
 	void setUp() {
 		this.flightProvider = mock(FlightProvider.class);
 		this.searchLogService = mock(SearchLogService.class);
+		this.priceSnapshotService = mock(PriceSnapshotService.class);
 		when(flightProvider.providerName()).thenReturn("duffel");
 		this.service = new FlexibleFlightSearchService(
 				flightProvider,
 				new FlexibleDateWindowGenerator(),
 				searchLogService,
+				priceSnapshotService,
 				new FlexibleSearchProperties(7, Duration.ofSeconds(25)),
 				Clock.fixed(FIXED_NOW, ZoneOffset.UTC));
 	}
@@ -190,6 +193,7 @@ class FlexibleFlightSearchServiceTest {
 				cachingProvider,
 				new FlexibleDateWindowGenerator(),
 				searchLogService,
+				priceSnapshotService,
 				new FlexibleSearchProperties(7, Duration.ofSeconds(25)),
 				fixedClock);
 

@@ -1,8 +1,16 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { startWith, Subscription } from 'rxjs';
+import {
+  catchError,
+  debounceTime,
+  distinctUntilChanged,
+  of,
+  startWith,
+  Subscription,
+  switchMap,
+} from 'rxjs';
 import {
   ApiError,
   CabinClass,
@@ -14,7 +22,11 @@ import {
   FlightSearchResponse,
   SearchMode,
 } from '../../models/flight-search.model';
+import { AirportSuggestion } from '../../models/airport.model';
+import { PriceTrendResponse } from '../../models/pricing.model';
+import { AirportService } from '../../services/airport.service';
 import { FlightSearchService } from '../../services/flight-search.service';
+import { PricingService } from '../../services/pricing.service';
 import {
   formatDuration,
   formatPrice,
@@ -23,6 +35,7 @@ import {
   stopsLabel,
 } from './flight-format.utils';
 import { FlightOfferDetailComponent } from './flight-offer-detail.component';
+import { PriceTrendBadgeComponent } from './price-trend-badge.component';
 import {
   addDaysIso,
   computeFlexibleSlotPreview,
@@ -49,16 +62,19 @@ interface CityCodeSuggestion {
 
 @Component({
   selector: 'app-flight-search-page',
-  imports: [ReactiveFormsModule, FlightOfferDetailComponent],
+  imports: [ReactiveFormsModule, FlightOfferDetailComponent, PriceTrendBadgeComponent],
   templateUrl: './flight-search-page.component.html',
   styleUrl: './flight-search-page.component.scss',
 })
 export class FlightSearchPageComponent {
   private readonly fb = inject(FormBuilder);
+  private readonly airportService = inject(AirportService);
   private readonly flightSearchService = inject(FlightSearchService);
+  private readonly pricingService = inject(PricingService);
   private readonly destroyRef = inject(DestroyRef);
 
   private activeSubscription: Subscription | null = null;
+  private trendSubscription: Subscription | null = null;
 
   protected readonly minDate = todayUtcIso();
   protected readonly maxFlexibleSlots = MAX_FLEXIBLE_SLOTS;
@@ -68,6 +84,9 @@ export class FlightSearchPageComponent {
     { code: 'LON', label: 'LON — Londres (tous)' },
     { code: 'NYC', label: 'NYC — New York (tous)' },
   ];
+
+  protected readonly originSuggestions = signal<readonly AirportSuggestion[]>([]);
+  protected readonly destinationSuggestions = signal<readonly AirportSuggestion[]>([]);
 
   protected readonly presets: readonly QuickRoutePreset[] = [
     { label: 'PAR → LIS (Multi-aéroports)', origin: 'PAR', destination: 'LIS', maxBudget: 220 },
@@ -130,6 +149,7 @@ export class FlightSearchPageComponent {
   protected readonly status = signal<SearchStatus>('idle');
   protected readonly response = signal<FlightSearchResponse | null>(null);
   protected readonly flexibleResponse = signal<FlexibleFlightSearchResponse | null>(null);
+  protected readonly priceTrend = signal<PriceTrendResponse | null>(null);
   protected readonly selectedOffer = signal<FlightOffer | null>(null);
   protected readonly errorMessage = signal<string | null>(null);
   protected readonly apiFieldErrors = signal<Record<string, string>>({});
@@ -163,7 +183,28 @@ export class FlightSearchPageComponent {
   protected readonly stopsLabel = stopsLabel;
 
   constructor() {
-    this.destroyRef.onDestroy(() => this.activeSubscription?.unsubscribe());
+    this.bindAirportAutocomplete(this.form.controls.origin, this.originSuggestions);
+    this.bindAirportAutocomplete(this.form.controls.destination, this.destinationSuggestions);
+    this.destroyRef.onDestroy(() => {
+      this.activeSubscription?.unsubscribe();
+      this.trendSubscription?.unsubscribe();
+    });
+  }
+
+  private bindAirportAutocomplete(
+    control: { valueChanges: import('rxjs').Observable<string> },
+    target: ReturnType<typeof signal<readonly AirportSuggestion[]>>,
+  ): void {
+    control.valueChanges
+      .pipe(
+        debounceTime(250),
+        distinctUntilChanged(),
+        switchMap((query) =>
+          this.airportService.searchAirports(query ?? '').pipe(catchError(() => of([]))),
+        ),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe((suggestions) => target.set(suggestions));
   }
 
   protected switchMode(mode: SearchMode): void {
@@ -172,8 +213,10 @@ export class FlightSearchPageComponent {
     }
     this.syncSharedCriteria(this.searchMode(), mode);
     this.activeSubscription?.unsubscribe();
+    this.trendSubscription?.unsubscribe();
     this.searchMode.set(mode);
     this.status.set('idle');
+    this.priceTrend.set(null);
     this.errorMessage.set(null);
     this.apiFieldErrors.set({});
     this.selectedOffer.set(null);
@@ -301,6 +344,14 @@ export class FlightSearchPageComponent {
       next: (result) => {
         this.response.set(result);
         this.status.set('success');
+        if (result.offers.length > 0) {
+          this.loadPriceTrend(
+            result.meta.origin,
+            result.meta.destination,
+            payload.cabinClass,
+            result.offers[0].totalAmount,
+          );
+        }
       },
       error: (err: unknown) => {
         this.handleHttpError(err);
@@ -336,6 +387,14 @@ export class FlightSearchPageComponent {
       next: (result) => {
         this.flexibleResponse.set(result);
         this.status.set('success');
+        if (result.slots.length > 0) {
+          this.loadPriceTrend(
+            result.meta.origin,
+            result.meta.destination,
+            payload.cabinClass,
+            result.slots[0].bestOffer.totalAmount,
+          );
+        }
       },
       error: (err: unknown) => {
         this.handleHttpError(err);
@@ -343,9 +402,26 @@ export class FlightSearchPageComponent {
     });
   }
 
+  private loadPriceTrend(
+    origin: string,
+    destination: string,
+    cabinClass: CabinClass,
+    currentPrice: number,
+  ): void {
+    this.trendSubscription?.unsubscribe();
+    this.trendSubscription = this.pricingService
+      .getTrend({ origin, destination, cabinClass, currentPrice })
+      .subscribe({
+        next: (trend) => this.priceTrend.set(trend),
+        error: () => this.priceTrend.set(null),
+      });
+  }
+
   private prepareLoadingState(): void {
     this.activeSubscription?.unsubscribe();
+    this.trendSubscription?.unsubscribe();
     this.status.set('loading');
+    this.priceTrend.set(null);
     this.errorMessage.set(null);
     this.apiFieldErrors.set({});
     this.selectedOffer.set(null);
