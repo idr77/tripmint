@@ -8,6 +8,9 @@ import {
 import { FlightSearchPageComponent } from './flight-search-page.component';
 import { addDaysIso } from './flight-search.validators';
 
+const futureDeparture = addDaysIso(7);
+const futureReturn = addDaysIso(12);
+
 describe('FlightSearchPageComponent', () => {
   let httpMock: HttpTestingController;
 
@@ -262,8 +265,8 @@ describe('FlightSearchPageComponent', () => {
 
     const fixedReq = httpMock.expectOne('/api/v1/flights/search');
     expect(fixedReq.request.body.origin).toBe('PAR');
-    expect(fixedReq.request.body.departureDate).toBe('2026-12-12');
-    expect(fixedReq.request.body.returnDate).toBe('2026-12-17');
+    expect(fixedReq.request.body.departureDate).toBe(futureDeparture);
+    expect(fixedReq.request.body.returnDate).toBe(futureReturn);
     fixedReq.flush(sampleSuccessResponse());
     await fixture.whenStable();
 
@@ -297,7 +300,7 @@ describe('FlightSearchPageComponent', () => {
         failedSlots: 0,
         cacheHits: 0,
         cheapestAvailablePrice: 140.96,
-        cheapestAvailableDepartureDate: '2026-12-12',
+        cheapestAvailableDepartureDate: futureDeparture,
         currency: 'EUR',
         searchedAt: '2026-12-09T14:15:00Z',
       },
@@ -389,14 +392,14 @@ function sampleFlexibleSuccessResponse(): FlexibleFlightSearchResponse {
       failedSlots: 1,
       cacheHits: 2,
       cheapestAvailablePrice: 156.63,
-      cheapestAvailableDepartureDate: '2026-12-12',
+      cheapestAvailableDepartureDate: futureDeparture,
       currency: 'EUR',
       searchedAt: '2026-12-09T14:15:00Z',
     },
     slots: [
       {
-        departureDate: '2026-12-12',
-        returnDate: '2026-12-17',
+        departureDate: futureDeparture,
+        returnDate: futureReturn,
         budgetDelta: -63.37,
         matchingOffersCount: 4,
         bestOffer: {
