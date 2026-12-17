@@ -136,6 +136,13 @@ public class GlobalExceptionHandler {
 		return buildError(HttpStatus.NOT_FOUND, "Resource not found", request, Map.of());
 	}
 
+	@ExceptionHandler(NotFoundException.class)
+	public ResponseEntity<ApiError> handleResourceNotFound(
+			NotFoundException ex,
+			HttpServletRequest request) {
+		return buildError(HttpStatus.NOT_FOUND, "Resource not found", request, Map.of());
+	}
+
 	@ExceptionHandler(Exception.class)
 	public ResponseEntity<ApiError> handleUnexpected(
 			Exception ex,
