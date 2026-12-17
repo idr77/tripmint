@@ -24,8 +24,8 @@ Ce README sert de **point d'entrée rapide (développeurs & agents IA)**. La vis
 ## Stack Technique (V1)
 
 * **Back-end (`backend/`) :** Java 25 (LTS), Spring Boot 4.1.x (Spring MVC classique), Spring Data JPA, Flyway, H2 (`MODE=PostgreSQL` en local/tests), PostgreSQL 18 (`backend/docker-compose.yml` & profil `prod`).
-* **Front-end (`frontend/`) :** Angular 22+ (Standalone Components, Zoneless, Angular Signals, SCSS, TypeScript strict), Vitest, proxy local `/api` → `http://localhost:8080`.
-* **CI/CD (`.github/workflows/`) :** `ci.yml` sur `pull_request` et `push` vers `develop` et `main` (`./mvnw test`, `npm test`, `npm run build`, validation `backend/docker-compose.yml`) ; `cd.yml` sur `push` `main` / `workflow_dispatch` (build qualifié, migrations Flyway PostgreSQL managé via l'environnement GitHub `production`, publication des artefacts — voir [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)).
+* **Front-end (`frontend/`) :** Angular 22+ (Standalone Components, Zoneless, Angular Signals, SCSS, TypeScript strict), Vitest, Playwright (E2E), proxy local `/api` → `http://127.0.0.1:8080`.
+* **CI/CD (`.github/workflows/`) :** `ci.yml` sur `pull_request` et `push` vers `develop` et `main` (`./mvnw test`, `npm test`, `npm run build`, `npm run e2e` Playwright, validation `backend/docker-compose.yml`) ; `cd.yml` sur `push` `main` / `workflow_dispatch` (build qualifié, migrations Flyway PostgreSQL managé via l'environnement GitHub `production`, publication des artefacts — voir [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)).
 
 ---
 
@@ -67,6 +67,17 @@ cd frontend && npm test -- --watch=false && npm run build
 # Docker Compose back-end
 docker compose -f backend/docker-compose.yml --env-file .env.example config --quiet
 ```
+
+### Tests E2E (Playwright — `US-T11`)
+Prérequis : Java 25, Node.js 24, dépendances frontend et navigateur Chromium.
+```bash
+cd frontend
+npm ci
+npx playwright install chromium   # --with-deps sur Linux/CI
+npm run e2e                       # 4 scénarios P1, erreur 504, P2 et P3
+npm run e2e:ui                    # mode interactif
+```
+Les specs `frontend/e2e/` couvrent **P1** (dates fixes + détail), l'**erreur fournisseur 504** (`STN → LHR`), **P2** (dates flexibles + détail + « Voir toutes les offres ») et **P3** (inscription → favori → alerte déclenchée par le scheduler → marquage lu). Playwright démarre automatiquement le back-end en profil `local` (H2, `FLIGHT_PROVIDER_TYPE=stub`, `ALERT_SCHEDULER_ENABLED=true`, `ALERT_SCHEDULER_CRON=*/2 * * * * *`) et le front-end Angular sur `http://127.0.0.1:4200` : aucun appel réseau externe n'est nécessaire. En local, arrêter tout serveur déjà lancé sur `8080`/`4200` avant `npm run e2e` (sinon il est réutilisé sans la configuration E2E, notamment le scheduler rapide).
 
 ---
 
