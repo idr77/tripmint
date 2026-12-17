@@ -1,0 +1,125 @@
+<section class="page-header">
+  <div>
+    <h2>Mes alertes de prix</h2>
+    <p class="page-subtitle">Les baisses détectées sous vos prix cibles.</p>
+  </div>
+  <div class="header-actions">
+    <span class="unread-pill">{{ alertServiceRef.unreadCount() }} non lue(s)</span>
+    <label class="filter-toggle">
+      <input type="checkbox" [checked]="unreadOnly()" (change)="toggleUnreadOnly()" />
+      Non lues uniquement
+    </label>
+    <button
+      type="button"
+      class="tm-btn tm-btn-secondary mark-all-btn"
+      [disabled]="markingAll() || alertServiceRef.unreadCount() === 0"
+      (click)="markAllRead()"
+    >
+      {{ markingAll() ? 'Mise à jour...' : 'Tout marquer comme lu' }}
+    </button>
+  </div>
+</section>
+
+@if (actionError(); as message) {
+  <div class="action-error" role="alert">{{ message }}</div>
+}
+
+@switch (status()) {
+  @case ('loading') {
+    <section class="tm-state-card state-loading" aria-busy="true" aria-live="polite">
+      <div class="tm-spinner" aria-hidden="true"></div>
+      <p>Chargement de vos alertes...</p>
+    </section>
+  }
+
+  @case ('error') {
+    <section class="tm-state-card state-error" role="alert">
+      <h2>Impossible de charger vos alertes</h2>
+      <p>{{ errorMessage() }}</p>
+      <button type="button" class="tm-btn tm-btn-secondary" (click)="load()">Réessayer</button>
+    </section>
+  }
+
+  @case ('success') {
+    @if (isEmpty()) {
+      <section class="tm-state-card state-empty">
+        <h2>
+          {{ unreadOnly() ? 'Aucune alerte non lue' : 'Aucune alerte pour le moment' }}
+        </h2>
+        <p>
+          Dès qu'un de vos trajets suivis passe sous son prix cible, l'alerte apparaîtra ici.
+        </p>
+        <a class="tm-btn tm-btn-primary" routerLink="/saved-searches">Voir mes favoris</a>
+      </section>
+    } @else {
+      <ul class="alert-list">
+        @for (alert of alerts(); track alert.id) {
+          <li>
+            <article class="alert-card" [class.unread]="!alert.read">
+              <div class="alert-main">
+                <div class="alert-header">
+                  <strong class="alert-label">
+                    {{ alert.savedSearchLabel ?? 'Recherche #' + alert.savedSearchId }}
+                  </strong>
+                  @if (alert.read) {
+                    <span class="read-badge read">Lue</span>
+                  } @else {
+                    <span class="read-badge unread">Non lue</span>
+                  }
+                </div>
+
+                @if (alert.origin && alert.destination) {
+                  <p class="alert-route">
+                    <strong>{{ alert.origin }} → {{ alert.destination }}</strong>
+                    @if (alert.departureDate) {
+                      · {{ formatShortDate(alert.departureDate) }}
+                      @if (alert.returnDate) {
+                        → {{ formatShortDate(alert.returnDate) }}
+                      }
+                    }
+                  </p>
+                }
+
+                <div class="alert-prices">
+                  <span class="observed-price">
+                    Prix observé : <strong>{{ formatPrice(alert.observedPrice, alert.currency) }}</strong>
+                  </span>
+                  <span class="target-price">
+                    Prix cible : {{ formatPrice(alert.targetPrice, alert.currency) }}
+                  </span>
+                  @if (alert.airlineName) {
+                    <span class="airline">Compagnie : {{ alert.airlineName }}</span>
+                  }
+                </div>
+
+                <p class="alert-date">Détectée le {{ formatDateTime(alert.triggeredAt) }}</p>
+              </div>
+
+              <div class="alert-actions">
+                @if (!alert.read) {
+                  <button
+                    type="button"
+                    class="tm-btn tm-btn-secondary mark-read-btn"
+                    [disabled]="busyId() === alert.id"
+                    (click)="markRead(alert)"
+                  >
+                    Marquer comme lue
+                  </button>
+                }
+                @if (alert.origin && alert.destination) {
+                  <button
+                    type="button"
+                    class="tm-btn tm-btn-primary relaunch-btn"
+                    (click)="relaunch(alert)"
+                  >
+                    Relancer la recherche
+                  </button>
+                }
+              </div>
+            </article>
+          </li>
+        }
+      </ul>
+    }
+  }
+}

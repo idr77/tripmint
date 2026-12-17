@@ -1,0 +1,181 @@
+import { HttpErrorResponse } from '@angular/common/http';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Router, RouterLink } from '@angular/router';
+import { ApiError } from '../../models/flight-search.model';
+import { SavedSearch } from '../../models/saved-search.model';
+import { SavedSearchService } from '../../services/saved-search.service';
+import {
+  formatDateTime,
+  formatPrice,
+  formatShortDate,
+} from '../flight-search/flight-format.utils';
+import { buildSearchQueryParams } from '../flight-search/search-query-params';
+
+type LoadStatus = 'loading' | 'success' | 'error';
+
+@Component({
+  selector: 'app-saved-searches-page',
+  imports: [ReactiveFormsModule, RouterLink],
+  templateUrl: './saved-searches-page.component.html',
+  styleUrl: './saved-searches-page.component.scss',
+})
+export class SavedSearchesPageComponent implements OnInit {
+  private readonly savedSearchService = inject(SavedSearchService);
+  private readonly fb = inject(FormBuilder);
+  private readonly router = inject(Router);
+
+  protected readonly status = signal<LoadStatus>('loading');
+  protected readonly items = signal<readonly SavedSearch[]>([]);
+  protected readonly errorMessage = signal<string | null>(null);
+  protected readonly actionError = signal<string | null>(null);
+  protected readonly editingId = signal<number | null>(null);
+  protected readonly savingId = signal<number | null>(null);
+  protected readonly confirmingDeleteId = signal<number | null>(null);
+
+  protected readonly editForm = this.fb.group({
+    targetPrice: this.fb.control<number | null>(null, [
+      Validators.required,
+      Validators.min(0.01),
+    ]),
+  });
+
+  protected readonly isEmpty = computed(
+    () => this.status() === 'success' && this.items().length === 0,
+  );
+
+  protected readonly formatPrice = formatPrice;
+  protected readonly formatShortDate = formatShortDate;
+  protected readonly formatDateTime = formatDateTime;
+
+  ngOnInit(): void {
+    this.load();
+  }
+
+  protected load(): void {
+    this.status.set('loading');
+    this.errorMessage.set(null);
+    this.savedSearchService.list().subscribe({
+      next: (items) => {
+        this.items.set(items);
+        this.status.set('success');
+      },
+      error: (err: unknown) => {
+        this.errorMessage.set(
+          this.toErrorMessage(err, 'Impossible de charger vos recherches favorites.'),
+        );
+        this.status.set('error');
+      },
+    });
+  }
+
+  protected relaunch(search: SavedSearch): void {
+    const params = buildSearchQueryParams({
+      mode: search.searchMode === 'FLEXIBLE' ? 'flexible' : 'fixed',
+      origin: search.origin,
+      destination: search.destination,
+      departureDate: search.departureDate,
+      returnDate: search.returnDate,
+      windowStartDate: search.windowStartDate,
+      windowEndDate: search.windowEndDate,
+      stayDurationDays: search.stayDurationDays,
+      passengers: search.passengers,
+      cabinClass: search.cabinClass,
+      maxStops: search.maxStops,
+    });
+    void this.router.navigate(['/'], { queryParams: params });
+  }
+
+  protected startEdit(search: SavedSearch): void {
+    this.actionError.set(null);
+    this.confirmingDeleteId.set(null);
+    this.editingId.set(search.id);
+    this.editForm.setValue({ targetPrice: search.targetPrice });
+  }
+
+  protected cancelEdit(): void {
+    this.editingId.set(null);
+  }
+
+  protected saveTargetPrice(search: SavedSearch): void {
+    if (this.editForm.invalid) {
+      this.editForm.markAllAsTouched();
+      return;
+    }
+    const targetPrice = this.editForm.controls.targetPrice.value;
+    this.savingId.set(search.id);
+    this.actionError.set(null);
+    this.savedSearchService.update(search.id, { targetPrice }).subscribe({
+      next: (updated) => {
+        this.replaceItem(updated);
+        this.editingId.set(null);
+        this.savingId.set(null);
+      },
+      error: (err: unknown) => {
+        this.savingId.set(null);
+        this.actionError.set(this.toErrorMessage(err, 'Impossible de modifier le prix cible.'));
+      },
+    });
+  }
+
+  protected toggleActive(search: SavedSearch): void {
+    this.savingId.set(search.id);
+    this.actionError.set(null);
+    this.savedSearchService.update(search.id, { active: !search.active }).subscribe({
+      next: (updated) => {
+        this.replaceItem(updated);
+        this.savingId.set(null);
+      },
+      error: (err: unknown) => {
+        this.savingId.set(null);
+        this.actionError.set(this.toErrorMessage(err, 'Impossible de mettre à jour ce favori.'));
+      },
+    });
+  }
+
+  protected askDelete(search: SavedSearch): void {
+    this.actionError.set(null);
+    this.editingId.set(null);
+    this.confirmingDeleteId.set(search.id);
+  }
+
+  protected cancelDelete(): void {
+    this.confirmingDeleteId.set(null);
+  }
+
+  protected confirmDelete(search: SavedSearch): void {
+    this.savingId.set(search.id);
+    this.actionError.set(null);
+    this.savedSearchService.delete(search.id).subscribe({
+      next: () => {
+        this.items.update((list) => list.filter((item) => item.id !== search.id));
+        this.confirmingDeleteId.set(null);
+        this.savingId.set(null);
+      },
+      error: (err: unknown) => {
+        this.savingId.set(null);
+        this.actionError.set(this.toErrorMessage(err, 'Impossible de supprimer ce favori.'));
+      },
+    });
+  }
+
+  private replaceItem(updated: SavedSearch): void {
+    this.items.update((list) => list.map((item) => (item.id === updated.id ? updated : item)));
+  }
+
+  private toErrorMessage(err: unknown, fallback: string): string {
+    if (err instanceof HttpErrorResponse) {
+      const body = err.error as Partial<ApiError> | null;
+      const fieldMessages = body?.fieldErrors ? Object.values(body.fieldErrors) : [];
+      if (body?.message) {
+        return fieldMessages.length > 0
+          ? `${body.message} (${fieldMessages.join(', ')})`
+          : body.message;
+      }
+      if (fieldMessages.length > 0) {
+        return fieldMessages.join(', ');
+      }
+    }
+    return fallback;
+  }
+}

@@ -1,0 +1,150 @@
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+
+  h2 {
+    margin: 0 0 0.25rem;
+  }
+}
+
+.page-subtitle {
+  margin: 0;
+  color: var(--tm-text-muted);
+  font-size: 0.9rem;
+}
+
+.header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+
+  .tm-btn {
+    padding: 0.45rem 0.85rem;
+    font-size: 0.84rem;
+  }
+}
+
+.unread-pill {
+  padding: 0.2rem 0.7rem;
+  border-radius: 999px;
+  background: var(--tm-error-bg);
+  color: var(--tm-error-text);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.filter-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.84rem;
+  color: var(--tm-text-muted);
+  cursor: pointer;
+}
+
+.action-error {
+  margin-bottom: 1rem;
+  padding: 0.7rem 0.9rem;
+  border-radius: 0.55rem;
+  background: var(--tm-error-bg);
+  border: 1px solid var(--tm-error-border);
+  color: var(--tm-error-text);
+  font-size: 0.88rem;
+}
+
+.alert-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.alert-card {
+  padding: 1.1rem 1.2rem;
+  border-radius: var(--tm-radius);
+  background: var(--tm-surface);
+  border: 1px solid var(--tm-border);
+
+  &.unread {
+    border-color: var(--tm-primary);
+    box-shadow: var(--tm-shadow);
+  }
+}
+
+.alert-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  margin-bottom: 0.45rem;
+}
+
+.alert-label {
+  font-size: 1.05rem;
+}
+
+.read-badge {
+  padding: 0.14rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 700;
+
+  &.unread {
+    background: var(--tm-primary-soft);
+    color: var(--tm-primary-dark);
+  }
+
+  &.read {
+    background: var(--tm-surface-muted);
+    color: var(--tm-text-muted);
+  }
+}
+
+.alert-route {
+  margin: 0 0 0.45rem;
+  font-size: 0.9rem;
+}
+
+.alert-prices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.4rem;
+  font-size: 0.88rem;
+}
+
+.observed-price strong {
+  color: var(--tm-primary-dark);
+  font-size: 1.05rem;
+}
+
+.target-price,
+.airline,
+.alert-date {
+  color: var(--tm-text-muted);
+}
+
+.alert-date {
+  margin: 0.4rem 0 0;
+  font-size: 0.82rem;
+}
+
+.alert-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.85rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--tm-border);
+
+  .tm-btn {
+    padding: 0.45rem 0.85rem;
+    font-size: 0.84rem;
+  }
+}

@@ -1,17 +1,31 @@
-import { Component, inject, signal } from '@angular/core';
-import { RouterLink, RouterOutlet } from '@angular/router';
+import { Component, effect, inject, signal } from '@angular/core';
+import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { AlertService } from './services/alert.service';
 import { AuthService } from './services/auth.service';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, RouterLink],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive],
   templateUrl: './app.html',
   styleUrl: './app.scss',
 })
 export class App {
   protected readonly authService = inject(AuthService);
+  protected readonly alertService = inject(AlertService);
   protected readonly appName = signal('TripMint');
   protected readonly tagline = signal(
     'Optimiseur de voyages multi-critères à bas coût (dates fixes & flexibles)',
   );
+
+  constructor() {
+    // Reactive sync: refresh the bell badge when a session appears/restores, reset on logout.
+    // The effect only depends on isAuthenticated() so badge updates never re-trigger HTTP calls.
+    effect(() => {
+      if (this.authService.isAuthenticated()) {
+        this.alertService.refreshUnreadCount();
+      } else {
+        this.alertService.reset();
+      }
+    });
+  }
 }

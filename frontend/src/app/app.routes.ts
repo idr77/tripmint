@@ -1,13 +1,28 @@
 import { Routes } from '@angular/router';
+import { AlertsPageComponent } from './features/alerts/alerts-page.component';
 import { LoginPageComponent } from './features/auth/login-page.component';
 import { RegisterPageComponent } from './features/auth/register-page.component';
 import { FlightSearchPageComponent } from './features/flight-search/flight-search-page.component';
+import { SavedSearchesPageComponent } from './features/saved-searches/saved-searches-page.component';
+import { authGuard } from './guards/auth.guard';
 
 export const routes: Routes = [
   {
     path: '',
     component: FlightSearchPageComponent,
     title: 'TripMint – Recherche de vols',
+  },
+  {
+    path: 'saved-searches',
+    component: SavedSearchesPageComponent,
+    canActivate: [authGuard],
+    title: 'TripMint – Mes favoris',
+  },
+  {
+    path: 'alerts',
+    component: AlertsPageComponent,
+    canActivate: [authGuard],
+    title: 'TripMint – Mes alertes',
   },
   {
     path: 'login',

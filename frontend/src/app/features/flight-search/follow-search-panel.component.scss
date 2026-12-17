@@ -1,0 +1,100 @@
+.follow-section {
+  margin-top: 1.25rem;
+  padding: 1rem 1.2rem;
+  border-radius: var(--tm-radius);
+  background: var(--tm-surface);
+  border: 1px solid var(--tm-border);
+}
+
+.follow-trigger {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.follow-hint {
+  margin: 0;
+  color: var(--tm-text-muted);
+  font-size: 0.88rem;
+}
+
+.follow-success {
+  margin-top: 0.85rem;
+  padding: 0.6rem 0.85rem;
+  border-radius: 0.55rem;
+  background: var(--tm-primary-soft);
+  color: var(--tm-primary-dark);
+  font-size: 0.88rem;
+
+  a {
+    font-weight: 700;
+    color: inherit;
+  }
+}
+
+.follow-panel {
+  margin-top: 0.9rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--tm-border);
+
+  h3 {
+    margin: 0 0 0.65rem;
+    font-size: 1rem;
+  }
+}
+
+.follow-error {
+  margin-bottom: 0.75rem;
+  padding: 0.6rem 0.85rem;
+  border-radius: 0.55rem;
+  background: var(--tm-error-bg);
+  border: 1px solid var(--tm-error-border);
+  color: var(--tm-error-text);
+  font-size: 0.86rem;
+}
+
+.follow-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 0.85rem;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+
+  label {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--tm-text-muted);
+  }
+
+  input {
+    width: 100%;
+    padding: 0.58rem 0.72rem;
+    border: 1px solid var(--tm-border);
+    border-radius: 0.55rem;
+    background: var(--tm-surface);
+    color: var(--tm-text);
+  }
+}
+
+.field-error {
+  color: var(--tm-error-text);
+  font-size: 0.78rem;
+}
+
+.follow-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.85rem;
+
+  .tm-btn {
+    padding: 0.45rem 0.9rem;
+    font-size: 0.85rem;
+  }
+}

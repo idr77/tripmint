@@ -1,6 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
 import {
   FlexibleFlightSearchResponse,
   FlightSearchResponse,
@@ -12,19 +13,34 @@ import { addDaysIso } from './flight-search.validators';
 const futureDeparture = addDaysIso(7);
 const futureReturn = addDaysIso(12);
 
+const STORED_USER = {
+  id: 1,
+  email: 'alice@tripmint.dev',
+  displayName: 'Alice',
+  role: 'USER',
+  createdAt: '2026-12-10T10:00:00Z',
+};
+
+function storeAuthenticatedSession(): void {
+  localStorage.setItem('tripmint.accessToken', 'header.payload.signature');
+  localStorage.setItem('tripmint.currentUser', JSON.stringify(STORED_USER));
+}
+
 describe('FlightSearchPageComponent', () => {
   let httpMock: HttpTestingController;
 
   beforeEach(async () => {
+    localStorage.clear();
     await TestBed.configureTestingModule({
       imports: [FlightSearchPageComponent],
-      providers: [provideHttpClient(), provideHttpClientTesting()],
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
     }).compileComponents();
     httpMock = TestBed.inject(HttpTestingController);
   });
 
   afterEach(() => {
     httpMock.verify();
+    localStorage.clear();
   });
 
   it('blocks submission and displays validation errors when origin equals destination or returnDate precedes departureDate', async () => {
@@ -329,6 +345,210 @@ describe('FlightSearchPageComponent', () => {
     await fixture.whenStable();
 
     expect(host.textContent).toContain('Meilleur prix');
+  });
+
+  it('redirects anonymous visitors to /login with returnUrl when following a search', async () => {
+    const fixture = TestBed.createComponent(FlightSearchPageComponent);
+    await fixture.whenStable();
+    const router = TestBed.inject(Router);
+    const navigateSpy = vi.spyOn(router, 'navigate').mockResolvedValue(true);
+
+    (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>(
+      'button[type="submit"]',
+    )!.click();
+    httpMock.expectOne('/api/v1/flights/search').flush(sampleSuccessResponse());
+    flushTrend(httpMock, sampleGoodDealTrend());
+    await fixture.whenStable();
+
+    const host = fixture.nativeElement as HTMLElement;
+    expect(host.querySelector('.follow-btn')).toBeTruthy();
+    host.querySelector<HTMLButtonElement>('.follow-btn')!.click();
+
+    expect(navigateSpy).toHaveBeenCalledTimes(1);
+    const [commands, extras] = navigateSpy.mock.calls[0];
+    expect(commands).toEqual(['/login']);
+    const returnUrl = (extras?.queryParams as { returnUrl: string } | undefined)?.returnUrl ?? '';
+    expect(returnUrl).toContain('mode=fixed');
+    expect(returnUrl).toContain('origin=CDG');
+    expect(returnUrl).toContain('destination=LIS');
+    expect(returnUrl).toContain(`departureDate=${addDaysIso(14)}`);
+    expect(returnUrl).toContain(`returnDate=${addDaysIso(19)}`);
+  });
+
+  it('follows a fixed search when authenticated: opens panel and POSTs the saved search', async () => {
+    storeAuthenticatedSession();
+    const fixture = TestBed.createComponent(FlightSearchPageComponent);
+    await fixture.whenStable();
+
+    (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>(
+      'button[type="submit"]',
+    )!.click();
+    httpMock.expectOne('/api/v1/flights/search').flush(sampleSuccessResponse());
+    flushTrend(httpMock, sampleGoodDealTrend());
+    await fixture.whenStable();
+
+    const host = fixture.nativeElement as HTMLElement;
+    host.querySelector<HTMLButtonElement>('.follow-btn')!.click();
+    await fixture.whenStable();
+
+    expect(host.querySelector('.follow-panel')).toBeTruthy();
+    const labelInput = host.querySelector<HTMLInputElement>('#follow-label')!;
+    expect(labelInput.value).toBe('CDG → LIS');
+
+    labelInput.value = 'Paris-Lisbonne';
+    labelInput.dispatchEvent(new Event('input'));
+    const priceInput = host.querySelector<HTMLInputElement>('#follow-target-price')!;
+    priceInput.value = '150';
+    priceInput.dispatchEvent(new Event('input'));
+
+    host.querySelector<HTMLFormElement>('.follow-panel')!.dispatchEvent(new Event('submit'));
+
+    const req = httpMock.expectOne('/api/v1/saved-searches');
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body).toEqual({
+      label: 'Paris-Lisbonne',
+      searchMode: 'FIXED',
+      origin: 'CDG',
+      destination: 'LIS',
+      departureDate: addDaysIso(14),
+      returnDate: addDaysIso(19),
+      passengers: 1,
+      cabinClass: 'ECONOMY',
+      maxStops: null,
+      targetPrice: 150,
+    });
+    req.flush({ id: 1 });
+    await fixture.whenStable();
+
+    expect(host.querySelector('.follow-panel')).toBeNull();
+    expect(host.textContent).toContain('Favori enregistré');
+  });
+
+  it('shows the server quota error (400) when following fails, without blocking results', async () => {
+    storeAuthenticatedSession();
+    const fixture = TestBed.createComponent(FlightSearchPageComponent);
+    await fixture.whenStable();
+
+    (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>(
+      'button[type="submit"]',
+    )!.click();
+    httpMock.expectOne('/api/v1/flights/search').flush(sampleSuccessResponse());
+    flushTrend(httpMock, sampleGoodDealTrend());
+    await fixture.whenStable();
+
+    const host = fixture.nativeElement as HTMLElement;
+    host.querySelector<HTMLButtonElement>('.follow-btn')!.click();
+    await fixture.whenStable();
+    host.querySelector<HTMLFormElement>('.follow-panel')!.dispatchEvent(new Event('submit'));
+
+    httpMock.expectOne('/api/v1/saved-searches').flush(
+      {
+        timestamp: '2026-12-17T10:00:00Z',
+        status: 400,
+        error: 'Bad Request',
+        message: 'Maximum number of saved searches (20) reached',
+        path: '/api/v1/saved-searches',
+        fieldErrors: {},
+      },
+      { status: 400, statusText: 'Bad Request' },
+    );
+    await fixture.whenStable();
+
+    expect(host.querySelector('.follow-error')?.textContent).toContain(
+      'Maximum number of saved searches (20) reached',
+    );
+    expect(host.querySelector('.follow-panel')).toBeTruthy();
+    expect(host.textContent).toContain('Duffel Airways');
+  });
+});
+
+describe('FlightSearchPageComponent query param prefill', () => {
+  let httpMock: HttpTestingController;
+
+  async function createWithParams(
+    params: Record<string, string>,
+  ): Promise<ReturnType<typeof TestBed.createComponent<FlightSearchPageComponent>>> {
+    localStorage.clear();
+    await TestBed.configureTestingModule({
+      imports: [FlightSearchPageComponent],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideRouter([]),
+        {
+          provide: ActivatedRoute,
+          useValue: { snapshot: { queryParamMap: convertToParamMap(params) } },
+        },
+      ],
+    }).compileComponents();
+    httpMock = TestBed.inject(HttpTestingController);
+    const fixture = TestBed.createComponent(FlightSearchPageComponent);
+    fixture.detectChanges();
+    return fixture;
+  }
+
+  afterEach(() => {
+    httpMock.verify();
+    localStorage.clear();
+  });
+
+  it('prefills the fixed form from query params', async () => {
+    const fixture = await createWithParams({
+      mode: 'fixed',
+      origin: 'PAR',
+      destination: 'LIS',
+      departureDate: '2027-03-12',
+      returnDate: '2027-03-17',
+      passengers: '2',
+      cabinClass: 'BUSINESS',
+      maxStops: '0',
+    });
+    const component = fixture.componentInstance as unknown as {
+      searchMode: () => string;
+      form: FlightSearchPageComponent['form'];
+    };
+
+    expect(component.searchMode()).toBe('fixed');
+    const values = component.form.getRawValue();
+    expect(values.origin).toBe('PAR');
+    expect(values.destination).toBe('LIS');
+    expect(values.departureDate).toBe('2027-03-12');
+    expect(values.returnDate).toBe('2027-03-17');
+    expect(values.passengers).toBe(2);
+    expect(values.cabinClass).toBe('BUSINESS');
+    expect(values.maxStops).toBe(0);
+  });
+
+  it('prefills the flexible form and selects the flexible tab from query params', async () => {
+    const fixture = await createWithParams({
+      mode: 'flexible',
+      origin: 'PAR',
+      destination: 'LIS',
+      windowStartDate: '2027-03-10',
+      windowEndDate: '2027-03-20',
+      stayDurationDays: '5',
+      passengers: '2',
+      cabinClass: 'PREMIUM_ECONOMY',
+      maxStops: '1',
+    });
+    const component = fixture.componentInstance as unknown as {
+      searchMode: () => string;
+      flexibleForm: FlightSearchPageComponent['flexibleForm'];
+    };
+
+    expect(component.searchMode()).toBe('flexible');
+    const values = component.flexibleForm.getRawValue();
+    expect(values.origin).toBe('PAR');
+    expect(values.destination).toBe('LIS');
+    expect(values.windowStartDate).toBe('2027-03-10');
+    expect(values.windowEndDate).toBe('2027-03-20');
+    expect(values.stayDurationDays).toBe(5);
+    expect(values.passengers).toBe(2);
+    expect(values.cabinClass).toBe('PREMIUM_ECONOMY');
+    expect(values.maxStops).toBe(1);
+
+    const host = fixture.nativeElement as HTMLElement;
+    expect(host.querySelector('#tab-flexible')?.classList.contains('active')).toBe(true);
   });
 });
 

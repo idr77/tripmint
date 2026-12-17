@@ -6,7 +6,18 @@
     </div>
 
     <nav class="app-nav" aria-label="Navigation principale">
-      <a routerLink="/">Recherche</a>
+      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
+        Recherche
+      </a>
+      <a routerLink="/saved-searches" routerLinkActive="active">Mes favoris</a>
+      <a routerLink="/alerts" routerLinkActive="active" class="alerts-link">
+        🔔 Alertes
+        @if (authService.isAuthenticated() && alertService.unreadCount() > 0) {
+          <span class="nav-badge" [attr.aria-label]="alertService.unreadCount() + ' alertes non lues'">
+            {{ alertService.unreadCount() }}
+          </span>
+        }
+      </a>
       @if (authService.isAuthenticated()) {
         <span class="nav-user">{{ authService.currentUser()?.displayName }}</span>
         <button class="tm-btn tm-btn-secondary nav-logout" type="button" (click)="authService.logout()">

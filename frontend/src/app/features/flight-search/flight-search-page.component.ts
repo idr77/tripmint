@@ -1,7 +1,8 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
+import { Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { ActivatedRoute, ParamMap, Router } from '@angular/router';
 import {
   catchError,
   debounceTime,
@@ -24,6 +25,7 @@ import {
 } from '../../models/flight-search.model';
 import { AirportSuggestion } from '../../models/airport.model';
 import { PriceTrendResponse } from '../../models/pricing.model';
+import { SavedSearchRequest } from '../../models/saved-search.model';
 import { AirportService } from '../../services/airport.service';
 import { FlightSearchService } from '../../services/flight-search.service';
 import { PricingService } from '../../services/pricing.service';
@@ -35,7 +37,9 @@ import {
   stopsLabel,
 } from './flight-format.utils';
 import { FlightOfferDetailComponent } from './flight-offer-detail.component';
+import { FollowSearchPanelComponent } from './follow-search-panel.component';
 import { PriceTrendBadgeComponent } from './price-trend-badge.component';
+import { buildSearchQueryParams } from './search-query-params';
 import {
   addDaysIso,
   computeFlexibleSlotPreview,
@@ -62,15 +66,21 @@ interface CityCodeSuggestion {
 
 @Component({
   selector: 'app-flight-search-page',
-  imports: [ReactiveFormsModule, FlightOfferDetailComponent, PriceTrendBadgeComponent],
+  imports: [
+    ReactiveFormsModule,
+    FlightOfferDetailComponent,
+    FollowSearchPanelComponent,
+    PriceTrendBadgeComponent,
+  ],
   templateUrl: './flight-search-page.component.html',
   styleUrl: './flight-search-page.component.scss',
 })
-export class FlightSearchPageComponent {
+export class FlightSearchPageComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly airportService = inject(AirportService);
   private readonly flightSearchService = inject(FlightSearchService);
   private readonly pricingService = inject(PricingService);
+  private readonly route = inject(ActivatedRoute);
   private readonly destroyRef = inject(DestroyRef);
 
   private activeSubscription: Subscription | null = null;
@@ -145,6 +155,11 @@ export class FlightSearchPageComponent {
     { initialValue: this.flexibleForm.getRawValue() },
   );
 
+  private readonly fixedFormValues = toSignal(
+    this.form.valueChanges.pipe(startWith(this.form.getRawValue())),
+    { initialValue: this.form.getRawValue() },
+  );
+
   protected readonly searchMode = signal<SearchMode>('fixed');
   protected readonly status = signal<SearchStatus>('idle');
   protected readonly response = signal<FlightSearchResponse | null>(null);
@@ -176,6 +191,65 @@ export class FlightSearchPageComponent {
 
   protected readonly loadingSlotCount = computed(() => this.slotPreview()?.count ?? 0);
 
+  protected readonly hasResults = computed(() => {
+    if (this.searchMode() === 'flexible') {
+      return (this.flexibleResponse()?.slots.length ?? 0) > 0;
+    }
+    return (this.response()?.offers.length ?? 0) > 0;
+  });
+
+  protected readonly followBaseRequest = computed<Omit<SavedSearchRequest, 'label' | 'targetPrice'>>(
+    () => {
+      if (this.searchMode() === 'flexible') {
+        const raw = this.flexibleFormValues();
+        return {
+          searchMode: 'FLEXIBLE',
+          origin: (raw.origin ?? '').trim().toUpperCase(),
+          destination: (raw.destination ?? '').trim().toUpperCase(),
+          windowStartDate: raw.windowStartDate,
+          windowEndDate: raw.windowEndDate,
+          stayDurationDays: raw.stayDurationDays ?? null,
+          passengers: Number(raw.passengers),
+          cabinClass: raw.cabinClass,
+          maxStops: raw.maxStops,
+        };
+      }
+      const raw = this.fixedFormValues();
+      return {
+        searchMode: 'FIXED',
+        origin: (raw.origin ?? '').trim().toUpperCase(),
+        destination: (raw.destination ?? '').trim().toUpperCase(),
+        departureDate: raw.departureDate,
+        returnDate: raw.returnDate?.trim() ? raw.returnDate.trim() : null,
+        passengers: Number(raw.passengers),
+        cabinClass: raw.cabinClass,
+        maxStops: raw.maxStops,
+      };
+    },
+  );
+
+  protected readonly followRouteLabel = computed(() => {
+    const base = this.followBaseRequest();
+    return `${base.origin} → ${base.destination}`;
+  });
+
+  protected readonly followQueryParams = computed<Record<string, string>>(() => {
+    const base = this.followBaseRequest();
+    return buildSearchQueryParams({
+      mode: base.searchMode === 'FLEXIBLE' ? 'flexible' : 'fixed',
+      origin: base.origin,
+      destination: base.destination,
+      departureDate: base.departureDate,
+      returnDate: base.returnDate,
+      windowStartDate: base.windowStartDate,
+      windowEndDate: base.windowEndDate,
+      stayDurationDays: base.stayDurationDays,
+      passengers: base.passengers,
+      cabinClass: base.cabinClass,
+      maxStops: base.maxStops,
+    });
+  });
+
   protected readonly formatDuration = formatDuration;
   protected readonly formatPrice = formatPrice;
   protected readonly formatShortDate = formatShortDate;
@@ -189,6 +263,10 @@ export class FlightSearchPageComponent {
       this.activeSubscription?.unsubscribe();
       this.trendSubscription?.unsubscribe();
     });
+  }
+
+  ngOnInit(): void {
+    this.applyQueryParams(this.route.snapshot.queryParamMap);
   }
 
   private bindAirportAutocomplete(
@@ -319,6 +397,71 @@ export class FlightSearchPageComponent {
 
   protected maxStopsInOffer(offer: FlightOffer): number {
     return offer.slices.reduce((max, slice) => Math.max(max, slice.stops), 0);
+  }
+
+  private applyQueryParams(params: ParamMap): void {
+    const mode = params.get('mode');
+    if (mode === 'flexible') {
+      this.applyFlexibleQueryParams(params);
+    } else if (mode === 'fixed') {
+      this.applyFixedQueryParams(params);
+    }
+  }
+
+  private applyFixedQueryParams(params: ParamMap): void {
+    const values = this.form.getRawValue();
+    const rawPassengers = params.get('passengers');
+    const rawReturnDate = params.get('returnDate');
+    const rawMaxStops = params.get('maxStops');
+    this.form.patchValue({
+      origin: params.get('origin') ?? values.origin,
+      destination: params.get('destination') ?? values.destination,
+      departureDate: params.get('departureDate') ?? values.departureDate,
+      returnDate: params.has('returnDate') ? rawReturnDate || null : values.returnDate,
+      passengers: rawPassengers ? Number(rawPassengers) : values.passengers,
+      cabinClass: this.asCabinClass(params.get('cabinClass')) ?? values.cabinClass,
+      maxStops:
+        params.has('maxStops') && rawMaxStops !== null && rawMaxStops !== ''
+          ? Number(rawMaxStops)
+          : values.maxStops,
+    });
+    this.searchMode.set('fixed');
+  }
+
+  private applyFlexibleQueryParams(params: ParamMap): void {
+    const values = this.flexibleForm.getRawValue();
+    const rawPassengers = params.get('passengers');
+    const rawStay = params.get('stayDurationDays');
+    const rawMaxStops = params.get('maxStops');
+    this.flexibleForm.patchValue({
+      origin: params.get('origin') ?? values.origin,
+      destination: params.get('destination') ?? values.destination,
+      windowStartDate: params.get('windowStartDate') ?? values.windowStartDate,
+      windowEndDate: params.get('windowEndDate') ?? values.windowEndDate,
+      stayDurationDays:
+        params.has('stayDurationDays') && rawStay !== null && rawStay !== ''
+          ? Number(rawStay)
+          : values.stayDurationDays,
+      passengers: rawPassengers ? Number(rawPassengers) : values.passengers,
+      cabinClass: this.asCabinClass(params.get('cabinClass')) ?? values.cabinClass,
+      maxStops:
+        params.has('maxStops') && rawMaxStops !== null && rawMaxStops !== ''
+          ? Number(rawMaxStops)
+          : values.maxStops,
+    });
+    this.searchMode.set('flexible');
+  }
+
+  private asCabinClass(value: string | null): CabinClass | null {
+    if (
+      value === 'ECONOMY' ||
+      value === 'PREMIUM_ECONOMY' ||
+      value === 'BUSINESS' ||
+      value === 'FIRST'
+    ) {
+      return value;
+    }
+    return null;
   }
 
   private submitFixed(): void {
