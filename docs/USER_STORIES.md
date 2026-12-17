@@ -111,7 +111,7 @@ Aucune fonctionnalité n'est codée « par la technique ». Chaque livraison sui
 | **EPIC-T1** | **V1** | Socle commun | Monorepo Spring MVC, Flyway, H2/PostgreSQL Docker, Angular 22+, Conventions & CI | `P0` | `L` | ✅ **Mergé dans `develop`** |
 | **EPIC-T2** | **V1** | `EPIC-F1` | PRD, contrats API, connecteur vols (**Duffel v2** + Stub / Adapter), API dates fixes, transactions & UI Angular | `P0` | `L` | ✅ **Mergé dans `develop`** |
 | **EPIC-T3** | **V1** | `EPIC-F2` | Moteur combinatoire dates flexibles, Decorator cache, Flyway `V3` (`search_logs` enrichi), UI flexibles & release V1 | `P1` | `M` | 🟡 Implémenté (`feature/epic-f2-flexible-search`) |
-| **EPIC-T4** | **V2** | Audit Qualité & CI | Tests E2E **Playwright**, analyse **SonarQube**, **Testcontainers** PostgreSQL 18 | `P1` | `M` | ⚪ Planifié *(issu de l'audit `ARCHITECTURE.md`)* |
+| **EPIC-T4** | **V2** | Audit Qualité & CI | Tests E2E **Playwright**, analyse **SonarQube**, **Testcontainers** PostgreSQL 18 | `P1` | `M` | 🟡 En cours (`US-T13` livré sur `feature/epic-f3-p2` ; `US-T11`/`US-T12` planifiés) |
 | **EPIC-T5** | **V2** | `EPIC-F3` | Historisation SQL (Window Functions), Auth JWT, alertes & CD PostgreSQL `prod` | `P1` | `L` | 🟡 En cours (`US-T14`/`US-T15` livrés sur `feature/epic-f3-prd-pricing-alerts` ; `US-T16` livré sur `feature/epic-f3-p2` ; `US-T17` planifié) |
 | **EPIC-T6** | **V3 / Ph. 3–4** | `EPIC-F4` & Ops | Strategy multi-fournisseurs, Virtual Threads bornés, **Kubernetes** & étude NoSQL | `P2` | `L` | ⚪ Planifié |
 
@@ -158,13 +158,13 @@ Aucune fonctionnalité n'est codée « par la technique ». Chaque livraison sui
 | :--- | :--- | :--- | :---: | :--- |
 | **US-T11** | Mettre en place **Playwright** et écrire les tests E2E fonctionnels des parcours P1 & P2 (avec fournisseur mocké en CI) | Détecter les régressions front/back | `M` | ⚪ Planifié |
 | **US-T12** | Intégrer **SonarQube / SonarCloud** dans la CI (export couverture JaCoCo + Vitest, Quality Gate) | Suivre dette technique, bugs et couverture | `S` | ⚪ Planifié |
-| **US-T13** | Ajouter **Testcontainers (PostgreSQL 18)** sur les tests d'intégration SQL critiques | Éliminer le risque de divergence H2 vs PostgreSQL 18 | `S` | ⚪ Planifié |
+| **US-T13** | Ajouter **Testcontainers (PostgreSQL 18)** sur les tests d'intégration SQL critiques | Éliminer le risque de divergence H2 vs PostgreSQL 18 | `S` | 🟡 Implémenté (`feature/epic-f3-p2`) — validation locale skippée sans démon Docker (`disabledWithoutDocker = true`), exécution réelle en CI `ubuntu-latest` |
 
 ---
 
 ### EPIC-T5 — Implémentation Technique de `EPIC-F3` (Historique, Auth, Alertes & Prod) *(V2 · P1)*
 
-> **Prérequis strict :** [docs/prd/PRD-F3.md](prd/PRD-F3.md) ([UML](uml/epic-f3-pricing-auth-alerts.md)) · validation complémentaire des *Window Functions* sur PostgreSQL 18 réel prévue via `US-T13` (`EPIC-T4`).
+> **Prérequis strict :** [docs/prd/PRD-F3.md](prd/PRD-F3.md) ([UML](uml/epic-f3-pricing-auth-alerts.md)) · validation des *Window Functions* sur PostgreSQL 18 réel assurée par `US-T13` (`EPIC-T4`, `Postgres18IntegrationTest`).
 
 | ID | User Story technique | Sert | Charge | Statut |
 | :--- | :--- | :---: | :---: | :--- |

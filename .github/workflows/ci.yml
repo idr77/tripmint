@@ -36,7 +36,7 @@ jobs:
       - name: Grant execute permission for Maven Wrapper
         run: chmod +x mvnw
 
-      - name: Run backend tests (Spring + Flyway on H2)
+      - name: Run backend tests (H2 + Testcontainers PostgreSQL 18)
         run: ./mvnw test
 
   frontend:

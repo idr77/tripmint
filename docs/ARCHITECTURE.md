@@ -26,7 +26,7 @@ Pour l'arborescence du dépôt et la trajectoire d'évolution par phase, voir [A
 * **Faiblesses & Compromis :**
   * **H2 ≠ PostgreSQL à 100 % :** les fonctionnalités spécifiques PostgreSQL (`JSONB`, index `GIN`, certaines *Window Functions* ou `UPSERT`) peuvent passer sur H2 et échouer en prod — ou inversement.
   * Un compose séparé dans `backend/` demande une commande dédiée pour lancer la BDD, puis un orchestrateur séparé si le front est conteneurisé plus tard.
-* **Condition de révision / EPIC technique :** **`EPIC-T4` (`US-T13`)** introduira **Testcontainers (PostgreSQL 18)** dès les premières requêtes SQL avancées de `EPIC-F3`.
+* **Condition de révision / EPIC technique :** **`EPIC-T4` (`US-T13`)** a introduit **Testcontainers (PostgreSQL 18)** (`Postgres18IntegrationTest`, image `postgres:18-alpine`) pour valider les migrations `V1` → `V5` et les requêtes SQL avancées de `EPIC-F3`. Les tests sont ignorés proprement sans démon Docker (`disabledWithoutDocker = true`) et s'exécutent réellement en CI (`ubuntu-latest`, Docker disponible).
 
 ---
 
