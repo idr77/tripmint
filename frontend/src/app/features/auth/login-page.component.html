@@ -34,6 +34,7 @@
   </form>
 
   <p class="auth-switch">
-    Pas encore de compte ? <a routerLink="/register">Créer un compte</a>
+    Pas encore de compte ?
+    <a routerLink="/register" [queryParams]="switchQueryParams">Créer un compte</a>
   </p>
 </section>

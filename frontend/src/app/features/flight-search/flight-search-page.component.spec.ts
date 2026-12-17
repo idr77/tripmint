@@ -2,6 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
+import { BehaviorSubject, of } from 'rxjs';
 import {
   FlexibleFlightSearchResponse,
   FlightSearchResponse,
@@ -373,6 +374,7 @@ describe('FlightSearchPageComponent', () => {
     expect(returnUrl).toContain('destination=LIS');
     expect(returnUrl).toContain(`departureDate=${addDaysIso(14)}`);
     expect(returnUrl).toContain(`returnDate=${addDaysIso(19)}`);
+    expect(returnUrl).toContain('maxBudget=260');
   });
 
   it('follows a fixed search when authenticated: opens panel and POSTs the saved search', async () => {
@@ -460,6 +462,33 @@ describe('FlightSearchPageComponent', () => {
     expect(host.querySelector('.follow-panel')).toBeTruthy();
     expect(host.textContent).toContain('Duffel Airways');
   });
+
+  it('rejects a whitespace-only favorite label without posting a saved search', async () => {
+    storeAuthenticatedSession();
+    const fixture = TestBed.createComponent(FlightSearchPageComponent);
+    await fixture.whenStable();
+
+    (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>(
+      'button[type="submit"]',
+    )!.click();
+    httpMock.expectOne('/api/v1/flights/search').flush(sampleSuccessResponse());
+    flushTrend(httpMock, sampleGoodDealTrend());
+    await fixture.whenStable();
+
+    const host = fixture.nativeElement as HTMLElement;
+    host.querySelector<HTMLButtonElement>('.follow-btn')!.click();
+    await fixture.whenStable();
+    const labelInput = host.querySelector<HTMLInputElement>('#follow-label')!;
+    labelInput.value = '   ';
+    labelInput.dispatchEvent(new Event('input'));
+    host.querySelector<HTMLFormElement>('.follow-panel')!.dispatchEvent(new Event('submit'));
+    await fixture.whenStable();
+
+    expect(host.querySelector('.follow-panel .field-error')?.textContent).toContain(
+      'Nom obligatoire',
+    );
+    httpMock.expectNone('/api/v1/saved-searches');
+  });
 });
 
 describe('FlightSearchPageComponent query param prefill', () => {
@@ -477,7 +506,10 @@ describe('FlightSearchPageComponent query param prefill', () => {
         provideRouter([]),
         {
           provide: ActivatedRoute,
-          useValue: { snapshot: { queryParamMap: convertToParamMap(params) } },
+          useValue: {
+            snapshot: { queryParamMap: convertToParamMap(params) },
+            queryParamMap: of(convertToParamMap(params)),
+          },
         },
       ],
     }).compileComponents();
@@ -492,7 +524,7 @@ describe('FlightSearchPageComponent query param prefill', () => {
     localStorage.clear();
   });
 
-  it('prefills the fixed form from query params', async () => {
+  it('prefills the fixed form from query params including maxBudget', async () => {
     const fixture = await createWithParams({
       mode: 'fixed',
       origin: 'PAR',
@@ -500,6 +532,7 @@ describe('FlightSearchPageComponent query param prefill', () => {
       departureDate: '2027-03-12',
       returnDate: '2027-03-17',
       passengers: '2',
+      maxBudget: '190',
       cabinClass: 'BUSINESS',
       maxStops: '0',
     });
@@ -515,6 +548,7 @@ describe('FlightSearchPageComponent query param prefill', () => {
     expect(values.departureDate).toBe('2027-03-12');
     expect(values.returnDate).toBe('2027-03-17');
     expect(values.passengers).toBe(2);
+    expect(values.maxBudget).toBe(190);
     expect(values.cabinClass).toBe('BUSINESS');
     expect(values.maxStops).toBe(0);
   });
@@ -528,6 +562,7 @@ describe('FlightSearchPageComponent query param prefill', () => {
       windowEndDate: '2027-03-20',
       stayDurationDays: '5',
       passengers: '2',
+      maxBudget: '180',
       cabinClass: 'PREMIUM_ECONOMY',
       maxStops: '1',
     });
@@ -544,11 +579,70 @@ describe('FlightSearchPageComponent query param prefill', () => {
     expect(values.windowEndDate).toBe('2027-03-20');
     expect(values.stayDurationDays).toBe(5);
     expect(values.passengers).toBe(2);
+    expect(values.maxBudget).toBe(180);
     expect(values.cabinClass).toBe('PREMIUM_ECONOMY');
     expect(values.maxStops).toBe(1);
 
     const host = fixture.nativeElement as HTMLElement;
     expect(host.querySelector('#tab-flexible')?.classList.contains('active')).toBe(true);
+  });
+
+  it('reapplies new query params on same-route navigation without overwriting unchanged input', async () => {
+    localStorage.clear();
+    const initialParams = {
+      mode: 'fixed',
+      origin: 'PAR',
+      destination: 'LIS',
+      departureDate: '2027-03-12',
+      maxBudget: '190',
+    };
+    const queryParamMap = new BehaviorSubject(convertToParamMap(initialParams));
+    await TestBed.configureTestingModule({
+      imports: [FlightSearchPageComponent],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideRouter([]),
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            snapshot: { queryParamMap: queryParamMap.value },
+            queryParamMap: queryParamMap.asObservable(),
+          },
+        },
+      ],
+    }).compileComponents();
+    httpMock = TestBed.inject(HttpTestingController);
+    const fixture = TestBed.createComponent(FlightSearchPageComponent);
+    fixture.detectChanges();
+    const component = fixture.componentInstance as unknown as {
+      searchMode: () => string;
+      form: FlightSearchPageComponent['form'];
+      flexibleForm: FlightSearchPageComponent['flexibleForm'];
+    };
+    expect(component.searchMode()).toBe('fixed');
+    expect(component.form.getRawValue().maxBudget).toBe(190);
+
+    component.form.controls.origin.setValue('ORY');
+    queryParamMap.next(convertToParamMap(initialParams));
+    expect(component.form.getRawValue().origin).toBe('ORY');
+
+    queryParamMap.next(
+      convertToParamMap({
+        mode: 'flexible',
+        origin: 'LON',
+        destination: 'NYC',
+        windowStartDate: '2027-04-01',
+        windowEndDate: '2027-04-05',
+        stayDurationDays: '3',
+        maxBudget: '450',
+      }),
+    );
+    expect(component.searchMode()).toBe('flexible');
+    const flexibleValues = component.flexibleForm.getRawValue();
+    expect(flexibleValues.origin).toBe('LON');
+    expect(flexibleValues.destination).toBe('NYC');
+    expect(flexibleValues.maxBudget).toBe(450);
   });
 });
 

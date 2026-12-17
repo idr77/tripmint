@@ -6,6 +6,7 @@ import { ApiError } from '../../models/flight-search.model';
 import { SavedSearchRequest } from '../../models/saved-search.model';
 import { AuthService } from '../../services/auth.service';
 import { SavedSearchService } from '../../services/saved-search.service';
+import { nonBlankValidator } from './flight-search.validators';
 
 type FollowBaseRequest = Omit<SavedSearchRequest, 'label' | 'targetPrice'>;
 
@@ -33,6 +34,7 @@ export class FollowSearchPanelComponent {
   protected readonly form = this.fb.group({
     label: this.fb.nonNullable.control('', [
       Validators.required,
+      nonBlankValidator(),
       Validators.maxLength(100),
     ]),
     targetPrice: this.fb.control<number | null>(null, [Validators.min(0.01)]),
@@ -100,9 +102,6 @@ export class FollowSearchPanelComponent {
       }
       if (err.status === 401) {
         return 'Votre session a expiré. Veuillez vous reconnecter.';
-      }
-      if (err.status === 409) {
-        return 'Cette recherche favorite existe déjà.';
       }
       if (err.status === 400) {
         return 'Les critères de cette recherche favorite sont invalides.';

@@ -103,4 +103,63 @@ test.describe('Parcours P3 — Inscription, favori et alerte', () => {
     await expect(page.locator('.nav-badge')).toHaveCount(0);
     await expect(page.locator('.unread-pill')).toContainText('0 non lue(s)');
   });
+
+  test('parcours anonyme : Suivre ce trajet → login → Créer un compte → retour recherche pré-remplie', async ({
+    page,
+  }) => {
+    test.setTimeout(120_000);
+
+    const uniqueSuffix = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    const email = `e2e-anon-${uniqueSuffix}@tripmint.dev`;
+    const displayName = 'E2E Anonyme';
+    const departureDate = isoDateInDays(14);
+    const returnDate = isoDateInDays(19);
+
+    // 1. Recherche anonyme puis clic sur « Suivre ce trajet ».
+    await page.goto('/');
+    await page.locator('#origin').fill('CDG');
+    await page.locator('#destination').fill('LIS');
+    await page.locator('#departureDate').fill(departureDate);
+    await page.locator('#returnDate').fill(returnDate);
+    await page.locator('#maxBudget').fill('260');
+    await page.getByRole('button', { name: 'Rechercher des vols' }).click();
+    await expect(page.getByRole('region', { name: 'Résultats de recherche' })).toBeVisible();
+
+    await page.getByRole('button', { name: /Suivre ce trajet/ }).click();
+    await expect(page).toHaveURL(/\/login\?returnUrl=/);
+    const returnUrl = new URL(page.url()).searchParams.get('returnUrl') ?? '';
+    expect(returnUrl).toContain('mode=fixed');
+    expect(returnUrl).toContain('origin=CDG');
+    expect(returnUrl).toContain('destination=LIS');
+    expect(returnUrl).toContain(`departureDate=${departureDate}`);
+    expect(returnUrl).toContain(`returnDate=${returnDate}`);
+    expect(returnUrl).toContain('maxBudget=260');
+
+    // 2. Le lien « Créer un compte » conserve le returnUrl jusqu'à l'inscription.
+    await page.getByRole('link', { name: 'Créer un compte' }).click();
+    await expect(page).toHaveURL(/\/register\?returnUrl=/);
+    expect(new URL(page.url()).searchParams.get('returnUrl')).toBe(returnUrl);
+
+    await page.locator('#register-display-name').fill(displayName);
+    await page.locator('#register-email').fill(email);
+    await page.locator('#register-password').fill(PASSWORD);
+    await page.getByRole('button', { name: "S'inscrire" }).click();
+
+    // 3. Retour automatique sur la recherche pré-remplie (budget inclus).
+    await expect(page).toHaveURL(/\/\?mode=fixed/);
+    await expect(page.locator('.nav-user')).toHaveText(displayName);
+    await expect(page.locator('#origin')).toHaveValue('CDG');
+    await expect(page.locator('#destination')).toHaveValue('LIS');
+    await expect(page.locator('#departureDate')).toHaveValue(departureDate);
+    await expect(page.locator('#returnDate')).toHaveValue(returnDate);
+    await expect(page.locator('#maxBudget')).toHaveValue('260');
+
+    // 4. La déconnexion redirige vers / et révoque l'accès aux pages protégées.
+    await page.getByRole('button', { name: 'Déconnexion' }).click();
+    await expect.poll(() => page.url()).toBe('http://127.0.0.1:4200/');
+    await expect(page.getByRole('link', { name: 'Connexion' })).toBeVisible();
+
+    await page.goto('/alerts');
+    await expect(page).toHaveURL(/\/login\?returnUrl=%2Falerts/);
+  });
 });

@@ -1,6 +1,7 @@
 import { HttpClient, provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { provideRouter, Router } from '@angular/router';
 import { AuthResponse } from '../models/auth.model';
 import { authInterceptor } from './auth.interceptor';
 import { AuthService } from './auth.service';
@@ -27,6 +28,7 @@ describe('authInterceptor', () => {
     localStorage.clear();
     TestBed.configureTestingModule({
       providers: [
+        provideRouter([]),
         provideHttpClient(withInterceptors([authInterceptor])),
         provideHttpClientTesting(),
       ],
@@ -64,8 +66,10 @@ describe('authInterceptor', () => {
     req.flush({});
   });
 
-  it('logs out when a protected request returns 401', () => {
+  it('logs out and redirects to /login when a protected request returns 401', () => {
     authenticate();
+    const router = TestBed.inject(Router);
+    const navigateSpy = vi.spyOn(router, 'navigateByUrl').mockResolvedValue(true);
 
     http.get('/api/v1/auth/me').subscribe({ error: () => undefined });
     httpMock.expectOne('/api/v1/auth/me').flush(
@@ -75,10 +79,13 @@ describe('authInterceptor', () => {
 
     expect(authService.isAuthenticated()).toBe(false);
     expect(localStorage.getItem('tripmint.accessToken')).toBeNull();
+    expect(navigateSpy).toHaveBeenCalledWith('/login');
   });
 
   it('does not log out on 401 from /auth/login', () => {
     authenticate();
+    const router = TestBed.inject(Router);
+    const navigateSpy = vi.spyOn(router, 'navigateByUrl').mockResolvedValue(true);
 
     http.post('/api/v1/auth/login', { email: 'alice@tripmint.dev', password: 'bad' }).subscribe({
       error: () => undefined,
@@ -89,5 +96,6 @@ describe('authInterceptor', () => {
     );
 
     expect(authService.isAuthenticated()).toBe(true);
+    expect(navigateSpy).not.toHaveBeenCalled();
   });
 });

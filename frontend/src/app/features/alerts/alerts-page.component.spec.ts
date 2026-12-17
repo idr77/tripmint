@@ -4,7 +4,16 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { AlertItem, AlertListResponse } from '../../models/alert.model';
 import { AlertService } from '../../services/alert.service';
+import { AuthService } from '../../services/auth.service';
 import { AlertsPageComponent } from './alerts-page.component';
+
+const STORED_USER = {
+  id: 1,
+  email: 'alice@tripmint.dev',
+  displayName: 'Alice',
+  role: 'USER',
+  createdAt: '2026-12-10T10:00:00Z',
+};
 
 const UNREAD_ALERT: AlertItem = {
   id: 42,
@@ -36,6 +45,8 @@ describe('AlertsPageComponent', () => {
 
   beforeEach(async () => {
     localStorage.clear();
+    localStorage.setItem('tripmint.accessToken', 'header.payload.signature');
+    localStorage.setItem('tripmint.currentUser', JSON.stringify(STORED_USER));
     await TestBed.configureTestingModule({
       imports: [AlertsPageComponent],
       providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
@@ -89,12 +100,30 @@ describe('AlertsPageComponent', () => {
     const req = httpMock.expectOne('/api/v1/alerts/42/read');
     expect(req.request.method).toBe('PATCH');
     req.flush({ ...UNREAD_ALERT, read: true });
+    httpMock
+      .expectOne((r) => r.url === '/api/v1/alerts' && r.params.get('unreadOnly') === 'true')
+      .flush({ unreadCount: 0, alerts: [] });
     fixture.detectChanges();
 
     expect(alertService.unreadCount()).toBe(0);
     expect(host.querySelector('.read-badge')?.textContent?.trim()).toBe('Lue');
     expect(host.querySelector('.mark-read-btn')).toBeNull();
     expect(host.querySelector('.unread-pill')?.textContent).toContain('0 non lue');
+  });
+
+  it('clears displayed alerts when the session is lost', () => {
+    const fixture = createLoaded({ unreadCount: 1, alerts: [UNREAD_ALERT] });
+    const host = fixture.nativeElement as HTMLElement;
+    expect(host.querySelectorAll('.alert-card').length).toBe(1);
+
+    TestBed.inject(AuthService).logout();
+    fixture.detectChanges();
+
+    const component = fixture.componentInstance as unknown as {
+      alerts: () => readonly AlertItem[];
+    };
+    expect(component.alerts()).toEqual([]);
+    expect(host.textContent).not.toContain('Lisbonne printemps');
   });
 
   it('marks all alerts as read via PATCH /read-all and resets the counter', () => {

@@ -1,8 +1,10 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { App } from './app';
+import { routes } from './app.routes';
+import { AlertItem } from './models/alert.model';
 import { AlertService } from './services/alert.service';
 import { AuthService } from './services/auth.service';
 
@@ -12,6 +14,22 @@ const STORED_USER = {
   displayName: 'Alice',
   role: 'USER',
   createdAt: '2026-12-10T10:00:00Z',
+};
+
+const UNREAD_ALERT: AlertItem = {
+  id: 42,
+  savedSearchId: 7,
+  savedSearchLabel: 'Lisbonne printemps',
+  origin: 'PAR',
+  destination: 'LIS',
+  departureDate: '2027-03-12',
+  returnDate: '2027-03-17',
+  targetPrice: 160,
+  observedPrice: 148.5,
+  currency: 'EUR',
+  airlineName: 'TAP Air Portugal',
+  read: false,
+  triggeredAt: '2026-12-10T06:00:12Z',
 };
 
 describe('App', () => {
@@ -95,6 +113,31 @@ describe('App', () => {
     expect(compiled.querySelector('nav')?.textContent).toContain('Alice');
   });
 
+  it('logs out and redirects to / when clicking Déconnexion', async () => {
+    storeSession();
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    httpMock.expectOne((r) => r.url === '/api/v1/alerts').flush({ unreadCount: 1, alerts: [] });
+    fixture.detectChanges();
+
+    const router = TestBed.inject(Router);
+    const navigateSpy = vi.spyOn(router, 'navigateByUrl').mockResolvedValue(true);
+    const authService = TestBed.inject(AuthService);
+    const alertService = TestBed.inject(AlertService);
+
+    (fixture.nativeElement.querySelector('.nav-logout') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(navigateSpy).toHaveBeenCalledWith('/');
+    expect(authService.isAuthenticated()).toBe(false);
+    expect(alertService.unreadCount()).toBe(0);
+    expect((fixture.nativeElement as HTMLElement).querySelector('nav')?.textContent).toContain(
+      'Connexion',
+    );
+  });
+
   it('resets the unread count on logout and stops showing the badge', async () => {
     storeSession();
     const fixture = TestBed.createComponent(App);
@@ -115,5 +158,55 @@ describe('App', () => {
     const compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.querySelector('.nav-badge')).toBeNull();
     expect(compiled.querySelector('nav')?.textContent).toContain('Connexion');
+  });
+});
+
+describe('App logout from a protected page', () => {
+  let httpMock: HttpTestingController;
+
+  beforeEach(async () => {
+    localStorage.clear();
+    localStorage.setItem('tripmint.accessToken', 'header.payload.signature');
+    localStorage.setItem('tripmint.currentUser', JSON.stringify(STORED_USER));
+    await TestBed.configureTestingModule({
+      imports: [App],
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter(routes)],
+    }).compileComponents();
+    httpMock = TestBed.inject(HttpTestingController);
+  });
+
+  afterEach(() => {
+    httpMock.verify();
+    localStorage.clear();
+  });
+
+  it('logs out from /alerts, redirects to / and clears displayed alerts', async () => {
+    const fixture = TestBed.createComponent(App);
+    const router = TestBed.inject(Router);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    httpMock
+      .expectOne((r) => r.url === '/api/v1/alerts' && r.params.get('unreadOnly') === 'true')
+      .flush({ unreadCount: 1, alerts: [] });
+
+    await router.navigateByUrl('/alerts');
+    fixture.detectChanges();
+    httpMock
+      .expectOne((r) => r.url === '/api/v1/alerts' && r.params.get('unreadOnly') === 'false')
+      .flush({ unreadCount: 1, alerts: [UNREAD_ALERT] });
+    fixture.detectChanges();
+
+    const host = fixture.nativeElement as HTMLElement;
+    expect(host.querySelector('.alert-card')).toBeTruthy();
+    expect(host.textContent).toContain('Lisbonne printemps');
+
+    (host.querySelector('.nav-logout') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(router.url).toBe('/');
+    expect(host.querySelector('.alert-card')).toBeNull();
+    expect(TestBed.inject(AlertService).unreadCount()).toBe(0);
+    expect(host.querySelector('nav')?.textContent).toContain('Connexion');
   });
 });

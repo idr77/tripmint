@@ -21,7 +21,9 @@ export class AlertService {
 
   markRead(id: number): Observable<AlertItem> {
     return this.http.patch<AlertItem>(`${this.endpoint}/${id}/read`, {}).pipe(
-      tap(() => this.unreadCount.update((count) => Math.max(0, count - 1))),
+      // Resync from the API instead of blindly decrementing: marking an already-read
+      // alert must leave the shared unread count untouched.
+      tap(() => this.refreshUnreadCount()),
     );
   }
 

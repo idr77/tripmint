@@ -90,7 +90,8 @@ describe('AlertService', () => {
     expect(service.unreadCount()).toBe(1);
   });
 
-  it('marks one alert as read and decrements the unread count', () => {
+  it('marks one alert as read and resyncs the unread count from the API', () => {
+    authenticate();
     service.unreadCount.set(2);
     let updated: AlertItem | undefined;
     service.markRead(42).subscribe((alert) => (updated = alert));
@@ -98,9 +99,27 @@ describe('AlertService', () => {
     const req = httpMock.expectOne('/api/v1/alerts/42/read');
     expect(req.request.method).toBe('PATCH');
     req.flush({ ...ALERT, read: true });
+    httpMock
+      .expectOne((r) => r.url === '/api/v1/alerts' && r.params.get('unreadOnly') === 'true')
+      .flush({ unreadCount: 1, alerts: [] });
 
     expect(updated?.read).toBe(true);
     expect(service.unreadCount()).toBe(1);
+  });
+
+  it('keeps the unread count unchanged when marking an already-read alert', () => {
+    authenticate();
+    service.unreadCount.set(2);
+    service.markRead(42).subscribe();
+
+    const req = httpMock.expectOne('/api/v1/alerts/42/read');
+    expect(req.request.method).toBe('PATCH');
+    req.flush({ ...ALERT, read: true });
+    httpMock
+      .expectOne((r) => r.url === '/api/v1/alerts' && r.params.get('unreadOnly') === 'true')
+      .flush({ unreadCount: 2, alerts: [ALERT] });
+
+    expect(service.unreadCount()).toBe(2);
   });
 
   it('marks all alerts as read and resets the unread count to zero', () => {

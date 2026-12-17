@@ -47,6 +47,7 @@
   </form>
 
   <p class="auth-switch">
-    Déjà un compte ? <a routerLink="/login">Se connecter</a>
+    Déjà un compte ?
+    <a routerLink="/login" [queryParams]="switchQueryParams">Se connecter</a>
   </p>
 </section>

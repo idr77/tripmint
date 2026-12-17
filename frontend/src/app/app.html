@@ -20,7 +20,7 @@
       </a>
       @if (authService.isAuthenticated()) {
         <span class="nav-user">{{ authService.currentUser()?.displayName }}</span>
-        <button class="tm-btn tm-btn-secondary nav-logout" type="button" (click)="authService.logout()">
+        <button class="tm-btn tm-btn-secondary nav-logout" type="button" (click)="logout()">
           Déconnexion
         </button>
       } @else {

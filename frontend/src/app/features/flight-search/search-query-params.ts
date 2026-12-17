@@ -10,6 +10,7 @@ export interface SearchLaunchParams {
   readonly windowEndDate?: string | null;
   readonly stayDurationDays?: number | null;
   readonly passengers?: number | null;
+  readonly maxBudget?: number | null;
   readonly cabinClass?: CabinClass | null;
   readonly maxStops?: number | null;
 }
@@ -46,6 +47,9 @@ export function buildSearchQueryParams(input: SearchLaunchParams): Record<string
 
   if (input.passengers !== null && input.passengers !== undefined) {
     params['passengers'] = String(input.passengers);
+  }
+  if (input.maxBudget !== null && input.maxBudget !== undefined) {
+    params['maxBudget'] = String(input.maxBudget);
   }
   if (input.cabinClass) {
     params['cabinClass'] = input.cabinClass;

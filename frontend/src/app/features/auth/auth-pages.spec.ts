@@ -1,10 +1,24 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
+import { AuthResponse } from '../../models/auth.model';
 import { LoginPageComponent } from './login-page.component';
 import { RegisterPageComponent } from './register-page.component';
+
+const AUTH_RESPONSE: AuthResponse = {
+  accessToken: 'header.payload.signature',
+  tokenType: 'Bearer',
+  expiresAt: '2026-12-11T10:00:00Z',
+  user: {
+    id: 1,
+    email: 'alice@tripmint.dev',
+    displayName: 'Alice',
+    role: 'USER',
+    createdAt: '2026-12-10T10:00:00Z',
+  },
+};
 
 describe('Auth pages', () => {
   let harness: RouterTestingHarness;
@@ -36,6 +50,76 @@ describe('Auth pages', () => {
     input.value = value;
     input.dispatchEvent(new Event('input'));
   }
+
+  it('preserves returnUrl between login and register links', async () => {
+    await harness.navigateByUrl('/login?returnUrl=%2Falerts');
+    let root = harness.routeNativeElement as HTMLElement;
+    expect(root.querySelector('.auth-switch a')?.getAttribute('href')).toBe(
+      '/register?returnUrl=%2Falerts',
+    );
+
+    await harness.navigateByUrl('/register?returnUrl=%2Falerts');
+    root = harness.routeNativeElement as HTMLElement;
+    expect(root.querySelector('.auth-switch a')?.getAttribute('href')).toBe(
+      '/login?returnUrl=%2Falerts',
+    );
+  });
+
+  it('omits returnUrl on login/register links when none is provided', async () => {
+    await harness.navigateByUrl('/login');
+    const root = harness.routeNativeElement as HTMLElement;
+    expect(root.querySelector('.auth-switch a')?.getAttribute('href')).toBe('/register');
+  });
+
+  it('redirects to the normalized returnUrl after successful login', async () => {
+    await harness.navigateByUrl('/login?returnUrl=%2Falerts');
+    const root = harness.routeNativeElement as HTMLElement;
+    const router = TestBed.inject(Router);
+    const navigateSpy = vi.spyOn(router, 'navigateByUrl').mockResolvedValue(true);
+
+    setInput(root, '#login-email', 'alice@tripmint.dev');
+    setInput(root, '#login-password', 'StrongPassword123');
+    (root.querySelector('form') as HTMLFormElement).dispatchEvent(new Event('submit'));
+
+    httpMock.expectOne('/api/v1/auth/login').flush(AUTH_RESPONSE);
+    await harness.fixture.whenStable();
+
+    expect(navigateSpy).toHaveBeenCalledWith('/alerts');
+  });
+
+  it('redirects to the prefilled search returnUrl after successful register', async () => {
+    const returnUrl = '/?mode=fixed&origin=CDG&destination=LIS&maxBudget=260';
+    await harness.navigateByUrl(`/register?returnUrl=${encodeURIComponent(returnUrl)}`);
+    const root = harness.routeNativeElement as HTMLElement;
+    const router = TestBed.inject(Router);
+    const navigateSpy = vi.spyOn(router, 'navigateByUrl').mockResolvedValue(true);
+
+    setInput(root, '#register-display-name', 'Alice');
+    setInput(root, '#register-email', 'alice@tripmint.dev');
+    setInput(root, '#register-password', 'StrongPassword123');
+    (root.querySelector('form') as HTMLFormElement).dispatchEvent(new Event('submit'));
+
+    httpMock.expectOne('/api/v1/auth/register').flush(AUTH_RESPONSE);
+    await harness.fixture.whenStable();
+
+    expect(navigateSpy).toHaveBeenCalledWith(returnUrl);
+  });
+
+  it('falls back to / when returnUrl is an external URL', async () => {
+    await harness.navigateByUrl(`/login?returnUrl=${encodeURIComponent('//evil.example/phish')}`);
+    const root = harness.routeNativeElement as HTMLElement;
+    const router = TestBed.inject(Router);
+    const navigateSpy = vi.spyOn(router, 'navigateByUrl').mockResolvedValue(true);
+
+    setInput(root, '#login-email', 'alice@tripmint.dev');
+    setInput(root, '#login-password', 'StrongPassword123');
+    (root.querySelector('form') as HTMLFormElement).dispatchEvent(new Event('submit'));
+
+    httpMock.expectOne('/api/v1/auth/login').flush(AUTH_RESPONSE);
+    await harness.fixture.whenStable();
+
+    expect(navigateSpy).toHaveBeenCalledWith('/');
+  });
 
   it('submits login credentials and displays a 401 error message', async () => {
     await harness.navigateByUrl('/login');

@@ -1,9 +1,11 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, effect, inject, OnInit, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { ApiError } from '../../models/flight-search.model';
 import { SavedSearch } from '../../models/saved-search.model';
+import { AlertService } from '../../services/alert.service';
+import { AuthService } from '../../services/auth.service';
 import { SavedSearchService } from '../../services/saved-search.service';
 import {
   formatDateTime,
@@ -22,6 +24,8 @@ type LoadStatus = 'loading' | 'success' | 'error';
 })
 export class SavedSearchesPageComponent implements OnInit {
   private readonly savedSearchService = inject(SavedSearchService);
+  private readonly alertService = inject(AlertService);
+  private readonly authService = inject(AuthService);
   private readonly fb = inject(FormBuilder);
   private readonly router = inject(Router);
 
@@ -47,6 +51,18 @@ export class SavedSearchesPageComponent implements OnInit {
   protected readonly formatPrice = formatPrice;
   protected readonly formatShortDate = formatShortDate;
   protected readonly formatDateTime = formatDateTime;
+
+  constructor() {
+    // Drop protected saved searches as soon as the session is lost (logout or 401).
+    effect(() => {
+      if (!this.authService.isAuthenticated()) {
+        this.items.set([]);
+        this.editingId.set(null);
+        this.confirmingDeleteId.set(null);
+        this.actionError.set(null);
+      }
+    });
+  }
 
   ngOnInit(): void {
     this.load();
@@ -151,6 +167,8 @@ export class SavedSearchesPageComponent implements OnInit {
         this.items.update((list) => list.filter((item) => item.id !== search.id));
         this.confirmingDeleteId.set(null);
         this.savingId.set(null);
+        // Deleting a favorite cascades its alerts server-side: resync the bell badge.
+        this.alertService.refreshUnreadCount();
       },
       error: (err: unknown) => {
         this.savingId.set(null);

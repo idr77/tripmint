@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, ParamMap, Router } from '@angular/router';
@@ -75,7 +75,7 @@ interface CityCodeSuggestion {
   templateUrl: './flight-search-page.component.html',
   styleUrl: './flight-search-page.component.scss',
 })
-export class FlightSearchPageComponent implements OnInit {
+export class FlightSearchPageComponent {
   private readonly fb = inject(FormBuilder);
   private readonly airportService = inject(AirportService);
   private readonly flightSearchService = inject(FlightSearchService);
@@ -85,6 +85,7 @@ export class FlightSearchPageComponent implements OnInit {
 
   private activeSubscription: Subscription | null = null;
   private trendSubscription: Subscription | null = null;
+  private lastAppliedQueryParams: string | null = null;
 
   protected readonly minDate = todayUtcIso();
   protected readonly maxFlexibleSlots = MAX_FLEXIBLE_SLOTS;
@@ -235,6 +236,12 @@ export class FlightSearchPageComponent implements OnInit {
 
   protected readonly followQueryParams = computed<Record<string, string>>(() => {
     const base = this.followBaseRequest();
+    // maxBudget is a search preference only: carried in the return URL, never persisted
+    // on the backend saved search.
+    const maxBudget =
+      base.searchMode === 'FLEXIBLE'
+        ? this.flexibleFormValues().maxBudget
+        : this.fixedFormValues().maxBudget;
     return buildSearchQueryParams({
       mode: base.searchMode === 'FLEXIBLE' ? 'flexible' : 'fixed',
       origin: base.origin,
@@ -245,6 +252,7 @@ export class FlightSearchPageComponent implements OnInit {
       windowEndDate: base.windowEndDate,
       stayDurationDays: base.stayDurationDays,
       passengers: base.passengers,
+      maxBudget,
       cabinClass: base.cabinClass,
       maxStops: base.maxStops,
     });
@@ -259,14 +267,18 @@ export class FlightSearchPageComponent implements OnInit {
   constructor() {
     this.bindAirportAutocomplete(this.form.controls.origin, this.originSuggestions);
     this.bindAirportAutocomplete(this.form.controls.destination, this.destinationSuggestions);
+    this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
+      const key = this.serializeQueryParams(params);
+      if (key === this.lastAppliedQueryParams) {
+        return;
+      }
+      this.lastAppliedQueryParams = key;
+      this.applyQueryParams(params);
+    });
     this.destroyRef.onDestroy(() => {
       this.activeSubscription?.unsubscribe();
       this.trendSubscription?.unsubscribe();
     });
-  }
-
-  ngOnInit(): void {
-    this.applyQueryParams(this.route.snapshot.queryParamMap);
   }
 
   private bindAirportAutocomplete(
@@ -399,13 +411,35 @@ export class FlightSearchPageComponent implements OnInit {
     return offer.slices.reduce((max, slice) => Math.max(max, slice.stops), 0);
   }
 
+  private serializeQueryParams(params: ParamMap): string {
+    return params.keys
+      .slice()
+      .sort()
+      .map((key) => `${key}=${params.getAll(key).join(',')}`)
+      .join('&');
+  }
+
   private applyQueryParams(params: ParamMap): void {
     const mode = params.get('mode');
     if (mode === 'flexible') {
+      this.resetSearchForPrefill();
       this.applyFlexibleQueryParams(params);
     } else if (mode === 'fixed') {
+      this.resetSearchForPrefill();
       this.applyFixedQueryParams(params);
     }
+  }
+
+  private resetSearchForPrefill(): void {
+    this.activeSubscription?.unsubscribe();
+    this.trendSubscription?.unsubscribe();
+    this.status.set('idle');
+    this.response.set(null);
+    this.flexibleResponse.set(null);
+    this.priceTrend.set(null);
+    this.errorMessage.set(null);
+    this.apiFieldErrors.set({});
+    this.selectedOffer.set(null);
   }
 
   private applyFixedQueryParams(params: ParamMap): void {
@@ -419,6 +453,7 @@ export class FlightSearchPageComponent implements OnInit {
       departureDate: params.get('departureDate') ?? values.departureDate,
       returnDate: params.has('returnDate') ? rawReturnDate || null : values.returnDate,
       passengers: rawPassengers ? Number(rawPassengers) : values.passengers,
+      maxBudget: this.parseOptionalNumber(params, 'maxBudget', values.maxBudget),
       cabinClass: this.asCabinClass(params.get('cabinClass')) ?? values.cabinClass,
       maxStops:
         params.has('maxStops') && rawMaxStops !== null && rawMaxStops !== ''
@@ -443,6 +478,7 @@ export class FlightSearchPageComponent implements OnInit {
           ? Number(rawStay)
           : values.stayDurationDays,
       passengers: rawPassengers ? Number(rawPassengers) : values.passengers,
+      maxBudget: this.parseOptionalNumber(params, 'maxBudget', values.maxBudget),
       cabinClass: this.asCabinClass(params.get('cabinClass')) ?? values.cabinClass,
       maxStops:
         params.has('maxStops') && rawMaxStops !== null && rawMaxStops !== ''
@@ -450,6 +486,22 @@ export class FlightSearchPageComponent implements OnInit {
           : values.maxStops,
     });
     this.searchMode.set('flexible');
+  }
+
+  private parseOptionalNumber(
+    params: ParamMap,
+    key: string,
+    fallback: number | null,
+  ): number | null {
+    if (!params.has(key)) {
+      return fallback;
+    }
+    const raw = params.get(key)?.trim() ?? '';
+    if (!raw) {
+      return null;
+    }
+    const parsed = Number(raw);
+    return Number.isFinite(parsed) ? parsed : fallback;
   }
 
   private asCabinClass(value: string | null): CabinClass | null {

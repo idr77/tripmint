@@ -1,5 +1,5 @@
 import { Component, effect, inject, signal } from '@angular/core';
-import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AlertService } from './services/alert.service';
 import { AuthService } from './services/auth.service';
 
@@ -12,6 +12,7 @@ import { AuthService } from './services/auth.service';
 export class App {
   protected readonly authService = inject(AuthService);
   protected readonly alertService = inject(AlertService);
+  private readonly router = inject(Router);
   protected readonly appName = signal('TripMint');
   protected readonly tagline = signal(
     'Optimiseur de voyages multi-critères à bas coût (dates fixes & flexibles)',
@@ -27,5 +28,10 @@ export class App {
         this.alertService.reset();
       }
     });
+  }
+
+  protected logout(): void {
+    this.authService.logout();
+    void this.router.navigateByUrl('/');
   }
 }

@@ -3,7 +3,17 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { SavedSearch } from '../../models/saved-search.model';
+import { AlertService } from '../../services/alert.service';
+import { AuthService } from '../../services/auth.service';
 import { SavedSearchesPageComponent } from './saved-searches-page.component';
+
+const STORED_USER = {
+  id: 1,
+  email: 'alice@tripmint.dev',
+  displayName: 'Alice',
+  role: 'USER',
+  createdAt: '2026-12-10T10:00:00Z',
+};
 
 const FIXED_SEARCH: SavedSearch = {
   id: 1,
@@ -54,6 +64,7 @@ describe('SavedSearchesPageComponent', () => {
   let router: Router;
 
   beforeEach(async () => {
+    localStorage.clear();
     await TestBed.configureTestingModule({
       imports: [SavedSearchesPageComponent],
       providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
@@ -64,6 +75,7 @@ describe('SavedSearchesPageComponent', () => {
 
   afterEach(() => {
     httpMock.verify();
+    localStorage.clear();
   });
 
   function createLoaded(items: SavedSearch[]): ComponentFixture<SavedSearchesPageComponent> {
@@ -161,6 +173,47 @@ describe('SavedSearchesPageComponent', () => {
     fixture.detectChanges();
 
     expect(host.querySelectorAll('.saved-card').length).toBe(1);
+    expect(host.textContent).not.toContain('Paris-Lisbonne mars');
+  });
+
+  it('refreshes the unread alert count after deleting a saved search (cascade)', () => {
+    localStorage.setItem('tripmint.accessToken', 'header.payload.signature');
+    localStorage.setItem('tripmint.currentUser', JSON.stringify(STORED_USER));
+    const alertService = TestBed.inject(AlertService);
+    alertService.unreadCount.set(2);
+    const fixture = createLoaded([FIXED_SEARCH]);
+    const host = fixture.nativeElement as HTMLElement;
+
+    (host.querySelector('.delete-btn') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    (host.querySelector('.confirm-delete-btn') as HTMLButtonElement).click();
+    fixture.detectChanges();
+
+    httpMock
+      .expectOne('/api/v1/saved-searches/1')
+      .flush(null, { status: 204, statusText: 'No Content' });
+    httpMock
+      .expectOne((r) => r.url === '/api/v1/alerts' && r.params.get('unreadOnly') === 'true')
+      .flush({ unreadCount: 0, alerts: [] });
+    fixture.detectChanges();
+
+    expect(alertService.unreadCount()).toBe(0);
+  });
+
+  it('clears displayed saved searches when the session is lost', () => {
+    localStorage.setItem('tripmint.accessToken', 'header.payload.signature');
+    localStorage.setItem('tripmint.currentUser', JSON.stringify(STORED_USER));
+    const fixture = createLoaded([FIXED_SEARCH]);
+    const host = fixture.nativeElement as HTMLElement;
+    expect(host.querySelectorAll('.saved-card').length).toBe(1);
+
+    TestBed.inject(AuthService).logout();
+    fixture.detectChanges();
+
+    const component = fixture.componentInstance as unknown as {
+      items: () => readonly SavedSearch[];
+    };
+    expect(component.items()).toEqual([]);
     expect(host.textContent).not.toContain('Paris-Lisbonne mars');
   });
 

@@ -1,9 +1,10 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, effect, inject, OnInit, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { AlertItem } from '../../models/alert.model';
 import { ApiError } from '../../models/flight-search.model';
 import { AlertService } from '../../services/alert.service';
+import { AuthService } from '../../services/auth.service';
 import {
   formatDateTime,
   formatPrice,
@@ -21,6 +22,7 @@ type LoadStatus = 'loading' | 'success' | 'error';
 })
 export class AlertsPageComponent implements OnInit {
   private readonly alertService = inject(AlertService);
+  private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
 
   protected readonly alertServiceRef = this.alertService;
@@ -40,6 +42,18 @@ export class AlertsPageComponent implements OnInit {
   protected readonly formatPrice = formatPrice;
   protected readonly formatShortDate = formatShortDate;
   protected readonly formatDateTime = formatDateTime;
+
+  constructor() {
+    // Drop protected alert data as soon as the session is lost (logout or 401).
+    effect(() => {
+      if (!this.authService.isAuthenticated()) {
+        this.alerts.set([]);
+        this.actionError.set(null);
+        this.busyId.set(null);
+        this.markingAll.set(false);
+      }
+    });
+  }
 
   ngOnInit(): void {
     this.load();
