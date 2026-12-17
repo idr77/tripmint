@@ -1,9 +1,5 @@
 package com.tripmint.user;
 
-import com.tripmint.common.JwtProperties;
-import com.tripmint.user.AppUser;
-import com.tripmint.user.JwtClaims;
-import com.tripmint.user.UserRole;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.time.Clock;

@@ -179,8 +179,35 @@ class AuthIntegrationTest {
 	}
 
 	@Test
+	void authenticatedUnknownEndpointReturnsStructuredNotFound() throws Exception {
+		MvcResult registerResult = mockMvc.perform(post("/api/v1/auth/register")
+						.contentType(MediaType.APPLICATION_JSON)
+						.content("""
+								{
+								  "email": "alice@tripmint.dev",
+								  "password": "StrongPassword123",
+								  "displayName": "Alice"
+								}
+								"""))
+				.andExpect(status().isCreated())
+				.andReturn();
+		String token = objectMapper.readTree(registerResult.getResponse().getContentAsString())
+				.get("accessToken")
+				.asText();
+
+		mockMvc.perform(get("/api/v1/does-not-exist")
+						.header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
+				.andExpect(status().isNotFound())
+				.andExpect(jsonPath("$.status").value(404))
+				.andExpect(jsonPath("$.path").value("/api/v1/does-not-exist"));
+	}
+
+	@Test
 	void publicEndpointsRemainAccessibleWithoutAuthentication() throws Exception {
 		mockMvc.perform(get("/api/v1/health"))
+				.andExpect(status().isOk());
+
+		mockMvc.perform(get("/api/v1/airports").param("q", "par"))
 				.andExpect(status().isOk());
 
 		mockMvc.perform(post("/api/v1/flights/search")

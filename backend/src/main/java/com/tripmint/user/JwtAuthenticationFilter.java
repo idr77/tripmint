@@ -1,8 +1,5 @@
-package com.tripmint.common;
+package com.tripmint.user;
 
-import com.tripmint.user.AuthenticatedUser;
-import com.tripmint.user.JwtClaims;
-import com.tripmint.user.JwtService;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;

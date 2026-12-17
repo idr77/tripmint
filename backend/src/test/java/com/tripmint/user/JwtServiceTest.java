@@ -3,10 +3,6 @@ package com.tripmint.user;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import com.tripmint.common.JwtProperties;
-import com.tripmint.user.AppUser;
-import com.tripmint.user.JwtClaims;
-import com.tripmint.user.UserRole;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;

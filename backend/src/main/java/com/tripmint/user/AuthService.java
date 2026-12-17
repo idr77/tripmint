@@ -11,6 +11,7 @@ import com.tripmint.user.UserRole;
 import com.tripmint.user.UserRepository;
 import java.time.Clock;
 import java.util.Locale;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -19,6 +20,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class AuthService {
 
 	private static final String TOKEN_TYPE = "Bearer";
+	private static final String EMAIL_CONFLICT_MESSAGE = "An account with this email already exists";
 
 	private final UserRepository userRepository;
 	private final PasswordEncoder passwordEncoder;
@@ -40,7 +42,7 @@ public class AuthService {
 	public AuthResponse register(RegisterRequest request) {
 		String normalizedEmail = normalizeEmail(request.email());
 		if (userRepository.existsByEmailIgnoreCase(normalizedEmail)) {
-			throw new ConflictException("An account with this email already exists");
+			throw new ConflictException(EMAIL_CONFLICT_MESSAGE);
 		}
 		AppUser user = new AppUser(
 				normalizedEmail,
@@ -48,7 +50,13 @@ public class AuthService {
 				request.displayName().trim(),
 				UserRole.USER,
 				clock.instant());
-		AppUser saved = userRepository.save(user);
+		AppUser saved;
+		try {
+			saved = userRepository.save(user);
+		} catch (DataIntegrityViolationException ex) {
+			// Concurrent registration won the unique-email constraint race.
+			throw new ConflictException(EMAIL_CONFLICT_MESSAGE);
+		}
 		return issueResponse(saved);
 	}
 

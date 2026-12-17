@@ -23,6 +23,7 @@ import java.time.ZoneOffset;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.util.ReflectionTestUtils;
@@ -86,6 +87,19 @@ class AuthServiceTest {
 				.isInstanceOf(ConflictException.class)
 				.hasMessage("An account with this email already exists");
 		verify(userRepository, never()).save(any());
+	}
+
+	@Test
+	void registerTranslatesConcurrentUniqueEmailViolationIntoConflict() {
+		when(userRepository.existsByEmailIgnoreCase("alice@tripmint.dev")).thenReturn(false);
+		when(userRepository.save(any(AppUser.class)))
+				.thenThrow(new DataIntegrityViolationException("users.email unique constraint"));
+
+		assertThatThrownBy(() -> authService.register(
+				new RegisterRequest("alice@tripmint.dev", "StrongPassword123", "Alice")))
+				.isInstanceOf(ConflictException.class)
+				.hasMessage("An account with this email already exists");
+		verify(jwtService, never()).generateToken(any());
 	}
 
 	@Test

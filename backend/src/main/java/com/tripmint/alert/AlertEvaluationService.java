@@ -14,6 +14,13 @@ import org.springframework.transaction.annotation.Transactional;
  * Atomic evaluation of a saved search after a successful provider check (PRD-F3 §4.4 step 3):
  * records a {@code SCHEDULED} price snapshot, updates {@code lastCheckedPrice}/{@code lastCheckedAt},
  * and (if under the target price and the anti-spam rule passes) creates an in-app alert.
+ *
+ * <p><strong>Transaction contract (ADR-05):</strong> this short {@code @Transactional} write calls
+ * {@link AlertNotifier#notify(PriceAlert)} inside the transaction so snapshot, check metadata and
+ * alert are atomic (a notifier failure rolls back the whole evaluation). The V2 in-app notifier is
+ * DB-only and safe here; any future external notifier (email/HTTP) must be delivered after commit
+ * via {@code TransactionSynchronization} or {@code @TransactionalEventListener} so no HikariCP
+ * connection is held during remote I/O.
  */
 @Service
 public class AlertEvaluationService {

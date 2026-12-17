@@ -1,4 +1,4 @@
-package com.tripmint.common;
+package com.tripmint.user;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
 

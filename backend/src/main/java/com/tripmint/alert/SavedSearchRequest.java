@@ -14,9 +14,10 @@ import java.time.LocalDate;
 import java.util.Locale;
 
 /**
- * Request body for {@code POST /api/v1/saved-searches}. Cross-field rules (FIXED requires
- * {@code departureDate}; FLEXIBLE requires {@code windowStartDate}/{@code windowEndDate} with
- * {@code 1 <= slotCount <= 7}) are enforced by {@link SavedSearchRequestValidator}.
+ * Request body for {@code POST /api/v1/saved-searches}. Cross-field rules (V1-aligned dates
+ * within 330 days and not in the past; FIXED requires {@code departureDate}; FLEXIBLE requires
+ * {@code windowStartDate}/{@code windowEndDate} with {@code 1 <= slotCount <= maxSlots}) are
+ * enforced by {@link SavedSearchRequestValidator}.
  */
 @ValidSavedSearchRequest
 public record SavedSearchRequest(

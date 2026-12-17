@@ -4,12 +4,10 @@ import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;
 import java.time.Clock;
 import java.time.LocalDate;
-import java.time.ZoneOffset;
+import java.util.function.BiConsumer;
 import org.springframework.beans.factory.annotation.Autowired;
 
 public class FlightSearchRequestValidator implements ConstraintValidator<ValidFlightSearchRequest, FlightSearchRequest> {
-
-	private static final int MAX_BOOKING_HORIZON_DAYS = 330;
 
 	private final Clock clock;
 
@@ -30,32 +28,20 @@ public class FlightSearchRequestValidator implements ConstraintValidator<ValidFl
 
 		boolean valid = true;
 		context.disableDefaultConstraintViolation();
+		BiConsumer<String, String> violation = (field, message) -> addFieldViolation(context, field, message);
 
-		if (request.origin() != null
-				&& request.destination() != null
-				&& request.origin().equalsIgnoreCase(request.destination())) {
-			addFieldViolation(context, "destination", "Destination must differ from origin");
+		if (!FlightSearchValidationRules.validateOriginDestination(
+				request.origin(), request.destination(), violation)) {
 			valid = false;
 		}
 
-		LocalDate todayUtc = LocalDate.now(clock.withZone(ZoneOffset.UTC));
-		if (request.departureDate() != null) {
-			if (request.departureDate().isBefore(todayUtc)) {
-				addFieldViolation(context, "departureDate", "Departure date must be today or in the future (UTC)");
-				valid = false;
-			} else if (request.departureDate().isAfter(todayUtc.plusDays(MAX_BOOKING_HORIZON_DAYS))) {
-				addFieldViolation(
-						context,
-						"departureDate",
-						"Departure date must be within " + MAX_BOOKING_HORIZON_DAYS + " days");
-				valid = false;
-			}
+		LocalDate todayUtc = FlightSearchValidationRules.todayUtc(clock);
+		if (!FlightSearchValidationRules.validateDepartureDate(
+				request.departureDate(), todayUtc, violation)) {
+			valid = false;
 		}
-
-		if (request.departureDate() != null
-				&& request.returnDate() != null
-				&& request.returnDate().isBefore(request.departureDate())) {
-			addFieldViolation(context, "returnDate", "Return date must be on or after departure date");
+		if (!FlightSearchValidationRules.validateReturnDate(
+				request.departureDate(), request.returnDate(), violation)) {
 			valid = false;
 		}
 

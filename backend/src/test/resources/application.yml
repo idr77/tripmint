@@ -1,8 +1,0 @@
-spring:
-  profiles:
-    default: local
-
-tripmint:
-  alert:
-    scheduler:
-      enabled: false

@@ -93,10 +93,10 @@ public class SavedSearchService {
 		savedSearchRepository.delete(saved);
 	}
 
-	/** Scheduler: bounded batch of active saved searches (oldest first). */
+	/** Scheduler: bounded batch of active saved searches (never checked first, then least recently checked). */
 	@Transactional(readOnly = true)
 	public List<SavedSearch> findActiveBatch(int limit) {
-		return savedSearchRepository.findByActiveTrueOrderByIdAsc(PageRequest.of(0, limit));
+		return savedSearchRepository.findActiveBatchOrderByLastChecked(PageRequest.of(0, limit));
 	}
 
 	/** Scheduler: deactivate an expired saved search so it is no longer polled. */

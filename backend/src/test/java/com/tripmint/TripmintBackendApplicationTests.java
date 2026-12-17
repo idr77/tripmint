@@ -10,6 +10,7 @@ import com.tripmint.search.SearchLogRepository;
 import java.math.BigDecimal;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.test.web.servlet.MockMvc;
@@ -24,12 +25,20 @@ class TripmintBackendApplicationTests {
 	@Autowired
 	private SearchLogRepository searchLogRepository;
 
+	@Value("${spring.jpa.open-in-view}")
+	private boolean openInView;
+
 	@Test
 	void contextLoadsAndFlywaySchemaMatchesJpaEntity() {
 		SearchLog saved = searchLogRepository.save(new SearchLog("PAR", "LIS", new BigDecimal("180.00")));
 		assertThat(saved.getId()).isNotNull();
 		assertThat(saved.getCreatedAt()).isNotNull();
 		assertThat(searchLogRepository.findById(saved.getId())).isPresent();
+	}
+
+	@Test
+	void mainApplicationPropertiesApplyToTests() {
+		assertThat(openInView).isFalse();
 	}
 
 	@Test
@@ -42,10 +51,17 @@ class TripmintBackendApplicationTests {
 	}
 
 	@Test
-	void unknownEndpointReturnsStructuredNotFoundError() throws Exception {
+	void unknownEndpointIsUnauthorizedByDefault() throws Exception {
 		mockMvc.perform(get("/api/v1/does-not-exist"))
-				.andExpect(status().isNotFound())
-				.andExpect(jsonPath("$.status").value(404))
+				.andExpect(status().isUnauthorized())
+				.andExpect(jsonPath("$.status").value(401))
+				.andExpect(jsonPath("$.message").value("Authentication required"))
 				.andExpect(jsonPath("$.path").value("/api/v1/does-not-exist"));
+	}
+
+	@Test
+	void h2ConsoleIsNotPublicOutsideLocalProfile() throws Exception {
+		mockMvc.perform(get("/h2-console/"))
+				.andExpect(status().isUnauthorized());
 	}
 }

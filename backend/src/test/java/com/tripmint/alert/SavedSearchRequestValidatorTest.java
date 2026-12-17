@@ -10,6 +10,7 @@ import jakarta.validation.Validator;
 import jakarta.validation.ValidatorFactory;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.ZoneOffset;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -17,6 +18,8 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 class SavedSearchRequestValidatorTest {
+
+	private static final LocalDate TODAY = LocalDate.now(ZoneOffset.UTC);
 
 	private static Validator validator;
 
@@ -29,14 +32,20 @@ class SavedSearchRequestValidatorTest {
 
 	@Test
 	void acceptsValidFixedSearch() {
-		SavedSearchRequest request = fixedRequest(LocalDate.of(2027, 3, 10));
+		SavedSearchRequest request = fixedRequest(TODAY.plusDays(30));
+		assertThat(validate(request)).isEmpty();
+	}
+
+	@Test
+	void acceptsFixedSearchAt330DaysHorizon() {
+		SavedSearchRequest request = fixedRequest(TODAY.plusDays(330));
 		assertThat(validate(request)).isEmpty();
 	}
 
 	@Test
 	void acceptsValidFlexibleSearch() {
 		SavedSearchRequest request = flexibleRequest(
-				LocalDate.of(2027, 3, 10), LocalDate.of(2027, 3, 20), 5);
+				TODAY.plusDays(30), TODAY.plusDays(40), 5);
 		assertThat(validate(request)).isEmpty();
 	}
 
@@ -47,9 +56,23 @@ class SavedSearchRequestValidatorTest {
 	}
 
 	@Test
+	void rejectsFixedSearchWithPastDepartureDate() {
+		SavedSearchRequest request = fixedRequest(TODAY.minusDays(1));
+		assertThat(fieldErrors(request))
+				.containsEntry("departureDate", "Departure date must be today or in the future (UTC)");
+	}
+
+	@Test
+	void rejectsFixedSearchBeyond330DaysHorizon() {
+		SavedSearchRequest request = fixedRequest(TODAY.plusDays(331));
+		assertThat(fieldErrors(request))
+				.containsEntry("departureDate", "Departure date must be within 330 days");
+	}
+
+	@Test
 	void rejectsFixedSearchWithReturnDateBeforeDeparture() {
 		SavedSearchRequest request = fixedRequest(
-				LocalDate.of(2027, 3, 10), LocalDate.of(2027, 3, 5));
+				TODAY.plusDays(30), TODAY.plusDays(25));
 		assertThat(fieldErrors(request)).containsKey("returnDate");
 	}
 
@@ -60,10 +83,35 @@ class SavedSearchRequestValidatorTest {
 	}
 
 	@Test
+	void rejectsFlexibleSearchWithPastWindowStart() {
+		SavedSearchRequest request = flexibleRequest(
+				TODAY.minusDays(1), TODAY.plusDays(5), 2);
+		assertThat(fieldErrors(request))
+				.containsEntry("windowStartDate", "Window start date must be today or in the future (UTC)");
+	}
+
+	@Test
+	void rejectsFlexibleSearchWindowEndBeyond330DaysHorizon() {
+		// span 6 days, stay 5 days -> 2 slots <= 7, only the horizon rule is violated
+		SavedSearchRequest request = flexibleRequest(
+				TODAY.plusDays(325), TODAY.plusDays(331), 5);
+		assertThat(fieldErrors(request))
+				.containsEntry("windowEndDate", "Window end date must be within 330 days");
+	}
+
+	@Test
+	void rejectsFlexibleSearchWindowStartBeyond330DaysHorizon() {
+		SavedSearchRequest request = flexibleRequest(
+				TODAY.plusDays(331), TODAY.plusDays(331), 1);
+		assertThat(fieldErrors(request))
+				.containsEntry("windowStartDate", "Window start date must be within 330 days");
+	}
+
+	@Test
 	void rejectsFlexibleSearchWhenWindowExceedsSevenCombinations() {
 		// span 10 days, stay 1 day -> 10 slots > 7
 		SavedSearchRequest request = flexibleRequest(
-				LocalDate.of(2027, 3, 10), LocalDate.of(2027, 3, 20), 1);
+				TODAY.plusDays(30), TODAY.plusDays(40), 1);
 		assertThat(fieldErrors(request)).containsKey("windowEndDate");
 	}
 
@@ -71,7 +119,7 @@ class SavedSearchRequestValidatorTest {
 	void rejectsFlexibleSearchWhenStayDurationExceedsWindow() {
 		// span 3 days, stay 5 days -> slot count < 1
 		SavedSearchRequest request = flexibleRequest(
-				LocalDate.of(2027, 3, 10), LocalDate.of(2027, 3, 13), 5);
+				TODAY.plusDays(30), TODAY.plusDays(33), 5);
 		assertThat(fieldErrors(request)).containsKey("stayDurationDays");
 	}
 
@@ -79,7 +127,7 @@ class SavedSearchRequestValidatorTest {
 	void rejectsWhenOriginEqualsDestination() {
 		SavedSearchRequest request = new SavedSearchRequest(
 				"Trip", SearchMode.FIXED, "PAR", "PAR",
-				LocalDate.of(2027, 3, 10), null, null, null, null,
+				TODAY.plusDays(30), null, null, null, null,
 				1, CabinClass.ECONOMY, 0, null);
 		assertThat(fieldErrors(request)).containsKey("destination");
 	}
