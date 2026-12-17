@@ -108,7 +108,7 @@ Aucun hébergeur n'étant défini, `cd.yml` ne prétend pas déployer l'applicat
 
 ## 6. Procédure de release `v2.0.0` (`develop` → `main`)
 
-> **Action manuelle finale obligatoire :** la branche `feature/epic-f3-p2` n'est pas encore poussée/mergée et la PR de jalon `develop` → `main` (`v2.0.0`) ne peut pas être ouverte automatiquement. Le workflow CD ne crée ni PR, ni tag, ni release GitHub (`contents: read`).
+> **Action manuelle finale obligatoire :** la branche `feature/epic-f3-p2` est poussée et sa **PR vers `develop` est ouverte** ; après merge et CI verte, la PR de jalon `develop` → `main` (`v2.0.0`) doit être ouverte manuellement. Le workflow CD ne crée ni PR, ni tag, ni release GitHub (`contents: read`).
 
 1. **Vérifier `develop` :** toutes les PR `feature/*` de `V2` mergées (dont `feature/epic-f3-p2`), CI GitHub Actions verte sur tous les jobs (`backend`, `frontend`, `e2e`, `docker`, et `sonar` si `SONAR_TOKEN` est configuré — voir checklist §1).
 2. **Validation locale avant PR :**
