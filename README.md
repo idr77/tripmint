@@ -16,6 +16,7 @@ Ce README sert de **point d'entrée rapide (développeurs & agents IA)**. La vis
 | **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)** | Décisions d'architecture (**ADR**) reliées aux besoins fonctionnels, **faiblesses/compromis** et analyses (Signals, NoSQL, fournisseurs) |
 | **[docs/ArchitectureRoadMap.md](docs/ArchitectureRoadMap.md)** | **Structure du dépôt** et feuille de route d'évolution architecturale (Phase 1 → Phase 4) |
 | **[docs/TECHNICAL_TARGETS.md](docs/TECHNICAL_TARGETS.md)** | Cibles techniques & compétences à travailler sur le projet (SQL, Patterns, Playwright, SonarQube, K8s…) |
+| **[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)** | Pipeline CD (`.github/workflows/cd.yml`), environnement `production`, secrets, migrations Flyway PostgreSQL managé, release `develop` → `main` (`v2.0.0`) & rollback |
 | **[docs/COMMIT_LOG.md](docs/COMMIT_LOG.md)** | Journal chronologique des commits reliés aux EPICs / User Stories |
 
 ---
@@ -24,7 +25,7 @@ Ce README sert de **point d'entrée rapide (développeurs & agents IA)**. La vis
 
 * **Back-end (`backend/`) :** Java 25 (LTS), Spring Boot 4.1.x (Spring MVC classique), Spring Data JPA, Flyway, H2 (`MODE=PostgreSQL` en local/tests), PostgreSQL 18 (`backend/docker-compose.yml` & profil `prod`).
 * **Front-end (`frontend/`) :** Angular 22+ (Standalone Components, Zoneless, Angular Signals, SCSS, TypeScript strict), Vitest, proxy local `/api` → `http://localhost:8080`.
-* **CI/CD (`.github/workflows/ci.yml`) :** GitHub Actions sur `pull_request` et `push` vers `develop` et `main` (`./mvnw test`, `npm test`, `npm run build`, validation `backend/docker-compose.yml`).
+* **CI/CD (`.github/workflows/`) :** `ci.yml` sur `pull_request` et `push` vers `develop` et `main` (`./mvnw test`, `npm test`, `npm run build`, validation `backend/docker-compose.yml`) ; `cd.yml` sur `push` `main` / `workflow_dispatch` (build qualifié, migrations Flyway PostgreSQL managé via l'environnement GitHub `production`, publication des artefacts — voir [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)).
 
 ---
 

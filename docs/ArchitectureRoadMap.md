@@ -14,7 +14,8 @@ tripmint/
 │   ├── ISSUE_TEMPLATE/
 │   │   └── user_story.md                  # Modèle de User Story
 │   └── workflows/
-│       └── ci.yml                         # CI GitHub Actions (Back + Front + Docker Compose)
+│       ├── ci.yml                         # CI GitHub Actions (Back + Front + Docker Compose)
+│       └── cd.yml                         # CD GitHub Actions (build, migration Flyway prod, artefacts)
 ├── backend/                               # API REST Spring Boot 4 / Spring MVC (Java 25 / Maven)
 │   ├── docker-compose.yml                 # PostgreSQL 18 isolé pour le back-end
 │   ├── pom.xml
@@ -44,6 +45,7 @@ tripmint/
 │   ├── COMMIT_LOG.md                      # Journal chronologique des commits
 │   ├── ARCHITECTURE.md                    # ADRs, faiblesses & analyses
 │   ├── ArchitectureRoadMap.md             # Ce document
+│   ├── DEPLOYMENT.md                      # Pipeline CD, secrets production, release & rollback
 │   └── TECHNICAL_TARGETS.md               # Cibles techniques & compétences à travailler
 ├── AGENTS.md                              # Règles IA, principes code & stratégie de tests
 ├── .env.example                           # Modèle des variables d'environnement
