@@ -6,14 +6,22 @@ Pour l'arborescence du dépôt et la trajectoire d'évolution par phase, voir [A
 
 ---
 
-## ADR-01 — Monolithe Spring MVC classique en V1 (sans Spring Modulith ni Microservices)
-* **Besoin fonctionnel / EPIC lié :** `EPIC-F1` & `EPIC-F2` (livrer vite un MVP de recherche de vols) → `EPIC-T1` / `EPIC-T2`.
-* **Décision :** Architecture en couches simple sous `com.tripmint` (`config`, `controller`, `exception`, `service`, `repository`, `model`, et `client.<fournisseur>` dès `EPIC-T2`).
-* **Pourquoi :** Un seul domaine métier actif en V1 (la recherche de vols). Maximise la lisibilité, le débogage et la vélocité.
+## ADR-01 — Monolithe Spring MVC classique (sans Spring Modulith ni Microservices) et pivot *Package by Feature*
+* **Besoin fonctionnel / EPIC lié :** `EPIC-F1` & `EPIC-F2` (livrer vite un MVP de recherche de vols) → `EPIC-T1` / `EPIC-T2`, puis `EPIC-F3` (comptes, favoris, alertes, tendances) → `EPIC-T5` (`US-T16`).
+* **Décision :**
+  * En V1, architecture en couches simple sous `com.tripmint` (`config`, `controller`, `exception`, `service`, `repository`, `model`, `client.<fournisseur>`).
+  * **Pivot *Package by Feature* réalisé en V2 (`US-T16`, `feature/epic-f3-p2`)** : le back-end est désormais organisé par domaine sous `com.tripmint` :
+    * `common/` — configuration transversale (`AppConfig`, `SecurityConfig`), erreurs API (`GlobalExceptionHandler`, `ApiError`), exceptions métier (`NotFoundException`, `ConflictException`, `UnauthorizedException`, …), health et types partagés ;
+    * `search/` — recherche vols fixes/flexibles, aéroports, cache Decorator, `search_logs`, et `search/duffel/` pour l'Adapter Duffel (DTOs externes confinés) ;
+    * `pricing/` — `price_snapshots` et tendances tarifaires (*Window Functions*) ;
+    * `user/` — authentification JWT stateless (`AuthController`, `AuthService`, `JwtService`, `JwtAuthenticationFilter`, `JwtProperties`, `AppUser`) ;
+    * `alert/` — recherches sauvegardées, alertes, moteur d'évaluation et scheduler (`SavedSearch*`, `PriceAlert*`, `AlertEvaluationService`, `AlertNotifier`, `PriceMonitoringScheduler`).
+* **Pourquoi :** Un seul domaine métier actif en V1 (la recherche de vols) maximisait lisibilité et vélocité ; avec l'arrivée des comptes, favoris et alertes en V2, le découpage par domaine limite les couplages et rapproche chaque contrôleur, service, modèle et repository de son concept métier.
 * **Faiblesses & Compromis :**
-  * Aucun contrôle de modularité à la compilation : un couplage involontaire entre domaines reste possible si la revue de PR est légère.
+  * Aucun contrôle de modularité à la compilation : un couplage involontaire entre domaines reste possible si la revue de PR est légère (Spring Modulith ou ArchUnit pourraient l'automatiser plus tard).
   * Scalabilité globale (tout le back-end scale ensemble).
-* **Condition de révision / EPIC technique :** À l'introduction des comptes et alertes (**`EPIC-F3` / `EPIC-T5`**), basculer vers du **Package by Feature** (`common/`, `search/`, `pricing/`, `alert/`, `user/`).
+  * Le pivot ne change ni le schéma BDD ni les contrats REST (déplacements `git mv` + mise à jour des packages/imports).
+* **Condition de révision / EPIC technique :** Pivot livré en `EPIC-T5` (`US-T16`). Envisager Spring Modulith / ArchUnit ou l'extraction de services uniquement si le couplage entre domaines ou les besoins de scalabilité le justifient (`EPIC-T6`).
 
 ---
 
@@ -33,7 +41,7 @@ Pour l'arborescence du dépôt et la trajectoire d'évolution par phase, voir [A
 ## ADR-03 — Isolation du fournisseur de vols par Adapter (Duffel API v2 + Stub local)
 * **Besoin fonctionnel / EPIC lié :** `EPIC-F1` & `EPIC-F2` (données de vols fiables sans coupler le métier à un fournisseur) → `EPIC-T2` ([PRD-F1.md](prd/PRD-F1.md)).
 * **Contexte clé :** Le portail **Amadeus for Developers Self-Service** (tier gratuit) a été **définitivement fermé le 17 juillet 2026** (accès désormais uniquement Enterprise sur contrat + accréditation IATA).
-* **Décision :** Définir une interface métier `FlightProvider` côté back-end et isoler **Duffel API v2 (Test Mode, 100 % gratuit et illimité, sans CB)** derrière un **Adapter** (`com.tripmint.client.duffel`), complété par un `StubFlightProvider` déterministe pour les tests, la CI et le dev hors ligne (`FLIGHT_PROVIDER_TYPE=stub|duffel`).
+* **Décision :** Définir une interface métier `FlightProvider` côté back-end (`com.tripmint.search`) et isoler **Duffel API v2 (Test Mode, 100 % gratuit et illimité, sans CB)** derrière un **Adapter** (`com.tripmint.search.duffel`), complété par un `StubFlightProvider` déterministe (`com.tripmint.search`) pour les tests, la CI et le dev hors ligne (`FLIGHT_PROVIDER_TYPE=stub|duffel`). Les suggestions d'aéroports suivent le même principe (`AirportProvider` + `DuffelAirportAdapter` dans `search/duffel`).
 * **Faiblesses & Compromis :**
   * Duffel Test Mode retourne des tarifs simulés (*Duffel Airways* `ZZ`) et non des prix publics live (en mode live : \$0,005/recherche sans réservation).
   * La couche Adapter ajoute un mapping supplémentaire, mais le pivot post-fermeture d'Amadeus prouve concrètement son intérêt (principe SOLID — *Dependency Inversion*).
@@ -41,22 +49,25 @@ Pour l'arborescence du dépôt et la trajectoire d'évolution par phase, voir [A
 
 ---
 
-## ADR-04 — Absence volontaire d'Authentification et de Virtual Threads en V1
-* **Besoin fonctionnel / EPIC lié :** `EPIC-F1` & `EPIC-F2` ne nécessitent pas de compte utilisateur et n'interrogent qu'un seul fournisseur.
-* **Décision :** Pas de Spring Security / JWT ni de `spring.threads.virtual.enabled=true` en V1.
+## ADR-04 — Absence volontaire d'Authentification et de Virtual Threads en V1, puis Auth JWT stateless en V2
+* **Besoin fonctionnel / EPIC lié :** `EPIC-F1` & `EPIC-F2` ne nécessitent pas de compte utilisateur et n'interrogent qu'un seul fournisseur ; `EPIC-F3` (`US-F08`, `US-F09`) exige des favoris et alertes par utilisateur → `EPIC-T5` (`US-T15`).
+* **Décision :**
+  * En V1 : pas de Spring Security / JWT ni de `spring.threads.virtual.enabled=true`.
+  * **En V2 (`US-T15`, `feature/epic-f3-prd-pricing-alerts`) :** authentification **Spring Security stateless + JWT HS256** dans le package `user/` (`JwtService` avec `Clock` injecté, secret Base64 `>= 32` octets via `JWT_SECRET`, `JwtAuthenticationFilter`, `BCryptPasswordEncoder`), **sans session serveur** (`SessionCreationPolicy.STATELESS`), `SecurityConfig` *fail-closed* avec liste blanche explicite des endpoints publics (`/api/v1/health`, recherche vols/aéroports, tendances, auth, `/h2-console/**` limité au profil `local`). Côté Angular : `AuthService` (Signals + `localStorage`), `authInterceptor` (Bearer + redirection `401`), `authGuard` sur `/saved-searches` et `/alerts`.
+  * Virtual Threads toujours désactivés en V2.
 * **Faiblesses & Compromis :**
-  * Sans auth, impossible de persister des favoris ou alertes par utilisateur en V1, et l'API devra être protégée par du rate-limiting si exposée publiquement.
-  * Sans Virtual Threads, les appels synchrones multiples (`EPIC-F2`, dates flexibles) restent séquentiels ou sur pool borné classique — volontaire en V1 pour ne pas exploser le rate-limit fournisseur ni le pool JDBC.
+  * JWT stateless : révocation immédiate impossible sans liste noire/rotation courte ; le token est stocké dans `localStorage` (exposé en cas de XSS — mitigé par l'échappement Angular, un cookie `HttpOnly` serait plus robuste si le besoin s'en fait sentir).
+  * Sans Virtual Threads, les appels synchrones multiples (`EPIC-F2`, dates flexibles) restent séquentiels ou sur pool borné classique — volontaire pour ne pas exploser le rate-limit fournisseur ni le pool JDBC.
 * **Condition de révision / EPIC technique :**
-  * Auth → **`EPIC-T5` (`US-T15`)** pour servir `EPIC-F3`.
+  * Auth → **livrée en `EPIC-T5` (`US-T15`)** pour servir `EPIC-F3` ; évolution cookies `HttpOnly`/refresh token à évaluer ultérieurement.
   * Virtual Threads bornés → **`EPIC-T6` (`US-T19`)** pour paralléliser les appels multi-fournisseurs de `EPIC-F4`.
 
 ---
 
-## ADR-05 — Stratégie Erreurs API (`exception/`) & Frontières Transactionnelles (`@Transactional`)
-* **Besoin fonctionnel / EPIC lié :** `US-F04` (retours clairs en cas d'erreur de saisie ou de panne fournisseur) + intégrité BDD → `EPIC-T1`, `EPIC-T2`.
+## ADR-05 — Stratégie Erreurs API (`common/`) & Frontières Transactionnelles (`@Transactional`)
+* **Besoin fonctionnel / EPIC lié :** `US-F04` (retours clairs en cas d'erreur de saisie ou de panne fournisseur) + intégrité BDD → `EPIC-T1`, `EPIC-T2`, étendu en V2 (`401`/`403`/`409`) par `EPIC-T5`.
 * **Décision :**
-  * `GlobalExceptionHandler` (`@RestControllerAdvice`) et `ApiError` isolés dans un package dédié **`com.tripmint.exception`** (hors `controller/`).
+  * `GlobalExceptionHandler` (`@RestControllerAdvice`) et `ApiError` isolés dans le package transverse **`com.tripmint.common`** (hors contrôleurs ; anciennement `com.tripmint.exception` avant le pivot *Package by Feature*), avec normalisation `400`/`404`/`409`/`401`/`403`/`502`/`504`/`500`.
   * `spring.jpa.open-in-view: false` pour interdire le chargement paresseux caché dans les contrôleurs.
   * Règles `@Transactional` : `@Transactional(readOnly = true)` par défaut en lecture, `@Transactional` uniquement sur des écritures courtes, et **jamais autour d'un appel HTTP externe** (afin de ne pas bloquer une connexion JDBC `HikariCP` pendant la latence réseau).
   * **Contrat `AlertNotifier` (`US-F09` / `US-T16`) :** le notifier in-app (`InAppAlertNotifier`) s'exécute **dans la transaction DB** de `AlertEvaluationService.recordCheckAndNotify` afin que snapshot, mise à jour `lastChecked*` et création de l'alerte soient atomiques (rollback complet si le notifier échoue). Tout futur canal externe (email, SMS, webhook/HTTP) devra être livré **après commit** (`TransactionSynchronization#afterCommit` ou `@TransactionalEventListener(phase = AFTER_COMMIT)`) pour ne jamais immobiliser une connexion `HikariCP` pendant une I/O distante.
@@ -76,7 +87,7 @@ Pour l'arborescence du dépôt et la trajectoire d'évolution par phase, voir [A
 | **Change Detection** | `Zone.js` vérifiait tout l'arbre (d'où `OnPush`) | **Zoneless** (mise à jour ciblée sur changement de Signal) | Une propriété mutée hors Signal ne rafraîchit plus la vue (piège avec libs tierces non réactives). |
 | **État** | `BehaviorSubject` + `async` pipe + `unsubscribe` | **Signals** (synchrone, sans fuite mémoire) + **RxJS** pour HTTP/flux | Deux paradigmes à articuler proprement (`toSignal`) sans mélanger les rôles. |
 
-* **Action de suivi :** Auditer les conventions front (formulaire, gestion d'état, composants partagés) lors du passage à `EPIC-T2` (`US-T08`) et compléter la couverture par **Playwright** en **`EPIC-T4` (`US-T11`)**.
+* **Action de suivi :** Conventions front auditées sur `US-T08` (formulaire, gestion d'état, composants partagés) puis étendues en V2 aux routes protégées `/login`, `/register`, `/saved-searches`, `/alerts` (`authInterceptor`, `authGuard`, `effect` sur `AuthService`) ; couverture E2E **Playwright** livrée en **`EPIC-T4` (`US-T11`)** (P1, P2, P3, erreur 504 et parcours anonyme de retour après login).
 
 ---
 
@@ -94,7 +105,7 @@ Pour l'arborescence du dépôt et la trajectoire d'évolution par phase, voir [A
 * **Besoin fonctionnel / EPIC lié :** `EPIC-F2` (`US-F05`, `US-F06` — explorer des dates flexibles sans saturer le fournisseur et rendre instantané le drill-down « Voir toutes les offres ») → `EPIC-T3` (`US-T09`, [PRD-F2.md](prd/PRD-F2.md)).
 * **Décision :**
   * Appliquer le pattern **Decorator** (`@Primary` + `@Qualifier("rawFlightProvider")`) avec `CachingFlightProvider` devant `FlightProvider`, partagé entre dates fixes (`EPIC-F1`) et dates flexibles (`EPIC-F2`).
-  * Stockage en mémoire JVM via `LinkedHashMap(accessOrder = true)` borné (LRU 256 entrées max, TTL 5 min piloté par `Clock`), verrouillage `synchronized` strictement limité aux accès mémoire (jamais autour de l'appel HTTP), clé sans `maxBudget` et aucune mise en cache des erreurs/timeouts.
+  * Stockage en mémoire JVM via `LinkedHashMap(accessOrder = true)` borné (LRU 200 entrées max par défaut, configurable via `tripmint.cache.max-entries`, TTL 10 min via `tripmint.cache.flight-offers-ttl` et piloté par `Clock`), verrouillage `synchronized` strictement limité aux accès mémoire (jamais autour de l'appel HTTP), clé sans `maxBudget` et aucune mise en cache des erreurs/timeouts.
   * Exécution séquentielle bornée à **7 créneaux maximum** (`returnDate <= windowEndDate`) avec résilience partielle (`meta.failedSlots`).
 * **Faiblesses & Compromis :**
   * Cache non partagé entre plusieurs instances back-end et vidé au redémarrage.

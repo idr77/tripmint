@@ -22,7 +22,8 @@ Ce dossier regroupe l'ensemble de la documentation vivante du projet. Chaque fic
                │
                ├──► [ARCHITECTURE.md]           (5. ADRs déduits du fonctionnel, faiblesses & compromis)
                ├──► [ArchitectureRoadMap.md]    (6. Structure du dépôt & trajectoire d'évolution V1 → Phase 4)
-               └──► [TECHNICAL_TARGETS.md]      (7. Cibles techniques & compétences à travailler)
+               ├──► [TECHNICAL_TARGETS.md]      (7. Cibles techniques & compétences à travailler)
+               └──► [DEPLOYMENT.md]             (8. Pipeline CD, environnement production, release & rollback)
 ```
 
 ---
@@ -44,3 +45,5 @@ Ce dossier regroupe l'ensemble de la documentation vivante du projet. Chaque fic
 | **[uml/epic-f2-flexible-search.md](uml/epic-f2-flexible-search.md)** | Diagrammes UML Mermaid de `EPIC-F2` (séquence flexible, Pattern Decorator `CachingFlightProvider`, ERD `search_logs` V3) | En parallèle de `PRD-F2.md` et de la migration Flyway `V3` |
 | **[prd/PRD-F3.md](prd/PRD-F3.md)** | PRD & contrats JSON de `EPIC-F3` (tendances tarifaires *Window Functions*, Auth JWT stateless, favoris CRUD, alertes in-app `@Scheduled`, Flyway `V4`/`V5`) | Avant de coder `EPIC-T5`, et à chaque évolution de contrat API |
 | **[uml/epic-f3-pricing-auth-alerts.md](uml/epic-f3-pricing-auth-alerts.md)** | Diagrammes UML Mermaid de `EPIC-F3` (séquences Auth/Tendances & `@Scheduled`, architecture *Package by Feature*, ERD `V1`→`V5`) | En parallèle de `PRD-F3.md` et des migrations Flyway `V4`/`V5` |
+
+> **Commandes de validation, couverture (JaCoCo/Vitest), tests E2E Playwright, Sonar et CD :** voir [README.md](../README.md) (commandes locales) et [DEPLOYMENT.md](DEPLOYMENT.md) (jobs CI `backend`/`frontend`/`e2e`/`docker`/`sonar`, CD et release `v2.0.0`).

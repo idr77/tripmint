@@ -16,6 +16,18 @@ Ce document décrit le pipeline CD `.github/workflows/cd.yml` (migrations **Flyw
 | **Job `build`** | Checkout → Java 25 (`temurin`, cache Maven) → `./mvnw -B test` (H2 + Testcontainers PostgreSQL 18 sur `ubuntu-latest`) → `./mvnw -B -DskipTests package` → Node 24 (`cache: npm`) → `npm ci` → `npm test -- --watch=false` → `npm run build` → publication des artefacts `backend-jar` et `frontend-dist` (rétention 14 jours) |
 | **Job `deploy`** | `needs: build`, `environment: production` (approbation manuelle possible) → vérification des secrets `PROD_DB_*` → `./mvnw -B -DskipTests flyway:migrate` sur la base managée → téléchargement des artefacts, `SHA256SUMS.txt` + `RELEASE.txt`, puis publication de `release-bundle` (rétention 30 jours) |
 
+### Checklist CI (`.github/workflows/ci.yml`)
+
+Avant d'ouvrir la PR de jalon `v2.0.0` (action manuelle, voir §6), la CI doit être verte sur **tous** les jobs :
+
+| Job CI | Contenu | Prérequis / particulier |
+| :--- | :--- | :--- |
+| `backend` | `./mvnw test` (H2 + Testcontainers PostgreSQL 18 réel sur `ubuntu-latest`) + rapport JaCoCo | Java 25, Maven Wrapper exécutable |
+| `frontend` | `npm ci`, `npm test -- --watch=false`, `npm run build` | Node 24 |
+| `e2e` | `npx playwright install --with-deps chromium` puis `npm run e2e` (P1, erreur 504, P2, P3 et retour anonyme après login) ; rapport `playwright-report`/`test-results` publié en échec | **Navigateur Chromium** + dépendances système (`--with-deps` sur Linux/CI), Java 25, Node 24, ports `8080`/`4200` libres |
+| `docker` | `docker compose -f backend/docker-compose.yml --env-file .env.example config --quiet` | Docker Compose |
+| `sonar` | Génère JaCoCo + LCOV puis lance `SonarSource/sonarqube-scan-action@v9` et attend le Quality Gate | Secret GitHub Actions **`SONAR_TOKEN`** requis (et `SONAR_HOST_URL` si serveur self-hosted) ; **sans `SONAR_TOKEN`, les étapes sont ignorées et le job reste vert** (aucune analyse publiée) |
+
 ---
 
 ## 2. Environnement GitHub `production` & secrets
@@ -96,13 +108,15 @@ Aucun hébergeur n'étant défini, `cd.yml` ne prétend pas déployer l'applicat
 
 ## 6. Procédure de release `v2.0.0` (`develop` → `main`)
 
-> **Action manuelle finale obligatoire :** la branche n'est pas poussée depuis l'implémentation `US-T17` et la PR de jalon ne peut pas être ouverte automatiquement. Le workflow CD ne crée ni PR, ni tag, ni release GitHub (`contents: read`).
+> **Action manuelle finale obligatoire :** la branche `feature/epic-f3-p2` n'est pas encore poussée/mergée et la PR de jalon `develop` → `main` (`v2.0.0`) ne peut pas être ouverte automatiquement. Le workflow CD ne crée ni PR, ni tag, ni release GitHub (`contents: read`).
 
-1. **Vérifier `develop` :** toutes les PR `feature/*` de `V2` mergées, CI GitHub Actions verte (`backend`, `frontend`, `docker`).
+1. **Vérifier `develop` :** toutes les PR `feature/*` de `V2` mergées (dont `feature/epic-f3-p2`), CI GitHub Actions verte sur tous les jobs (`backend`, `frontend`, `e2e`, `docker`, et `sonar` si `SONAR_TOKEN` est configuré — voir checklist §1).
 2. **Validation locale avant PR :**
    ```bash
    cd backend && ./mvnw test
    cd ../frontend && npm test -- --watch=false && npm run build
+   npm run test:coverage
+   npx playwright install chromium && npm run e2e   # --with-deps sur Linux/CI
    cd .. && docker compose -f backend/docker-compose.yml --env-file .env.example config --quiet
    ```
 3. **Préparer l'environnement `production`** sur GitHub : secrets `PROD_DB_*` (et `PROD_JWT_SECRET` / `PROD_DUFFEL_ACCESS_TOKEN` pour le runtime), reviewers éventuels, branche `main` autorisée.

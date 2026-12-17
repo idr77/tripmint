@@ -21,11 +21,11 @@ Ce README sert de **point d'entrée rapide (développeurs & agents IA)**. La vis
 
 ---
 
-## Stack Technique (V1)
+## Stack Technique (V1 → V2)
 
-* **Back-end (`backend/`) :** Java 25 (LTS), Spring Boot 4.1.x (Spring MVC classique), Spring Data JPA, Flyway, H2 (`MODE=PostgreSQL` en local/tests), PostgreSQL 18 (`backend/docker-compose.yml` & profil `prod`).
-* **Front-end (`frontend/`) :** Angular 22+ (Standalone Components, Zoneless, Angular Signals, SCSS, TypeScript strict), Vitest, Playwright (E2E), proxy local `/api` → `http://127.0.0.1:8080`.
-* **CI/CD (`.github/workflows/`) :** `ci.yml` sur `pull_request` et `push` vers `develop` et `main` (`./mvnw test` + JaCoCo, `npm test`, `npm run build`, `npm run e2e` Playwright, validation `backend/docker-compose.yml`, analyse qualité SonarQube / SonarCloud conditionnée au secret `SONAR_TOKEN`) ; `cd.yml` sur `push` `main` / `workflow_dispatch` (build qualifié, migrations Flyway PostgreSQL managé via l'environnement GitHub `production`, publication des artefacts — voir [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)).
+* **Back-end (`backend/`) :** Java 25 (LTS), Spring Boot 4.1.x (Spring MVC classique), Spring Data JPA, Spring Security stateless + JWT HS256 + BCrypt, Flyway (`V1` → `V5`), H2 (`MODE=PostgreSQL` en local/tests), PostgreSQL 18 (`backend/docker-compose.yml`, profil `prod` et Testcontainers), organisation *Package by Feature* (`common/`, `search/` + `search/duffel/`, `pricing/`, `user/`, `alert/`), JaCoCo.
+* **Front-end (`frontend/`) :** Angular 22+ (Standalone Components, Zoneless, Angular Signals, SCSS, TypeScript strict), Vitest (+ couverture V8/LCOV), Playwright (E2E), proxy local `/api` → `http://127.0.0.1:8080`.
+* **CI/CD (`.github/workflows/`) :** `ci.yml` sur `pull_request` et `push` vers `develop` et `main` (jobs `backend` avec `./mvnw test` + JaCoCo et Testcontainers PG 18, `frontend` avec `npm test` + `npm run build`, `e2e` avec Playwright/Chromium, `docker` pour valider `backend/docker-compose.yml`, `sonar` conditionné au secret `SONAR_TOKEN`) ; `cd.yml` sur `push` `main` / `workflow_dispatch` (build qualifié, migrations Flyway PostgreSQL managé via l'environnement GitHub `production`, publication des artefacts — voir [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)).
 
 ---
 
@@ -83,10 +83,10 @@ Prérequis : Java 25, Node.js 24, dépendances frontend et navigateur Chromium.
 cd frontend
 npm ci
 npx playwright install chromium   # --with-deps sur Linux/CI
-npm run e2e                       # 4 scénarios P1, erreur 504, P2 et P3
+npm run e2e                       # 5 scénarios : P1, erreur 504, P2, P3 et retour anonyme après login
 npm run e2e:ui                    # mode interactif
 ```
-Les specs `frontend/e2e/` couvrent **P1** (dates fixes + détail), l'**erreur fournisseur 504** (`STN → LHR`), **P2** (dates flexibles + détail + « Voir toutes les offres ») et **P3** (inscription → favori → alerte déclenchée par le scheduler → marquage lu). Playwright démarre automatiquement le back-end en profil `local` (H2, `FLIGHT_PROVIDER_TYPE=stub`, `ALERT_SCHEDULER_ENABLED=true`, `ALERT_SCHEDULER_CRON=*/2 * * * * *`) et le front-end Angular sur `http://127.0.0.1:4200` : aucun appel réseau externe n'est nécessaire. En local, arrêter tout serveur déjà lancé sur `8080`/`4200` avant `npm run e2e` (sinon il est réutilisé sans la configuration E2E, notamment le scheduler rapide).
+Les specs `frontend/e2e/` couvrent **P1** (dates fixes + détail), l'**erreur fournisseur 504** (`STN → LHR`), **P2** (dates flexibles + détail + « Voir toutes les offres »), **P3** (inscription → favori → alerte déclenchée par le scheduler → marquage lu) et le **parcours anonyme** (« Suivre ce trajet » → `/login` → inscription → retour recherche pré-remplie). Playwright démarre automatiquement le back-end en profil `local` (H2, `FLIGHT_PROVIDER_TYPE=stub`, `ALERT_SCHEDULER_ENABLED=true`, `ALERT_SCHEDULER_CRON=*/2 * * * * *`) et le front-end Angular sur `http://127.0.0.1:4200` : aucun appel réseau externe n'est nécessaire. Le job CI `e2e` installe Chromium via `npx playwright install --with-deps chromium`. En local, arrêter tout serveur déjà lancé sur `8080`/`4200` avant `npm run e2e` (sinon il est réutilisé sans la configuration E2E, notamment le scheduler rapide).
 
 ---
 
