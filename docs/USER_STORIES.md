@@ -50,7 +50,7 @@ Aucune fonctionnalité n'est codée « par la technique ». Chaque livraison sui
 | :--- | :---: | :---: | :--- | :---: | :---: | :---: | :--- |
 | **EPIC-F1** | **V1** | P1 | Trouver le vol le moins cher sur des dates fixes | `P0` | `L` | [PRD-F1.md](prd/PRD-F1.md) | ✅ **Mergé dans `develop`** |
 | **EPIC-F2** | **V1** | P2 | Explorer les meilleurs créneaux sur dates flexibles selon un budget | `P1` | `L` | [PRD-F2.md](prd/PRD-F2.md) | 🟡 Implémenté (`feature/epic-f2-flexible-search`) |
-| **EPIC-F3** | **V2** | P3 | Suivre l'évolution des prix, gérer son compte et recevoir des alertes | `P1` | `L` | [PRD-F3.md](prd/PRD-F3.md) | 🟡 Implémenté (`feature/epic-f3-p2` — `US-F07`, `US-F08`, `US-F09`, `US-F13` ; pipeline CD `US-T17` et tests E2E Playwright `US-T11` livrés, PR de jalon `develop` → `main` `v2.0.0` à ouvrir) |
+| **EPIC-F3** | **V2** | P3 | Suivre l'évolution des prix, gérer son compte et recevoir des alertes | `P1` | `L` | [PRD-F3.md](prd/PRD-F3.md) | 🟡 Implémenté (`feature/epic-f3-p2` — `US-F07`, `US-F08`, `US-F09`, `US-F13` ; pipeline CD `US-T17`, tests E2E Playwright `US-T11` et analyse qualité Sonar `US-T12` livrés, PR de jalon `develop` → `main` `v2.0.0` à ouvrir) |
 | **EPIC-F4** | **V3** | P4 | Comparer plusieurs modes de transport (train/avion) et l'hébergement | `P2` | `L` | `docs/prd/PRD-F4.md` *(V3)* | ⚪ Planifié |
 
 ---
@@ -111,7 +111,7 @@ Aucune fonctionnalité n'est codée « par la technique ». Chaque livraison sui
 | **EPIC-T1** | **V1** | Socle commun | Monorepo Spring MVC, Flyway, H2/PostgreSQL Docker, Angular 22+, Conventions & CI | `P0` | `L` | ✅ **Mergé dans `develop`** |
 | **EPIC-T2** | **V1** | `EPIC-F1` | PRD, contrats API, connecteur vols (**Duffel v2** + Stub / Adapter), API dates fixes, transactions & UI Angular | `P0` | `L` | ✅ **Mergé dans `develop`** |
 | **EPIC-T3** | **V1** | `EPIC-F2` | Moteur combinatoire dates flexibles, Decorator cache, Flyway `V3` (`search_logs` enrichi), UI flexibles & release V1 | `P1` | `M` | 🟡 Implémenté (`feature/epic-f2-flexible-search`) |
-| **EPIC-T4** | **V2** | Audit Qualité & CI | Tests E2E **Playwright**, analyse **SonarQube**, **Testcontainers** PostgreSQL 18 | `P1` | `M` | 🟡 En cours (`US-T13` et `US-T11` livrés sur `feature/epic-f3-p2` ; `US-T12` planifié) |
+| **EPIC-T4** | **V2** | Audit Qualité & CI | Tests E2E **Playwright**, analyse **SonarQube**, **Testcontainers** PostgreSQL 18 | `P1` | `M` | 🟡 Implémenté (`feature/epic-f3-p2` — `US-T11`, `US-T12` et `US-T13` livrées ; analyse Sonar CI conditionnée au secret `SONAR_TOKEN`) |
 | **EPIC-T5** | **V2** | `EPIC-F3` | Historisation SQL (Window Functions), Auth JWT, alertes & CD PostgreSQL `prod` | `P1` | `L` | 🟡 Implémenté (`US-T14`/`US-T15` livrés sur `feature/epic-f3-prd-pricing-alerts` ; `US-T16` et `US-T17` livrés sur `feature/epic-f3-p2` ; PR de jalon `develop` → `main` `v2.0.0` à ouvrir) |
 | **EPIC-T6** | **V3 / Ph. 3–4** | `EPIC-F4` & Ops | Strategy multi-fournisseurs, Virtual Threads bornés, **Kubernetes** & étude NoSQL | `P2` | `L` | ⚪ Planifié |
 
@@ -157,7 +157,7 @@ Aucune fonctionnalité n'est codée « par la technique ». Chaque livraison sui
 | ID | User Story technique | Objectif | Charge | Statut |
 | :--- | :--- | :--- | :---: | :--- |
 | **US-T11** | Mettre en place **Playwright** et écrire les tests E2E fonctionnels des parcours P1, P2 & P3 (avec fournisseur mocké en CI) | Détecter les régressions front/back | `M` | 🟡 Implémenté (`feature/epic-f3-p2`) |
-| **US-T12** | Intégrer **SonarQube / SonarCloud** dans la CI (export couverture JaCoCo + Vitest, Quality Gate) | Suivre dette technique, bugs et couverture | `S` | ⚪ Planifié |
+| **US-T12** | Intégrer **SonarQube / SonarCloud** dans la CI (export couverture JaCoCo + Vitest, Quality Gate) | Suivre dette technique, bugs et couverture | `S` | 🟡 Implémenté (`feature/epic-f3-p2`) — JaCoCo + Vitest/LCOV, Quality Gate ; analyse CI conditionnée à `SONAR_TOKEN` |
 | **US-T13** | Ajouter **Testcontainers (PostgreSQL 18)** sur les tests d'intégration SQL critiques | Éliminer le risque de divergence H2 vs PostgreSQL 18 | `S` | 🟡 Implémenté (`feature/epic-f3-p2`) — validation locale skippée sans démon Docker (`disabledWithoutDocker = true`), exécution réelle en CI `ubuntu-latest` |
 
 ---

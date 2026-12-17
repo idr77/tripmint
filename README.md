@@ -25,7 +25,7 @@ Ce README sert de **point d'entrée rapide (développeurs & agents IA)**. La vis
 
 * **Back-end (`backend/`) :** Java 25 (LTS), Spring Boot 4.1.x (Spring MVC classique), Spring Data JPA, Flyway, H2 (`MODE=PostgreSQL` en local/tests), PostgreSQL 18 (`backend/docker-compose.yml` & profil `prod`).
 * **Front-end (`frontend/`) :** Angular 22+ (Standalone Components, Zoneless, Angular Signals, SCSS, TypeScript strict), Vitest, Playwright (E2E), proxy local `/api` → `http://127.0.0.1:8080`.
-* **CI/CD (`.github/workflows/`) :** `ci.yml` sur `pull_request` et `push` vers `develop` et `main` (`./mvnw test`, `npm test`, `npm run build`, `npm run e2e` Playwright, validation `backend/docker-compose.yml`) ; `cd.yml` sur `push` `main` / `workflow_dispatch` (build qualifié, migrations Flyway PostgreSQL managé via l'environnement GitHub `production`, publication des artefacts — voir [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)).
+* **CI/CD (`.github/workflows/`) :** `ci.yml` sur `pull_request` et `push` vers `develop` et `main` (`./mvnw test` + JaCoCo, `npm test`, `npm run build`, `npm run e2e` Playwright, validation `backend/docker-compose.yml`, analyse qualité SonarQube / SonarCloud conditionnée au secret `SONAR_TOKEN`) ; `cd.yml` sur `push` `main` / `workflow_dispatch` (build qualifié, migrations Flyway PostgreSQL managé via l'environnement GitHub `production`, publication des artefacts — voir [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)).
 
 ---
 
@@ -64,9 +64,18 @@ cd backend && ./mvnw test
 # Front-end
 cd frontend && npm test -- --watch=false && npm run build
 
+# Couverture front-end (LCOV + résumé texte dans la console)
+cd frontend && npm run test:coverage
+
 # Docker Compose back-end
 docker compose -f backend/docker-compose.yml --env-file .env.example config --quiet
 ```
+
+### Couverture de tests & analyse qualité (SonarQube / SonarCloud — `US-T12`)
+* **Back-end (JaCoCo) :** `cd backend && ./mvnw test` génère `backend/target/site/jacoco/jacoco.xml` (et le rapport HTML `backend/target/site/jacoco/index.html`) en plus des tests.
+* **Front-end (Vitest / V8) :** `cd frontend && npm run test:coverage` (`ng test --watch=false --coverage`) génère `frontend/coverage/lcov.info` et `frontend/coverage/lcov-report/index.html`. Les chemins `SF:` du LCOV sont préfixés `frontend/` (`coverageReporters` avec `projectRoot: ".."` dans `frontend/angular.json`) afin d'être cohérents avec l'analyse monorepo depuis la racine.
+* **Sonar dans la CI :** le job `sonar` de `.github/workflows/ci.yml` utilise `SonarSource/sonarqube-scan-action@v9` (Node 24, aligné sur les actions récentes du dépôt), avec `fetch-depth: 0`, `SONAR_TOKEN` et `GITHUB_TOKEN`. Il exécute les tests back/front pour produire les rapports de couverture, lance le scan puis attend le **Quality Gate** (`sonar.qualitygate.wait=true` dans `sonar-project.properties`).
+* **Configuration :** adapter `sonar.projectKey` et `sonar.organization` dans [sonar-project.properties](sonar-project.properties) après création du projet sur SonarCloud (désactiver l'Automatic Analysis pour utiliser l'analyse CI avec couverture), puis ajouter le secret GitHub Actions `SONAR_TOKEN` (Settings → Secrets and variables → Actions). Sans ce secret, les étapes Sonar sont ignorées et la CI reste verte. Pour un SonarQube Server self-hosted, définir aussi `SONAR_HOST_URL` dans l'étape de scan.
 
 ### Tests E2E (Playwright — `US-T11`)
 Prérequis : Java 25, Node.js 24, dépendances frontend et navigateur Chromium.

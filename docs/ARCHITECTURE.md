@@ -84,7 +84,7 @@ Pour l'arborescence du dépôt et la trajectoire d'évolution par phase, voir [A
 * **Analyse critique :**
   * **MongoDB :** ❌ Non pertinent en V1/V2 (données relationnelles simples + PostgreSQL 18 gère `JSONB` + index `GIN`). 🟡 À réévaluer en **`EPIC-T6` (`US-T20`)** uniquement si des catalogues d'offres multi-fournisseurs très hétérogènes à TTL court justifient une persistance polyglotte.
   * **Apache Spark :** ❌ Surdimensionné tant que le volume reste sous plusieurs millions d'événements/jour ; les **Window Functions PostgreSQL** (`EPIC-T5` / `US-T14`) couvrent largement l'analyse tarifaire.
-  * **Playwright & SonarQube :** Planifiés en **`EPIC-T4` (`US-T11`, `US-T12`)** dès que les premiers parcours utilisateur (`EPIC-F1`) existent.
+  * **Playwright & SonarQube :** Livrés en **`EPIC-T4` (`US-T11`, `US-T12`)** : E2E Playwright (P1/P2/P3 + erreur 504) et analyse SonarQube / SonarCloud conditionnée au secret `SONAR_TOKEN` (rapports JaCoCo + LCOV, Quality Gate).
   * **Kubernetes :** Reporté en **Phase 3–4 (`EPIC-T6` / `US-T20`)** en raison de son coût opérationnel (manifests/Helm, ingress, observabilité, coordination Flyway multi-réplicas).
 
 ---
