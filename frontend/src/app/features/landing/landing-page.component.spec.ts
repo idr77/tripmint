@@ -26,7 +26,7 @@ describe('LandingPageComponent', () => {
     const host = render();
     expect(host.querySelector('#lp-hero-title')?.textContent).toContain('sous votre budget');
     expect(host.querySelectorAll('a[href="/register"]').length).toBeGreaterThanOrEqual(2);
-    expect(host.querySelector('a[href="/"]')?.textContent).toContain('Rechercher un vol');
+    expect(host.querySelector('a[href="/search"]')?.textContent).toContain('Rechercher un vol');
   });
 
   it('links to the existing authentication routes', () => {

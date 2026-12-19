@@ -16,7 +16,7 @@ test.describe('Parcours P2 — Dates flexibles', () => {
     const windowStartDate = isoDateInDays(14);
     const windowEndDate = isoDateInDays(24);
 
-    await page.goto('/');
+    await page.goto('/search');
     await page.getByRole('tab', { name: 'Dates flexibles' }).click();
     await expect(page.locator('#flex-origin')).toBeVisible();
 

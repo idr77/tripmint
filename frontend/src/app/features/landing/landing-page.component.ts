@@ -22,7 +22,8 @@ interface LandingPlan {
 }
 
 /**
- * Page marketing publique (`/landing`).
+ * Page marketing publique (`/` pour les visiteurs anonymes, également accessible
+ * sur `/landing`).
  *
  * Les styles de cette page vivent dans `landing-page.scss`, enregistré dans le
  * tableau `styles` de `angular.json` (feuille globale) plutôt que via `styleUrl` :
@@ -111,7 +112,7 @@ export class LandingPageComponent {
         'Autocomplétion des aéroports et codes villes',
       ],
       ctaLabel: 'Rechercher un vol',
-      ctaLink: '/',
+      ctaLink: '/search',
       ctaVariant: 'secondary',
     },
     {

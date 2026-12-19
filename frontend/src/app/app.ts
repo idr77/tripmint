@@ -1,4 +1,4 @@
-import { Component, effect, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AlertService } from './services/alert.service';
 import { AuthService } from './services/auth.service';
@@ -16,6 +16,10 @@ export class App {
   protected readonly appName = signal('TripMint');
   protected readonly tagline = signal(
     'Optimiseur de voyages multi-critères à bas coût (dates fixes & flexibles)',
+  );
+  // Anonymes : la landing occupe `/`, la recherche reste accessible sur `/search`.
+  protected readonly searchLink = computed(() =>
+    this.authService.isAuthenticated() ? '/' : '/search',
   );
 
   constructor() {

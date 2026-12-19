@@ -1,0 +1,5 @@
+@if (authService.isAuthenticated()) {
+  <app-flight-search-page />
+} @else {
+  <app-landing-page />
+}
