@@ -1,0 +1,388 @@
+<div class="lp">
+  <!-- Hero -->
+  <section class="lp-hero" aria-labelledby="lp-hero-title">
+    <div class="lp-hero-copy">
+      <p class="lp-eyebrow">Optimiseur de vols · V2</p>
+      <h2 id="lp-hero-title">Le vol le moins cher, <span class="lp-accent">sous votre budget.</span></h2>
+      <p class="lp-lead">
+        TripMint compare les offres sur vos dates fixes ou flexibles, vous dit si le prix est une
+        bonne affaire et vous alerte dès qu’il baisse. Sans compte pour rechercher, sans carte
+        bancaire, sans commission.
+      </p>
+
+      <div class="lp-cta-row">
+        <a class="tm-btn tm-btn-primary lp-btn-lg" routerLink="/register">Essai gratuit</a>
+        <a class="tm-btn tm-btn-secondary lp-btn-lg" routerLink="/">Rechercher un vol</a>
+      </div>
+      <p class="lp-cta-note">
+        Déjà un compte ?
+        <a routerLink="/login">Se connecter</a>
+      </p>
+
+      <ul class="lp-hero-points" aria-label="Points clés">
+        <li>Dates fixes &amp; flexibles</li>
+        <li>Plafond budgétaire</li>
+        <li>Tendance tarifaire 30 j</li>
+        <li>Alertes de baisse</li>
+      </ul>
+    </div>
+
+    <div class="lp-hero-art" aria-hidden="true">
+      <svg class="lp-route" viewBox="0 0 420 240" fill="none" focusable="false">
+        <defs>
+          <linearGradient id="lp-route-grad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#059669" />
+            <stop offset="100%" stop-color="#0284c7" />
+          </linearGradient>
+        </defs>
+        <path
+          d="M24 196 C 120 36, 286 28, 396 86"
+          stroke="url(#lp-route-grad)"
+          stroke-width="3"
+          stroke-linecap="round"
+          stroke-dasharray="2 9"
+        />
+        <circle cx="24" cy="196" r="7" fill="#059669" />
+        <circle cx="24" cy="196" r="14" fill="#059669" opacity="0.16" />
+        <circle cx="396" cy="86" r="7" fill="#0284c7" />
+        <circle cx="396" cy="86" r="14" fill="#0284c7" opacity="0.16" />
+        <g transform="translate(204 56) rotate(24)">
+          <path
+            d="M0 0 L22 8 L0 16 L5 8 Z"
+            fill="#0f172a"
+            opacity="0.75"
+          />
+        </g>
+      </svg>
+
+      <div class="lp-mock lp-mock-hero">
+        <div class="lp-mock-head">
+          <span class="lp-mock-code">PAR</span>
+          <span class="lp-mock-arrow">→</span>
+          <span class="lp-mock-code">LIS</span>
+          <span class="lp-pill">12 → 17 mars</span>
+          <span class="lp-pill">1 adulte</span>
+        </div>
+        <div class="lp-mock-offer">
+          <div>
+            <p class="lp-mock-airline">TAP Air Portugal</p>
+            <p class="lp-mock-meta">Vol direct · 2 h 35 · 08:15 → 09:50</p>
+          </div>
+          <div class="lp-mock-price">
+            <strong>148,50 €</strong>
+            <span class="lp-badge lp-badge-good">Bonne affaire · −15 %</span>
+          </div>
+        </div>
+        <div class="lp-mock-offer lp-mock-offer-soft">
+          <div>
+            <p class="lp-mock-airline">Duffel Airways</p>
+            <p class="lp-mock-meta">1 escale · 5 h 25</p>
+          </div>
+          <div class="lp-mock-price">
+            <strong>162,00 €</strong>
+            <span class="lp-badge lp-badge-neutral">Prix habituel</span>
+          </div>
+        </div>
+        <p class="lp-mock-foot">
+          <span class="lp-badge lp-badge-good">−63,37 € sous budget</span>
+          <span class="lp-mock-meta">Créneau 12 → 17 mars · ORY</span>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Bandeau de confiance -->
+  <ul class="lp-stats" aria-label="TripMint en chiffres">
+    <li>
+      <strong>2 modes</strong>
+      <span>dates fixes et dates flexibles</span>
+    </li>
+    <li>
+      <strong>7 créneaux</strong>
+      <span>explorés par recherche flexible</span>
+    </li>
+    <li>
+      <strong>30 jours</strong>
+      <span>d’historique pour juger un prix</span>
+    </li>
+    <li>
+      <strong>20 favoris</strong>
+      <span>suivis par compte gratuit</span>
+    </li>
+  </ul>
+
+  <!-- Fonctionnalités -->
+  <section class="lp-section" id="fonctionnalites" aria-labelledby="lp-features-title">
+    <header class="lp-section-head">
+      <p class="lp-eyebrow">Fonctionnalités</p>
+      <h2 id="lp-features-title">Tout ce qu’il faut pour choisir le bon départ</h2>
+      <p class="lp-section-lead">
+        Des fonctionnalités livrées dans TripMint V1 et V2, pensées pour un seul objectif : payer le
+        juste prix, sans y passer des heures.
+      </p>
+    </header>
+
+    <ul class="lp-features">
+      @for (feature of features; track feature.title) {
+        <li class="lp-card lp-feature">
+          <span class="lp-feature-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" focusable="false">
+              <path
+                [attr.d]="feature.icon"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </span>
+          <div class="lp-feature-body">
+            <p class="lp-feature-title">
+              <span>{{ feature.title }}</span>
+              <span class="lp-tag">{{ feature.tag }}</span>
+            </p>
+            <p class="lp-feature-text">{{ feature.description }}</p>
+          </div>
+        </li>
+      }
+    </ul>
+  </section>
+
+  <!-- Aperçu produit -->
+  <section class="lp-section" id="apercu" aria-labelledby="lp-preview-title">
+    <header class="lp-section-head">
+      <p class="lp-eyebrow">Aperçu</p>
+      <h2 id="lp-preview-title">Deux façons de trouver le bon prix</h2>
+      <p class="lp-section-lead">
+        Le même formulaire, deux modes : des dates précises ou une fenêtre de disponibilité. Voici
+        ce que vous voyez à l’écran.
+      </p>
+    </header>
+
+    <div class="lp-showcase">
+      <figure
+        class="lp-card lp-preview"
+        role="img"
+        aria-label="Aperçu du mode dates fixes : recherche CDG vers LIS du 15 au 20 décembre pour 1 adulte, budget 200 euros. Trois offres triées par prix : TAP Air Portugal direct à 148,50 euros, Duffel Airways avec 1 escale à 162 euros, et une offre à 189 euros. Bandeau de tendance : bonne affaire, moins 15 pour cent par rapport à la moyenne 30 jours de 175 euros."
+      >
+        <figcaption class="lp-preview-head">
+          <span class="lp-preview-title">Dates fixes</span>
+          <span class="lp-mock-meta">CDG → LIS · 15 → 20 déc. · 1 adulte · budget 200 €</span>
+        </figcaption>
+
+        <div class="lp-trend">
+          <span class="lp-badge lp-badge-good">Bonne affaire</span>
+          <span>−15 % vs moyenne 30 j (175,00 €)</span>
+        </div>
+
+        <ul class="lp-mock-list">
+          <li class="lp-mock-offer">
+            <div>
+              <p class="lp-mock-airline">
+                TAP Air Portugal <span class="lp-badge lp-badge-solid">Meilleur prix</span>
+              </p>
+              <p class="lp-mock-meta">Vol direct · 15 déc. 08:15 → 09:50 · 2 h 35</p>
+            </div>
+            <div class="lp-mock-price">
+              <strong>148,50 €</strong>
+              <span class="lp-mock-meta">0 escale</span>
+            </div>
+          </li>
+          <li class="lp-mock-offer">
+            <div>
+              <p class="lp-mock-airline">Duffel Airways</p>
+              <p class="lp-mock-meta">1 escale · 15 déc. 06:40 → 11:05 · 5 h 25</p>
+            </div>
+            <div class="lp-mock-price">
+              <strong>162,00 €</strong>
+              <span class="lp-mock-meta">1 escale</span>
+            </div>
+          </li>
+          <li class="lp-mock-offer">
+            <div>
+              <p class="lp-mock-airline">TAP Air Portugal</p>
+              <p class="lp-mock-meta">Vol direct · 15 déc. 17:20 → 18:55 · 2 h 35</p>
+            </div>
+            <div class="lp-mock-price">
+              <strong>189,00 €</strong>
+              <span class="lp-mock-meta">0 escale</span>
+            </div>
+          </li>
+        </ul>
+        <p class="lp-preview-foot">3 offres sous 200 € · triées par prix puis par durée</p>
+      </figure>
+
+      <figure
+        class="lp-card lp-preview"
+        role="img"
+        aria-label="Aperçu du mode dates flexibles : recherche PAR vers LIS du 10 au 20 décembre, séjour de 5 jours, budget 220 euros. Trois créneaux sous budget : 12 au 17 décembre au départ d'Orly à 156,63 euros, 14 au 19 décembre depuis CDG à 178 euros, 15 au 20 décembre au départ d'Orly à 201,40 euros."
+      >
+        <figcaption class="lp-preview-head">
+          <span class="lp-preview-title">Dates flexibles</span>
+          <span class="lp-mock-meta">PAR → LIS · 10 → 20 déc. · séjour 5 j · budget 220 €</span>
+        </figcaption>
+
+        <div class="lp-trend">
+          <span class="lp-badge lp-badge-good">3 créneaux sous budget</span>
+          <span>6 créneaux explorés · triés par prix</span>
+        </div>
+
+        <ul class="lp-mock-list">
+          <li class="lp-mock-offer">
+            <div>
+              <p class="lp-mock-airline">
+                12 → 17 déc. <span class="lp-badge lp-badge-solid">−63,37 €</span>
+              </p>
+              <p class="lp-mock-meta">ORY · TAP Air Portugal · vol direct · 2 h 35</p>
+            </div>
+            <div class="lp-mock-price">
+              <strong>156,63 €</strong>
+              <span class="lp-mock-meta">sous budget</span>
+            </div>
+          </li>
+          <li class="lp-mock-offer">
+            <div>
+              <p class="lp-mock-airline">
+                14 → 19 déc. <span class="lp-badge lp-badge-neutral">−42,00 €</span>
+              </p>
+              <p class="lp-mock-meta">CDG · Duffel Airways · 1 escale · 5 h 25</p>
+            </div>
+            <div class="lp-mock-price">
+              <strong>178,00 €</strong>
+              <span class="lp-mock-meta">sous budget</span>
+            </div>
+          </li>
+          <li class="lp-mock-offer">
+            <div>
+              <p class="lp-mock-airline">
+                15 → 20 déc. <span class="lp-badge lp-badge-neutral">−18,60 €</span>
+              </p>
+              <p class="lp-mock-meta">ORY · TAP Air Portugal · vol direct · 2 h 35</p>
+            </div>
+            <div class="lp-mock-price">
+              <strong>201,40 €</strong>
+              <span class="lp-mock-meta">sous budget</span>
+            </div>
+          </li>
+        </ul>
+        <p class="lp-preview-foot">
+          Chaque créneau ouvre le détail de l’offre ou toutes les offres de la date
+        </p>
+      </figure>
+    </div>
+  </section>
+
+  <!-- Comment ça marche -->
+  <section class="lp-section" id="fonctionnement" aria-labelledby="lp-steps-title">
+    <header class="lp-section-head">
+      <p class="lp-eyebrow">Comment ça marche</p>
+      <h2 id="lp-steps-title">Trois étapes, aucun tableur</h2>
+    </header>
+
+    <ol class="lp-steps">
+      @for (step of steps; track step.title; let index = $index) {
+        <li class="lp-card lp-step">
+          <span class="lp-step-num" aria-hidden="true">{{ index + 1 }}</span>
+          <h3>{{ step.title }}</h3>
+          <p>{{ step.text }}</p>
+        </li>
+      }
+    </ol>
+  </section>
+
+  <!-- Tarifs -->
+  <section class="lp-section" id="tarifs" aria-labelledby="lp-pricing-title">
+    <header class="lp-section-head">
+      <p class="lp-eyebrow">Tarifs</p>
+      <h2 id="lp-pricing-title">Gratuit aujourd’hui, transparent demain</h2>
+      <p class="lp-section-lead">
+        Rechercher et suivre vos prix ne coûte rien. Le palier Plus présente à titre indicatif ce que
+        la V3 ajoutera.
+      </p>
+    </header>
+
+    <ul class="lp-plans">
+      @for (plan of plans; track plan.name) {
+        <li
+          class="lp-card lp-plan"
+          [class.lp-plan-featured]="plan.featured"
+          [class.lp-plan-upcoming]="plan.upcoming"
+        >
+          <div class="lp-plan-head">
+            <h3>{{ plan.name }}</h3>
+            @if (plan.badge; as badge) {
+              <span class="lp-badge" [class.lp-badge-solid]="plan.featured" [class.lp-badge-neutral]="!plan.featured">
+                {{ badge }}
+              </span>
+            }
+          </div>
+          <p class="lp-plan-price">
+            <strong>{{ plan.price }}</strong>
+            <span>{{ plan.period }}</span>
+          </p>
+          <ul class="lp-plan-items">
+            @for (item of plan.items; track item) {
+              <li>
+                <span class="lp-check" aria-hidden="true">✓</span>
+                <span>{{ item }}</span>
+              </li>
+            }
+          </ul>
+          <a
+            class="tm-btn lp-plan-cta"
+            [class.tm-btn-primary]="plan.ctaVariant === 'primary'"
+            [class.tm-btn-secondary]="plan.ctaVariant === 'secondary'"
+            [routerLink]="plan.ctaLink"
+          >
+            {{ plan.ctaLabel }}
+          </a>
+        </li>
+      }
+    </ul>
+
+    <p class="lp-pricing-note">
+      TripMint V2 est utilisable gratuitement et sans carte bancaire : aucun paiement n’est intégré à
+      ce jour. Le palier <strong>Plus</strong> (4,99 € / mois, tarif indicatif) décrit des
+      fonctionnalités planifiées pour la V3 et n’est pas facturé.
+    </p>
+  </section>
+
+  <!-- FAQ -->
+  <section class="lp-section" id="faq" aria-labelledby="lp-faq-title">
+    <header class="lp-section-head">
+      <p class="lp-eyebrow">Questions fréquentes</p>
+      <h2 id="lp-faq-title">Ce que les voyageurs demandent</h2>
+    </header>
+
+    <div class="lp-faq">
+      @for (faq of faqs; track faq.question) {
+        <details class="lp-card lp-faq-item">
+          <summary>{{ faq.question }}</summary>
+          <p>{{ faq.answer }}</p>
+        </details>
+      }
+    </div>
+  </section>
+
+  <!-- Appel à l'action final -->
+  <section class="lp-final" aria-labelledby="lp-final-title">
+    <div>
+      <h2 id="lp-final-title">Prêt à voyager au juste prix ?</h2>
+      <p>Lancez une recherche sans compte, ou créez le vôtre pour suivre vos trajets.</p>
+    </div>
+    <div class="lp-cta-row">
+      <a class="tm-btn tm-btn-primary lp-btn-lg" routerLink="/register">Créer un compte gratuit</a>
+      <a class="tm-btn tm-btn-secondary lp-btn-lg" routerLink="/login">Se connecter</a>
+    </div>
+  </section>
+
+  <footer class="lp-footer">
+    <p><strong>TripMint</strong> · Optimiseur de voyages multi-critères à bas coût</p>
+    <nav aria-label="Liens de la page">
+      <a href="#fonctionnalites">Fonctionnalités</a>
+      <a href="#apercu">Aperçu</a>
+      <a href="#tarifs">Tarifs</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+  </footer>
+</div>
