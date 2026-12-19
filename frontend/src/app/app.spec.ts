@@ -85,6 +85,7 @@ describe('App', () => {
     expect(navText).toContain('Recherche');
     expect(navText).toContain('Mes favoris');
     expect(navText).toContain('Alertes');
+    expect(compiled.querySelector('nav a')?.getAttribute('href')).toBe('/search');
   });
 
   it('does not call the alerts API for anonymous visitors', async () => {
@@ -208,5 +209,6 @@ describe('App logout from a protected page', () => {
     expect(host.querySelector('.alert-card')).toBeNull();
     expect(TestBed.inject(AlertService).unreadCount()).toBe(0);
     expect(host.querySelector('nav')?.textContent).toContain('Connexion');
+    expect(host.querySelector('nav a')?.getAttribute('href')).toBe('/search');
   });
 });

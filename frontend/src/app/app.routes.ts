@@ -3,6 +3,7 @@ import { AlertsPageComponent } from './features/alerts/alerts-page.component';
 import { LoginPageComponent } from './features/auth/login-page.component';
 import { RegisterPageComponent } from './features/auth/register-page.component';
 import { FlightSearchPageComponent } from './features/flight-search/flight-search-page.component';
+import { HomePageComponent } from './features/home/home-page.component';
 import { LandingPageComponent } from './features/landing/landing-page.component';
 import { SavedSearchesPageComponent } from './features/saved-searches/saved-searches-page.component';
 import { authGuard } from './guards/auth.guard';
@@ -10,6 +11,10 @@ import { authGuard } from './guards/auth.guard';
 export const routes: Routes = [
   {
     path: '',
+    component: HomePageComponent,
+  },
+  {
+    path: 'search',
     component: FlightSearchPageComponent,
     title: 'TripMint – Recherche de vols',
   },

@@ -83,8 +83,9 @@ export class FollowSearchPanelComponent {
   }
 
   private redirectToLogin(): void {
+    const currentPath = this.router.url.split('?')[0] || '/';
     const queryString = new URLSearchParams(this.returnQueryParams()).toString();
-    const returnUrl = queryString ? `/?${queryString}` : '/';
+    const returnUrl = queryString ? `${currentPath}?${queryString}` : currentPath;
     void this.router.navigate(['/login'], { queryParams: { returnUrl } });
   }
 

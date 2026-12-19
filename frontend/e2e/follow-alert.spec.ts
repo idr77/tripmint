@@ -116,7 +116,7 @@ test.describe('Parcours P3 — Inscription, favori et alerte', () => {
     const returnDate = isoDateInDays(19);
 
     // 1. Recherche anonyme puis clic sur « Suivre ce trajet ».
-    await page.goto('/');
+    await page.goto('/search');
     await page.locator('#origin').fill('CDG');
     await page.locator('#destination').fill('LIS');
     await page.locator('#departureDate').fill(departureDate);
@@ -146,7 +146,7 @@ test.describe('Parcours P3 — Inscription, favori et alerte', () => {
     await page.getByRole('button', { name: "S'inscrire" }).click();
 
     // 3. Retour automatique sur la recherche pré-remplie (budget inclus).
-    await expect(page).toHaveURL(/\/\?mode=fixed/);
+    await expect(page).toHaveURL(/\/search\?mode=fixed/);
     await expect(page.locator('.nav-user')).toHaveText(displayName);
     await expect(page.locator('#origin')).toHaveValue('CDG');
     await expect(page.locator('#destination')).toHaveValue('LIS');

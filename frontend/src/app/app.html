@@ -6,7 +6,11 @@
     </div>
 
     <nav class="app-nav" aria-label="Navigation principale">
-      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
+      <a
+        [routerLink]="searchLink()"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }"
+      >
         Recherche
       </a>
       <a routerLink="/landing" routerLinkActive="active">Découvrir</a>

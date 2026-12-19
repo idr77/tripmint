@@ -16,7 +16,7 @@ test.describe('Parcours P1 — Dates fixes', () => {
     const departureDate = isoDateInDays(14);
     const returnDate = isoDateInDays(19);
 
-    await page.goto('/');
+    await page.goto('/search');
     await expect(page.getByRole('heading', { name: 'Comparez vos vols en un clic' })).toBeVisible();
 
     await page.locator('#origin').fill('CDG');
@@ -76,7 +76,7 @@ test.describe('Parcours P1 — Dates fixes', () => {
   test('affiche une erreur fournisseur 504 claire à l’écran (route sandbox timeout)', async ({
     page,
   }) => {
-    await page.goto('/');
+    await page.goto('/search');
 
     await page.getByRole('button', { name: 'STN → LHR (Timeout 504)' }).click();
 
