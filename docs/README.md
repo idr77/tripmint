@@ -22,7 +22,8 @@ Ce dossier regroupe l'ensemble de la documentation vivante du projet. Chaque fic
                │
                ├──► [ARCHITECTURE.md]           (5. ADRs déduits du fonctionnel, faiblesses & compromis)
                ├──► [ArchitectureRoadMap.md]    (6. Structure du dépôt & trajectoire d'évolution V1 → Phase 4)
-               └──► [TECHNICAL_TARGETS.md]      (7. Cibles techniques & compétences à travailler)
+               ├──► [TECHNICAL_TARGETS.md]      (7. Cibles techniques & compétences à travailler)
+               └──► [DEPLOYMENT.md]             (8. Pipeline CD, environnement production, release & rollback)
 ```
 
 ---
@@ -36,10 +37,13 @@ Ce dossier regroupe l'ensemble de la documentation vivante du projet. Chaque fic
 | **[ARCHITECTURE.md](ARCHITECTURE.md)** | Décisions d'architecture (**ADR**) rattachées aux besoins fonctionnels et EPICs techniques + faiblesses/compromis | À chaque décision structurante ou changement de fournisseur/stack |
 | **[ArchitectureRoadMap.md](ArchitectureRoadMap.md)** | Arborescence du monorepo et évolution cible par phase (V1 → V2 → V3 → Phase 4) | Lorsqu'un dossier/module structurant évolue ou qu'une phase est franchie |
 | **[TECHNICAL_TARGETS.md](TECHNICAL_TARGETS.md)** | Objectifs d'apprentissage & sujets techniques ciblés (SQL, Patterns, Playwright, SonarQube, K8s…) | À chaque jalon ou compétence validée |
+| **[DEPLOYMENT.md](DEPLOYMENT.md)** | Pipeline CD GitHub Actions, environnement `production`, secrets, migrations Flyway PostgreSQL managé, procédure de release `develop` → `main` & rollback | À chaque évolution du pipeline CD, des secrets ou de la cible d'hébergement |
 | **[providers/DUFFEL.md](providers/DUFFEL.md)** | Guide technique de l'intégration **Duffel API v2** (config, timeouts, codes villes IATA, mapping, gestion `502`/`504`/`200`, routes sandbox) | À chaque évolution du connecteur ou changement d'API fournisseur |
 | **[prd/PRD-F1.md](prd/PRD-F1.md)** | PRD & contrats JSON de `EPIC-F1` (recherche de vols à dates fixes, Duffel v2 + Stub) | Avant de coder `EPIC-T2`, et à chaque évolution de contrat API |
 | **[uml/epic-f1-flight-search.md](uml/epic-f1-flight-search.md)** | Diagrammes UML Mermaid (séquence, classes Adapter, ERD `search_logs` V1→V2) | En parallèle des PRD et des migrations Flyway |
 | **[prd/PRD-F2.md](prd/PRD-F2.md)** | PRD & contrats JSON de `EPIC-F2` (recherche à dates flexibles, Decorator cache, résilience, `search_logs` V3) | Avant de coder `EPIC-T3`, et à chaque évolution de contrat API |
 | **[uml/epic-f2-flexible-search.md](uml/epic-f2-flexible-search.md)** | Diagrammes UML Mermaid de `EPIC-F2` (séquence flexible, Pattern Decorator `CachingFlightProvider`, ERD `search_logs` V3) | En parallèle de `PRD-F2.md` et de la migration Flyway `V3` |
-| **[prd/PRD-F3.md](prd/PRD-F3.md)** | PRD & contrats JSON de `EPIC-F3` (tendances tarifaires *Window Functions*, Auth JWT stateless, favoris CRUD, alertes in-app `@Scheduled`, Flyway `V4`/`V5`) | Avant de coder `EPIC-T5`, et à chaque évolution de contrat API |
+| **[prd/PRD-F3.md](prd/PRD-F3.md)** | PRD & contrats JSON de `EPIC-F3` (tendances tarifaires *Window Functions*, Auth JWT stateless, favoris CRUD, alertes in-app `@Scheduled`, Flyway `V4`/`V5`) + **extension V2.1 `US-F14`** (historique personnel des recherches, Flyway `V6`, `/api/v1/search-history`, planifié post-`v2.0.0`) | Avant de coder `EPIC-T5`/`US-T21`, et à chaque évolution de contrat API |
 | **[uml/epic-f3-pricing-auth-alerts.md](uml/epic-f3-pricing-auth-alerts.md)** | Diagrammes UML Mermaid de `EPIC-F3` (séquences Auth/Tendances & `@Scheduled`, architecture *Package by Feature*, ERD `V1`→`V5`) | En parallèle de `PRD-F3.md` et des migrations Flyway `V4`/`V5` |
+
+> **Commandes de validation, couverture (JaCoCo/Vitest), tests E2E Playwright, Sonar et CD :** voir [README.md](../README.md) (commandes locales) et [DEPLOYMENT.md](DEPLOYMENT.md) (jobs CI `backend`/`frontend`/`e2e`/`docker`/`sonar`, CD et release `v2.0.0`).

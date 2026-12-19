@@ -1,0 +1,53 @@
+<section class="auth-card">
+  <h2>Créer un compte</h2>
+  <p class="auth-subtitle">Suivez vos trajets et recevez des alertes de baisse de prix.</p>
+
+  @if (errorMessage(); as message) {
+    <div class="auth-error" role="alert">{{ message }}</div>
+  }
+
+  <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+    <div class="field">
+      <label for="register-display-name">Nom affiché</label>
+      <input
+        id="register-display-name"
+        type="text"
+        formControlName="displayName"
+        autocomplete="name"
+      />
+      @if (fieldError('displayName'); as message) {
+        <span class="field-error">{{ message }}</span>
+      }
+    </div>
+
+    <div class="field">
+      <label for="register-email">Email</label>
+      <input id="register-email" type="email" formControlName="email" autocomplete="email" />
+      @if (fieldError('email'); as message) {
+        <span class="field-error">{{ message }}</span>
+      }
+    </div>
+
+    <div class="field">
+      <label for="register-password">Mot de passe</label>
+      <input
+        id="register-password"
+        type="password"
+        formControlName="password"
+        autocomplete="new-password"
+      />
+      @if (fieldError('password'); as message) {
+        <span class="field-error">{{ message }}</span>
+      }
+    </div>
+
+    <button class="tm-btn tm-btn-primary" type="submit" [disabled]="submitting()">
+      {{ submitting() ? 'Création...' : "S'inscrire" }}
+    </button>
+  </form>
+
+  <p class="auth-switch">
+    Déjà un compte ?
+    <a routerLink="/login" [queryParams]="switchQueryParams">Se connecter</a>
+  </p>
+</section>

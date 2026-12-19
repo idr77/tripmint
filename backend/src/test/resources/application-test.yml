@@ -1,0 +1,22 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:tripmint;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  h2:
+    console:
+      enabled: false
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+
+tripmint:
+  flight-provider:
+    type: stub
+  jwt:
+    secret: dHJpcG1pbnQtdGVzdC1qd3Qtc2VjcmV0LWtleS0xMjM0NTY3OA==
+  alert:
+    scheduler:
+      enabled: false

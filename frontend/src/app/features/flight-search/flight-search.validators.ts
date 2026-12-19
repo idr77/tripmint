@@ -12,6 +12,16 @@ export function iataCodeValidator(): ValidatorFn {
   };
 }
 
+export function nonBlankValidator(): ValidatorFn {
+  return (control: AbstractControl<string | null>): ValidationErrors | null => {
+    const value = control.value;
+    if (value === null || value === undefined) {
+      return null;
+    }
+    return value.trim().length > 0 ? null : { blank: true };
+  };
+}
+
 export function flightSearchCrossFieldValidator(todayIsoProvider: () => string = todayUtcIso): ValidatorFn {
   return (group: AbstractControl): ValidationErrors | null => {
     const origin = (group.get('origin')?.value as string | null)?.trim().toUpperCase() ?? '';

@@ -38,6 +38,22 @@ export function formatShortDate(isoDateOrDateTime: string | null | undefined): s
   }).format(date);
 }
 
+export function formatDateTime(isoInstant: string | null | undefined): string {
+  if (!isoInstant) {
+    return '';
+  }
+  const parsed = new Date(isoInstant);
+  if (Number.isNaN(parsed.getTime())) {
+    return isoInstant;
+  }
+  return new Intl.DateTimeFormat('fr-FR', {
+    day: 'numeric',
+    month: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+  }).format(parsed);
+}
+
 export function formatPrice(amount: number, currency: string): string {
   try {
     return new Intl.NumberFormat('fr-FR', {

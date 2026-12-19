@@ -28,3 +28,10 @@ tripmint:
     connect-timeout: 3s
     read-timeout: 12s
     supplier-timeout-ms: 10000
+  jwt:
+    secret: ${JWT_SECRET:}
+    expiration-seconds: ${JWT_EXPIRATION_SECONDS:86400}
+  alert:
+    scheduler:
+      enabled: ${ALERT_SCHEDULER_ENABLED:true}
+      cron: ${ALERT_SCHEDULER_CRON:0 0 */6 * * *}

@@ -17,3 +17,7 @@ spring:
     properties:
       hibernate:
         format_sql: true
+
+tripmint:
+  jwt:
+    secret: ${JWT_SECRET:dHJpcG1pbnQtbG9jYWwtZGV2LWp3dC1zZWNyZXQta2V5IQ==}

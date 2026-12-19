@@ -447,6 +447,14 @@
   }
 
   @case ('success') {
+    @if (hasResults()) {
+      <app-follow-search-panel
+        [baseRequest]="followBaseRequest()"
+        [routeLabel]="followRouteLabel()"
+        [returnQueryParams]="followQueryParams()"
+      />
+    }
+
     @if (searchMode() === 'fixed') {
       @if (response(); as res) {
         @if (res.offers.length === 0) {
