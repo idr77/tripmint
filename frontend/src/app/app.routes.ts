@@ -3,6 +3,7 @@ import { AlertsPageComponent } from './features/alerts/alerts-page.component';
 import { LoginPageComponent } from './features/auth/login-page.component';
 import { RegisterPageComponent } from './features/auth/register-page.component';
 import { FlightSearchPageComponent } from './features/flight-search/flight-search-page.component';
+import { LandingPageComponent } from './features/landing/landing-page.component';
 import { SavedSearchesPageComponent } from './features/saved-searches/saved-searches-page.component';
 import { authGuard } from './guards/auth.guard';
 
@@ -23,6 +24,11 @@ export const routes: Routes = [
     component: AlertsPageComponent,
     canActivate: [authGuard],
     title: 'TripMint – Mes alertes',
+  },
+  {
+    path: 'landing',
+    component: LandingPageComponent,
+    title: 'TripMint – Le vol le moins cher, sous votre budget',
   },
   {
     path: 'login',
