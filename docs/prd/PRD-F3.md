@@ -3,11 +3,11 @@
 | Champ | Valeur |
 | :--- | :--- |
 | **EPIC Fonctionnelle** | `EPIC-F3` — Suivre les prix, sauvegarder ses recherches & être alerté (Parcours `P3`, Jalon **V2**, Priorité `P1`) |
-| **User Stories Fonctionnelles** | `US-F07`, `US-F08`, `US-F09`, `US-F13` ([USER_STORIES.md](../USER_STORIES.md)) |
-| **EPICs Techniques associées** | `EPIC-T4` (`US-T13` Testcontainers PG 18 en prérequis SQL) + `EPIC-T5` (`US-T14`, `US-T15`, `US-T16`, `US-T17`) |
+| **User Stories Fonctionnelles** | `US-F07`, `US-F08`, `US-F09`, `US-F13`, `US-F14` *(extension V2.1)* ([USER_STORIES.md](../USER_STORIES.md)) |
+| **EPICs Techniques associées** | `EPIC-T4` (`US-T13` Testcontainers PG 18 en prérequis SQL) + `EPIC-T5` (`US-T14`, `US-T15`, `US-T16`, `US-T17`, `US-T21` *(V2.1)*) |
 | **Diagrammes UML associés** | [docs/uml/epic-f3-pricing-auth-alerts.md](../uml/epic-f3-pricing-auth-alerts.md) |
 | **Dépendance stricte** | V1 complète (`EPIC-F1` + `EPIC-F2` mergées dans `develop` / `v1.0.0`) |
-| **Statut** | 🟡 Rédigée (à valider lors du point mentor avant démarrage de `EPIC-T5`) |
+| **Statut** | 🟡 Implémenté en V2 (`feature/epic-f3-p2`, **PR ouverte vers `develop`**) ; extension V2.1 `US-F14` spécifiée (§7) et planifiée après `v2.0.0` |
 
 ---
 
@@ -109,6 +109,7 @@ Faire passer TripMint d'un comparateur ponctuel (V1) à un **assistant d'achat i
 | `POST /api/v1/auth/register`, `POST /api/v1/auth/login` | Public |
 | `GET /api/v1/auth/me` | Authentifié (`Bearer JWT`) |
 | `/api/v1/saved-searches/**`, `/api/v1/alerts/**` | Authentifié (`Bearer JWT`) |
+| `/api/v1/search-history/**` *(extension V2.1 — `US-F14`)* | Authentifié (`Bearer JWT`) |
 | `/h2-console/**` | Profil `local` uniquement |
 
 ### 3.1 Authentification (`/api/v1/auth`)
@@ -357,3 +358,83 @@ Nouvelles variables d'environnement à documenter dans `.env.example` (avec vale
 | **Intégration SQL (`Testcontainers` PostgreSQL 18)** | Exécution Flyway `V1` → `V5` + `ddl-auto=validate`, requête **Window Functions** (`rolling_avg_7d`, `LAG`, `avg_30d`, `min/max`), isolation propriétaire (`404` sur ressource d'un autre user), rollback transactionnel en cas d'exception |
 | **Tests Front-end (Vitest)** | `authInterceptor` (injection Bearer + reset sur `401`), `authGuard` (redirection `/login?returnUrl=...`), `PriceTrendBadgeComponent`, formulaires Login/Register, CRUD favoris & marquage lu des alertes |
 | **E2E (Playwright — `US-T11`)** | Parcours P1 (dates fixes), P2 (dates flexibles) et P3 (inscription → favori → alerte) avec fournisseur mocké en CI |
+
+---
+
+## 7. Extension V2.1 — Historique des recherches utilisateur (`US-F14`)
+
+> **Statut :** spécifié **après la release `v2.0.0`** pour ne pas élargir le périmètre de la PR `feature/epic-f3-p2`. Rattaché à `EPIC-F3` (compte & assistant d'achat) et `EPIC-T5` (`US-T21`), car il réutilise l'authentification JWT, la table `users` et la journalisation `search_logs` existantes.
+
+### 7.1 Objectif produit & décisions de cadrage
+Permettre à un **utilisateur authentifié** de retrouver ses **recherches récentes** (dates fixes et flexibles), même celles qu'il n'a pas sauvegardées en favori, et de relancer une recherche en un clic. L'historique complète les favoris (`US-F08`) : les favoris sont une sélection intentionnelle et suivie, l'historique une trace automatique et éphémère.
+
+| Axe | Choix retenu pour V2.1 | Justification (KISS / YAGNI / RGPD) |
+| :--- | :--- | :--- |
+| **Utilisateurs concernés** | **Utilisateurs authentifiés uniquement** (JWT Bearer valide) | Les recherches anonymes restent uniquement dans `search_logs` sans lien utilisateur (analytics) ; pas de consentement/cookie à gérer. |
+| **Stockage** | Réutiliser la table **`search_logs`** avec ajout d'une colonne `user_id` nullable (`ON DELETE CASCADE`) + colonnes de critères manquantes | DRY : la capture passive existe déjà pour `FIXED` et `FLEXIBLE`, hors appel HTTP, avec résilience si la journalisation échoue. |
+| **Captures** | Toute recherche **valide et traitée avec succès** (`200 OK`, y compris 0 résultat) lance avec un JWT valide ; **pas** de capture sur `400`/`401`/`502`/`504` | Évite de polluer l'historique avec des erreurs ou des tentatives invalides. |
+| **Rétention** | **50 dernières recherches par utilisateur** (les plus anciennes sont élaguées à l'insertion) | Stockage borné sans tâche de purge dédiée ; permet aussi « Effacer mon historique » et suit la suppression du compte en cascade. |
+| **Confidentialité** | Isolation stricte par propriétaire (`404` sur l'historique/entrée d'un autre utilisateur), suppression unitaire ou globale possible | Même contrat que `saved-searches` / `alerts` (`PRD-F3` §2) ; aucune fuite par énumération d'ID. |
+
+### 7.2 Scénario utilisateur
+1. Connecté, l'utilisateur lance une recherche fixe ou flexible ; la recherche réussie est enregistrée avec son `user_id` sans impact sur la latence ni sur le résultat en cas d'échec de journalisation.
+2. Depuis la navigation, il ouvre **`/history`** (protégée par `authGuard`) : liste triée par **`searchedAt DESC`** avec mode, origine → destination, dates/fenêtre/séjour, passagers, budget max, meilleur prix observé et nombre de résultats.
+3. Il clique sur **« Relancer »** : les critères sont pré-remplis dans le formulaire de recherche existant (mêmes query params que la relance d'un favori), avec possibilité de modifier avant de soumettre.
+4. Il peut **supprimer une entrée** (`DELETE /api/v1/search-history/{id}`) ou **effacer tout son historique** (`DELETE /api/v1/search-history`).
+
+### 7.3 Contrats API REST (extension)
+
+#### `GET /api/v1/search-history` → `200 OK` *(authentifié)*
+```json
+{
+  "entries": [
+    {
+      "id": 128,
+      "searchMode": "FIXED",
+      "origin": "CDG",
+      "destination": "LIS",
+      "departureDate": "2027-04-02",
+      "returnDate": "2027-04-09",
+      "windowStartDate": null,
+      "windowEndDate": null,
+      "stayDurationDays": null,
+      "passengers": 1,
+      "cabinClass": "ECONOMY",
+      "maxStops": null,
+      "maxBudget": 250.00,
+      "cheapestPrice": 148.50,
+      "resultsCount": 12,
+      "searchedAt": "2026-12-17T10:15:30Z"
+    }
+  ]
+}
+```
+* Pour `FIXED` : `departureDate`/`returnDate` renseignées, champs de fenêtre `null`.
+* Pour `FLEXIBLE` : `windowStartDate`/`windowEndDate` et `stayDurationDays` renseignés, `departureDate`/`returnDate` `null`.
+* Liste bornée aux **50 dernières entrées** de l'utilisateur connecté, triées par `searchedAt DESC`.
+
+#### `DELETE /api/v1/search-history/{id}` → `204 No Content` *(authentifié)*
+* Entrée inconnue ou appartenant à un autre utilisateur → **`404 Not Found`** (`ApiError`).
+
+#### `DELETE /api/v1/search-history` → `204 No Content` *(authentifié)*
+* Efface toutes les entrées de l'utilisateur connecté.
+
+### 7.4 Back-end, migration Flyway `V6` & Front-end
+* **Migration `V6__extend_search_logs_for_user_history.sql` (`US-T21`) :**
+  * `ALTER TABLE search_logs ADD COLUMN user_id BIGINT REFERENCES users(id) ON DELETE CASCADE;`
+  * `ALTER TABLE search_logs ADD COLUMN cabin_class VARCHAR(20) NOT NULL DEFAULT 'ECONOMY';`
+  * `ALTER TABLE search_logs ADD COLUMN max_stops INTEGER;`
+  * Index `idx_search_logs_user_created (user_id, created_at DESC)` pour la lecture paginée/bornée de l'historique.
+  * Les lignes existantes restent avec `user_id = NULL` (historique anonyme analytics inchangé).
+* **Capture :** `SearchLogService` reçoit `userId` optionnel depuis le `SecurityContext` (le filtre `JwtAuthenticationFilter` authentifie déjà les endpoints publics de recherche lorsqu'un Bearer est présent) et persiste les nouveaux champs dans sa transaction courte existante ; toute erreur de journalisation reste attrapée et loguée sans faire échouer la recherche (`ADR-05`).
+* **Package by Feature :** `SearchHistoryController` / `SearchHistoryService` dans `search/` (la table `search_logs` appartient déjà à ce domaine), requêtes dérivées `findTop50ByUserIdOrderByCreatedAtDesc(...)` et suppression contrôlée par `userId`.
+* **Front-end Angular 22 :** `SearchHistoryService` (`providedIn: 'root'`), route `/history` protégée par `authGuard` et lien dans le header, page `HistoryPageComponent` (liste, états vide/erreur, boutons Relancer / Supprimer / Tout effacer avec confirmation), réutilisation de `buildSearchQueryParams` pour préremplir la recherche.
+
+### 7.5 Matrice de tests exigée (`US-T21`)
+| Couche | Scénarios obligatoires |
+| :--- | :--- |
+| **Unitaires Back-end** | Capture avec `userId` pour `FIXED` et `FLEXIBLE` (y compris 0 résultat), non-capture sur erreur fournisseur/validation, élagage au-delà de 50 entrées, résilience si l'écriture d'historique échoue |
+| **Intégration HTTP (`@WebMvcTest` / MockMvc)** | `401` sans token sur `/api/v1/search-history/**`, `200` avec seulement les entrées de l'utilisateur connecté, `404` suppression d'une entrée d'un autre utilisateur, `204` suppression unitaire et globale |
+| **Intégration SQL (Testcontainers PostgreSQL 18)** | Flyway `V1` → `V6` + `ddl-auto=validate`, `user_id` nullable conservé pour les recherches anonymes, cascade à la suppression de `users`, index `(user_id, created_at DESC)` utilisé |
+| **Tests Front-end (Vitest)** | `SearchHistoryService` (URLs + mapping), `HistoryPageComponent` (états chargement/vide/erreur, Relancer avec query params, suppression confirmée), `authGuard` sur `/history` |
+| **E2E (Playwright — extension `US-T11`)** | Parcours connecté : recherche → `/history` → Relancer pré-rempli → suppression, et vérification qu'une recherche anonyme n'apparaît pas dans `/history` |

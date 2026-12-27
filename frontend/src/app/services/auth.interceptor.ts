@@ -1,10 +1,12 @@
 import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
+import { Router } from '@angular/router';
 import { catchError, throwError } from 'rxjs';
 import { AuthService } from './auth.service';
 
 export const authInterceptor: HttpInterceptorFn = (request, next) => {
   const authService = inject(AuthService);
+  const router = inject(Router);
   const token = authService.token();
   const isApiRequest = request.url.startsWith('/api/v1/');
   const authorizedRequest =
@@ -21,6 +23,7 @@ export const authInterceptor: HttpInterceptorFn = (request, next) => {
         !request.url.includes('/auth/register')
       ) {
         authService.logout();
+        void router.navigateByUrl('/login');
       }
       return throwError(() => error);
     }),

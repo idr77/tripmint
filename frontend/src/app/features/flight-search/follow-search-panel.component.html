@@ -1,0 +1,62 @@
+<section class="follow-section" aria-label="Suivre ce trajet">
+  <div class="follow-trigger">
+    <p class="follow-hint">
+      Gardez ce trajet sous surveillance et recevez une alerte dès que le prix baisse.
+    </p>
+    <button type="button" class="tm-btn tm-btn-secondary follow-btn" (click)="onFollowRoute()">
+      ⭐ Suivre ce trajet
+    </button>
+  </div>
+
+  @if (success()) {
+    <div class="follow-success" role="status">
+      ✓ Favori enregistré — retrouvez-le dans
+      <a routerLink="/saved-searches">Mes favoris</a>.
+    </div>
+  }
+
+  @if (panelOpen()) {
+    <form class="follow-panel" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <h3>⭐ Suivre ce trajet</h3>
+      @if (errorMessage(); as message) {
+        <div class="follow-error" role="alert">{{ message }}</div>
+      }
+      <div class="follow-fields">
+        <div class="field">
+          <label for="follow-label">Nom du favori</label>
+          <input id="follow-label" type="text" formControlName="label" maxlength="100" />
+          @if (form.controls.label.touched && form.controls.label.invalid) {
+            <small class="field-error">Nom obligatoire (100 caractères max).</small>
+          }
+        </div>
+        <div class="field">
+          <label for="follow-target-price">Prix cible (€, optionnel)</label>
+          <input
+            id="follow-target-price"
+            type="number"
+            formControlName="targetPrice"
+            min="0.01"
+            step="0.01"
+            placeholder="Ex. 160"
+          />
+          @if (form.controls.targetPrice.touched && form.controls.targetPrice.invalid) {
+            <small class="field-error">Le prix cible doit être strictement positif.</small>
+          }
+        </div>
+      </div>
+      <div class="follow-actions">
+        <button type="submit" class="tm-btn tm-btn-primary" [disabled]="saving()">
+          {{ saving() ? 'Enregistrement...' : 'Enregistrer le favori' }}
+        </button>
+        <button
+          type="button"
+          class="tm-btn tm-btn-secondary"
+          [disabled]="saving()"
+          (click)="closePanel()"
+        >
+          Annuler
+        </button>
+      </div>
+    </form>
+  }
+</section>

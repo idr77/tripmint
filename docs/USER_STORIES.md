@@ -49,9 +49,9 @@ Aucune fonctionnalité n'est codée « par la technique ». Chaque livraison sui
 | EPIC | Jalon | Parcours | Objectif métier | Priorité | Charge | PRD | Statut |
 | :--- | :---: | :---: | :--- | :---: | :---: | :---: | :--- |
 | **EPIC-F1** | **V1** | P1 | Trouver le vol le moins cher sur des dates fixes | `P0` | `L` | [PRD-F1.md](prd/PRD-F1.md) | ✅ **Mergé dans `develop`** |
-| **EPIC-F2** | **V1** | P2 | Explorer les meilleurs créneaux sur dates flexibles selon un budget | `P1` | `L` | [PRD-F2.md](prd/PRD-F2.md) | 🟡 Implémenté (`feature/epic-f2-flexible-search`) |
-| **EPIC-F3** | **V2** | P3 | Suivre l'évolution des prix, gérer son compte et recevoir des alertes | `P1` | `L` | [PRD-F3.md](prd/PRD-F3.md) | 🟡 En cours (`US-F07`, `US-F13` et socle auth `US-F08` implémentés sur `feature/epic-f3-prd-pricing-alerts`) |
-| **EPIC-F4** | **V3** | P4 | Comparer plusieurs modes de transport (train/avion) et l'hébergement | `P2` | `L` | `docs/prd/PRD-F4.md` *(V3)* | ⚪ Planifié |
+| **EPIC-F2** | **V1** | P2 | Explorer les meilleurs créneaux sur dates flexibles selon un budget | `P1` | `L` | [PRD-F2.md](prd/PRD-F2.md) | ✅ **Mergé dans `develop` / `main` (`v1.0.0`)** |
+| **EPIC-F3** | **V2** | P3 | Suivre l'évolution des prix, gérer son compte et recevoir des alertes | `P1` | `L` | [PRD-F3.md](prd/PRD-F3.md) | 🟡 Implémenté (`feature/epic-f3-p2` — **PR `#12` ouverte vers `feature/epic-f3-prd-pricing-alerts`** après PR `#11` → `develop` ; `US-F07`, `US-F08`, `US-F09`, `US-F13` livrées ; **`US-F14` planifiée V2.1** post-`v2.0.0` ; PR de jalon `develop` → `main` `v2.0.0` à ouvrir après merge) |
+| **EPIC-F4** | **V3** | P4 | Comparer plusieurs modes de transport (train/avion) et l'hébergement | `P2` | `L` | *(PRD-F4 à rédiger — V3)* | ⚪ Planifié |
 
 ---
 
@@ -74,21 +74,24 @@ Aucune fonctionnalité n'est codée « par la technique ». Chaque livraison sui
 
 | ID | User Story fonctionnelle | Priorité | Charge | Statut |
 | :--- | :--- | :---: | :---: | :--- |
-| **US-F05** | **En tant que** voyageur flexible, **je veux** saisir un départ (aéroport ou code ville IATA), une destination, une période de disponibilité (retour inclus), une durée de séjour (en jours) et un budget maximum, **afin que** TripMint explore les créneaux possibles pour moi. | `P1` | `M` | 🟡 Implémenté (`feature/epic-f2-flexible-search`) |
-| **US-F06** | **En tant que** voyageur flexible, **je veux** comparer les meilleurs créneaux respectant mon budget (dates aller/retour, aéroport réel, prix, économie réalisée) et consulter toutes les offres d'un créneau, **afin de** choisir le départ le plus avantageux. | `P1` | `M` | 🟡 Implémenté (`feature/epic-f2-flexible-search`) |
+| **US-F05** | **En tant que** voyageur flexible, **je veux** saisir un départ (aéroport ou code ville IATA), une destination, une période de disponibilité (retour inclus), une durée de séjour (en jours) et un budget maximum, **afin que** TripMint explore les créneaux possibles pour moi. | `P1` | `M` | ✅ Mergé (`develop` / `main` `v1.0.0`) |
+| **US-F06** | **En tant que** voyageur flexible, **je veux** comparer les meilleurs créneaux respectant mon budget (dates aller/retour, aéroport réel, prix, économie réalisée) et consulter toutes les offres d'un créneau, **afin de** choisir le départ le plus avantageux. | `P1` | `M` | ✅ Mergé (`develop` / `main` `v1.0.0`) |
 
 ---
 
 ### EPIC-F3 — Suivre les prix, sauvegarder ses recherches & être alerté *(V2 · P1 · Parcours P3)*
 
 > **Périmètre validé ([PRD-F3.md](prd/PRD-F3.md), [UML](uml/epic-f3-pricing-auth-alerts.md)) :** compte email + mot de passe (`BCrypt`) + **JWT stateless**, alertes **in-app** extensibles (`AlertNotifier`), historisation **hybride** (`price_snapshots` passif + `@Scheduled`), **Testcontainers PostgreSQL 18** (`US-T13`) en prérequis des *Window Functions* ; multi-aéroports inter-villes (`LYS`/`GVA`) laissé hors périmètre `EPIC-F3`.
+>
+> **Extension V2.1 (`US-F14`) :** l'historique personnel des recherches est rattaché à `EPIC-F3` (même compte utilisateur, même objectif « retrouver ses recherches », réutilisation de l'auth JWT et de `search_logs`) mais **planifié après la release `v2.0.0`** pour ne pas élargir le périmètre de la PR en cours — spécification détaillée dans [PRD-F3.md §7](prd/PRD-F3.md#7-extension-v21--historique-des-recherches-utilisateur-us-f14).
 
 | ID | User Story fonctionnelle | Priorité | Charge | Statut |
 | :--- | :--- | :---: | :---: | :--- |
-| **US-F07** | **En tant que** voyageur, **je veux** voir si le tarif affiché est inférieur ou supérieur au prix moyen observé récemment sur ce trajet, **afin de** savoir si c'est le bon moment pour acheter. | `P1` | `M` | 🟡 Implémenté (`feature/epic-f3-prd-pricing-alerts`) |
-| **US-F08** | **En tant que** voyageur régulier, **je veux** créer un compte personnel et sauvegarder mes recherches favorites, **afin de** les retrouver facilement sans les ressaisir. | `P1` | `M` | 🟡 En cours (auth JWT livrée via `US-T15` ; favoris via `US-T16`) |
-| **US-F09** | **En tant qu'** utilisateur connecté, **je veux** définir un prix cible sur un trajet suivi et être alerté dès qu'une offre passe dessous, **afin de** ne rater aucune baisse tarifaire. | `P1` | `M` | 🟡 PRD rédigée |
-| **US-F13** | **En tant que** voyageur, **je veux** sélectionner mon aéroport de départ et d'arrivée depuis une liste récupérée via API (autocomplétion), **afin d'** éviter les erreurs de saisie de code IATA. | `P1` | `S` | 🟡 Implémenté (`feature/epic-f3-prd-pricing-alerts`) |
+| **US-F07** | **En tant que** voyageur, **je veux** voir si le tarif affiché est inférieur ou supérieur au prix moyen observé récemment sur ce trajet, **afin de** savoir si c'est le bon moment pour acheter. | `P1` | `M` | 🟡 Implémenté (`feature/epic-f3-prd-pricing-alerts`, repris dans `feature/epic-f3-p2` — **PR ouverte vers `develop`**) |
+| **US-F08** | **En tant que** voyageur régulier, **je veux** créer un compte personnel et sauvegarder mes recherches favorites, **afin de** les retrouver facilement sans les ressaisir. | `P1` | `M` | 🟡 Implémenté (`feature/epic-f3-p2` — **PR ouverte vers `develop`**) |
+| **US-F09** | **En tant qu'** utilisateur connecté, **je veux** définir un prix cible sur un trajet suivi et être alerté dès qu'une offre passe dessous, **afin de** ne rater aucune baisse tarifaire. | `P1` | `M` | 🟡 Implémenté (`feature/epic-f3-p2` — **PR ouverte vers `develop`**) |
+| **US-F13** | **En tant que** voyageur, **je veux** sélectionner mon aéroport de départ et d'arrivée depuis une liste récupérée via API (autocomplétion), **afin d'** éviter les erreurs de saisie de code IATA. | `P1` | `S` | 🟡 Implémenté (`feature/epic-f3-prd-pricing-alerts`, repris dans `feature/epic-f3-p2` — **PR ouverte vers `develop`**) |
+| **US-F14** | **En tant qu'** utilisateur connecté, **je veux** consulter l'historique de mes recherches récentes (dates fixes et flexibles) et relancer une recherche en un clic, **afin de** retrouver mes critères sans les ressaisir et suivre mes intentions de voyage. | `P1` | `M` | ⚪ Planifié (`V2.1` — post-`v2.0.0`, extension `EPIC-F3` / `US-T21`) |
 
 ---
 
@@ -110,9 +113,9 @@ Aucune fonctionnalité n'est codée « par la technique ». Chaque livraison sui
 | :--- | :---: | :---: | :--- | :---: | :---: | :--- |
 | **EPIC-T1** | **V1** | Socle commun | Monorepo Spring MVC, Flyway, H2/PostgreSQL Docker, Angular 22+, Conventions & CI | `P0` | `L` | ✅ **Mergé dans `develop`** |
 | **EPIC-T2** | **V1** | `EPIC-F1` | PRD, contrats API, connecteur vols (**Duffel v2** + Stub / Adapter), API dates fixes, transactions & UI Angular | `P0` | `L` | ✅ **Mergé dans `develop`** |
-| **EPIC-T3** | **V1** | `EPIC-F2` | Moteur combinatoire dates flexibles, Decorator cache, Flyway `V3` (`search_logs` enrichi), UI flexibles & release V1 | `P1` | `M` | 🟡 Implémenté (`feature/epic-f2-flexible-search`) |
-| **EPIC-T4** | **V2** | Audit Qualité & CI | Tests E2E **Playwright**, analyse **SonarQube**, **Testcontainers** PostgreSQL 18 | `P1` | `M` | ⚪ Planifié *(issu de l'audit `ARCHITECTURE.md`)* |
-| **EPIC-T5** | **V2** | `EPIC-F3` | Historisation SQL (Window Functions), Auth JWT, alertes & CD PostgreSQL `prod` | `P1` | `L` | 🟡 En cours (`US-T14` et `US-T15` livrés ; `US-T16`→`US-T17` planifiés) |
+| **EPIC-T3** | **V1** | `EPIC-F2` | Moteur combinatoire dates flexibles, Decorator cache, Flyway `V3` (`search_logs` enrichi), UI flexibles & release V1 | `P1` | `M` | ✅ **Mergé dans `develop` / `main` (`v1.0.0`)** |
+| **EPIC-T4** | **V2** | Audit Qualité & CI | Tests E2E **Playwright**, analyse **SonarQube**, **Testcontainers** PostgreSQL 18 | `P1` | `M` | 🟡 Implémenté (US-T11, US-T12, US-T13 livrées sur `feature/epic-f3-p2` — **PR `#12` ouverte** ; analyse Sonar CI conditionnée au secret `SONAR_TOKEN`) |
+| **EPIC-T5** | **V2 / V2.1** | `EPIC-F3` | Historisation SQL (Window Functions), Auth JWT, alertes & CD PostgreSQL `prod`, historique personnel (`US-T21`) | `P1` | `L` | 🟡 Implémenté en V2 (US-T14/T15 sur `feature/epic-f3-prd-pricing-alerts` — **PR `#11`** ; US-T16/T17 sur `feature/epic-f3-p2` — **PR `#12`** ; PR `develop` → `main` `v2.0.0` à ouvrir après merge) ; `US-T21` planifiée V2.1 |
 | **EPIC-T6** | **V3 / Ph. 3–4** | `EPIC-F4` & Ops | Strategy multi-fournisseurs, Virtual Threads bornés, **Kubernetes** & étude NoSQL | `P2` | `L` | ⚪ Planifié |
 
 ---
@@ -123,7 +126,7 @@ Aucune fonctionnalité n'est codée « par la technique ». Chaque livraison sui
 | :--- | :--- | :---: | :---: | :--- |
 | **US-T01** | Configuration Git (`develop`/`main`), `.gitignore`, `.env.example`, `AGENTS.md`, doc structurée et CI GitHub Actions | `#1` | `S` | ✅ Mergé *(protections branches GitHub à confirmer)* |
 | **US-T02** | Environnement local PostgreSQL 18 isolé dans `backend/docker-compose.yml` (volume `/var/lib/postgresql`, `pg_isready`, validation `prod`) | `#2` | `S` | ✅ Mergé |
-| **US-T03** | Socle Back-end Spring MVC (Java 25, Spring Boot 4.1.2, Flyway `V1__init.sql`, H2/PostgreSQL, `/api/v1/health`, `exception/GlobalExceptionHandler`) | `#3` | `M` | ✅ Mergé |
+| **US-T03** | Socle Back-end Spring MVC (Java 25, Spring Boot 4.1.2, Flyway `V1__init.sql`, H2/PostgreSQL, `/api/v1/health`, `GlobalExceptionHandler` — déplacé ensuite dans `common/`) | `#3` | `M` | ✅ Mergé |
 | **US-T04** | Socle Front-end Angular 22.3 Standalone Zoneless / Signals, SCSS, strict, proxy `/api`, Vitest | — | `S` | ✅ Mergé |
 
 ---
@@ -135,7 +138,7 @@ Aucune fonctionnalité n'est codée « par la technique ». Chaque livraison sui
 | ID | User Story technique | Sert | Charge | Statut |
 | :--- | :--- | :---: | :---: | :--- |
 | **US-T05** | Rédiger [PRD-F1.md](prd/PRD-F1.md) (règles métier, cas d'erreur, contrats JSON `POST /api/v1/flights/search`), diagrammes UML ([epic-f1-flight-search.md](uml/epic-f1-flight-search.md)) et acter le fournisseur **Duffel API v2 (Test Mode) + Stub local** | `US-F01`→`F04` | `S` | ✅ Mergé |
-| **US-T06** | Implémenter l'interface `FlightProvider`, l'**Adapter** `DuffelFlightAdapter` (`RestClient`, `com.tripmint.client.duffel`) + `StubFlightProvider` pour tests/CI + gestion timeouts/erreurs fournisseur | `US-F01`, `US-F04` | `M` | ✅ Mergé |
+| **US-T06** | Implémenter l'interface `FlightProvider`, l'**Adapter** `DuffelFlightAdapter` (`RestClient`, `com.tripmint.search.duffel` après pivot V2) + `StubFlightProvider` pour tests/CI + gestion timeouts/erreurs fournisseur | `US-F01`, `US-F04` | `M` | ✅ Mergé |
 | **US-T07** | Implémenter `POST /api/v1/flights/search` (`@Valid`, filtrage budget, tri prix/durée, migration `V2__extend_search_logs.sql`, journalisation en `@Transactional` courte hors appel HTTP) + tests unitaires & MockMvc | `US-F01`, `US-F02`, `US-F04` | `M` | ✅ Mergé |
 | **US-T08** | Implémenter l'interface Angular de `EPIC-F1` (service HTTP, formulaire Reactive Forms typé, état Signals, liste triée, vue détail itinéraire, états chargement/vide/erreur) + tests Vitest | `US-F01`→`F04` | `M` | ✅ Mergé |
 
@@ -147,8 +150,8 @@ Aucune fonctionnalité n'est codée « par la technique ». Chaque livraison sui
 
 | ID | User Story technique | Sert | Charge | Statut |
 | :--- | :--- | :---: | :---: | :--- |
-| **US-T09** | Implémenter le moteur combinatoire borné de dates flexibles (`<= 7`), le Decorator `CachingFlightProvider`, le filtrage budget strict, l'enrichissement `StubFlightProvider` (variation jour + codes villes `PAR`), et Flyway `V3__extend_search_logs_for_flexible_search.sql` (`search_mode`, `stay_duration_days`, `cheapest_price`) + tests unitaires & intégration | `US-F05`, `US-F06` | `M` | 🟡 Implémenté (`feature/epic-f2-flexible-search`) |
-| **US-T10** | Ajouter le mode « Dates flexibles » dans Angular (fenêtre retour inclus + aperçu créneaux, suggestions codes villes IATA, aéroport réel, bouton « Voir toutes les offres de cette date ») + tests Vitest + **PR de jalon `develop` → `main` (`v1.0.0`)** | `US-F05`, `US-F06` | `M` | 🟡 Implémenté (`feature/epic-f2-flexible-search`) *(PR `v1.0.0` après merge `develop`)* |
+| **US-T09** | Implémenter le moteur combinatoire borné de dates flexibles (`<= 7`), le Decorator `CachingFlightProvider`, le filtrage budget strict, l'enrichissement `StubFlightProvider` (variation jour + codes villes `PAR`), et Flyway `V3__extend_search_logs_for_flexible_search.sql` (`search_mode`, `stay_duration_days`, `cheapest_price`) + tests unitaires & intégration | `US-F05`, `US-F06` | `M` | ✅ Mergé (`develop` / `main` `v1.0.0`) |
+| **US-T10** | Ajouter le mode « Dates flexibles » dans Angular (fenêtre retour inclus + aperçu créneaux, suggestions codes villes IATA, aéroport réel, bouton « Voir toutes les offres de cette date ») + tests Vitest + **PR de jalon `develop` → `main` (`v1.0.0`)** | `US-F05`, `US-F06` | `M` | ✅ Mergé (`develop` / `main` `v1.0.0`) |
 
 ---
 
@@ -156,22 +159,23 @@ Aucune fonctionnalité n'est codée « par la technique ». Chaque livraison sui
 
 | ID | User Story technique | Objectif | Charge | Statut |
 | :--- | :--- | :--- | :---: | :--- |
-| **US-T11** | Mettre en place **Playwright** et écrire les tests E2E fonctionnels des parcours P1 & P2 (avec fournisseur mocké en CI) | Détecter les régressions front/back | `M` | ⚪ Planifié |
-| **US-T12** | Intégrer **SonarQube / SonarCloud** dans la CI (export couverture JaCoCo + Vitest, Quality Gate) | Suivre dette technique, bugs et couverture | `S` | ⚪ Planifié |
-| **US-T13** | Ajouter **Testcontainers (PostgreSQL 18)** sur les tests d'intégration SQL critiques | Éliminer le risque de divergence H2 vs PostgreSQL 18 | `S` | ⚪ Planifié |
+| **US-T11** | Mettre en place **Playwright** et écrire les tests E2E fonctionnels des parcours P1, P2 & P3 (avec fournisseur mocké en CI) | Détecter les régressions front/back | `M` | 🟡 Implémenté (`feature/epic-f3-p2` — **PR ouverte vers `develop`**) — specs P1, erreur 504, P2, P3 et retour anonyme après login |
+| **US-T12** | Intégrer **SonarQube / SonarCloud** dans la CI (export couverture JaCoCo + Vitest, Quality Gate) | Suivre dette technique, bugs et couverture | `S` | 🟡 Implémenté (`feature/epic-f3-p2` — **PR ouverte vers `develop`**) — JaCoCo + Vitest/LCOV, Quality Gate ; analyse CI conditionnée à `SONAR_TOKEN` |
+| **US-T13** | Ajouter **Testcontainers (PostgreSQL 18)** sur les tests d'intégration SQL critiques | Éliminer le risque de divergence H2 vs PostgreSQL 18 | `S` | 🟡 Implémenté (`feature/epic-f3-p2` — **PR ouverte vers `develop`**) — validation locale skippée sans démon Docker (`disabledWithoutDocker = true`), exécution réelle en CI `ubuntu-latest` |
 
 ---
 
 ### EPIC-T5 — Implémentation Technique de `EPIC-F3` (Historique, Auth, Alertes & Prod) *(V2 · P1)*
 
-> **Prérequis strict :** [docs/prd/PRD-F3.md](prd/PRD-F3.md) ([UML](uml/epic-f3-pricing-auth-alerts.md)) · validation complémentaire des *Window Functions* sur PostgreSQL 18 réel prévue via `US-T13` (`EPIC-T4`).
+> **Prérequis strict :** [docs/prd/PRD-F3.md](prd/PRD-F3.md) ([UML](uml/epic-f3-pricing-auth-alerts.md)) · validation des *Window Functions* sur PostgreSQL 18 réel assurée par `US-T13` (`EPIC-T4`, `Postgres18IntegrationTest`).
 
 | ID | User Story technique | Sert | Charge | Statut |
 | :--- | :--- | :---: | :---: | :--- |
-| **US-T14** | Migration Flyway `V4__create_price_snapshots.sql`, capture passive (`SEARCH`), requêtes analytiques SQL (*Window Functions*), API `GET /api/v1/pricing/trends` & badge Angular *(branchement `@Scheduled` sur `saved_searches` complété en `US-T16`)* | `US-F07` | `M` | 🟡 Implémenté (`feature/epic-f3-prd-pricing-alerts`) |
-| **US-T15** | Authentification Spring Security + JWT (hachage BCrypt, rôles) + intercepteur & route guard Angular | `US-F08` | `M` | 🟡 Implémenté (`feature/epic-f3-prd-pricing-alerts`) |
-| **US-T16** | CRUD recherches favorites, tâche `@Scheduled` de surveillance & moteur de détection d'alertes sous budget (pivot *Package by Feature*) | `US-F08`, `US-F09` | `M` | ⚪ Planifié |
-| **US-T17** | Pipeline CD `.github/workflows/cd.yml` sur PostgreSQL managé (`prod`) + **PR `develop` → `main` (`v2.0.0`)** | Déploiement V2 | `M` | ⚪ Planifié |
+| **US-T14** | Migration Flyway `V4__create_price_snapshots.sql`, capture passive (`SEARCH`), requêtes analytiques SQL (*Window Functions*), API `GET /api/v1/pricing/trends` & badge Angular *(branchement `@Scheduled` sur `saved_searches` complété en `US-T16`)* | `US-F07` | `M` | 🟡 Implémenté (`feature/epic-f3-prd-pricing-alerts`, repris dans `feature/epic-f3-p2` — **PR ouverte vers `develop`**) |
+| **US-T15** | Authentification Spring Security + JWT (hachage BCrypt, rôles) + intercepteur & route guard Angular | `US-F08` | `M` | 🟡 Implémenté (`feature/epic-f3-prd-pricing-alerts`, repris dans `feature/epic-f3-p2` — **PR ouverte vers `develop`**) |
+| **US-T16** | CRUD recherches favorites, tâche `@Scheduled` de surveillance & moteur de détection d'alertes sous budget (pivot *Package by Feature*) | `US-F08`, `US-F09` | `M` | 🟡 Implémenté (`feature/epic-f3-p2` — **PR ouverte vers `develop`**) |
+| **US-T17** | Pipeline CD `.github/workflows/cd.yml` sur PostgreSQL managé (`prod`) + **PR `develop` → `main` (`v2.0.0`)** | Déploiement V2 | `M` | 🟡 Implémenté (`feature/epic-f3-p2` — **PR ouverte vers `develop`**) — pipeline CD + `docs/DEPLOYMENT.md` livrés ; PR `develop` → `main` `v2.0.0` à ouvrir après merge |
+| **US-T21** | Historique de recherches personnel (`US-F14`) : migration Flyway `V6` (`search_logs.user_id` nullable + `cabin_class`/`max_stops` + index), capture conditionnelle sur recherche authentifiée, endpoints `GET/DELETE /api/v1/search-history`, page Angular `/history` protégée par `authGuard` + tests | `US-F14` | `M` | ⚪ Planifié (V2.1 — post-`v2.0.0`) |
 
 ---
 

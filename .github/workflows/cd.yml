@@ -1,0 +1,176 @@
+name: CD
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+# Un déploiement ne doit jamais être annulé en cours de migration :
+# on sérialise les runs CD sur l'environnement de production.
+concurrency:
+  group: ${{ github.workflow }}-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build & Quality (backend + frontend)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Java 25
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "25"
+          cache: maven
+          cache-dependency-path: backend/pom.xml
+
+      - name: Grant execute permission for Maven Wrapper
+        run: chmod +x backend/mvnw
+
+      - name: Run backend tests (H2 + Testcontainers PostgreSQL 18)
+        working-directory: backend
+        run: ./mvnw -B test
+
+      - name: Package backend executable jar
+        working-directory: backend
+        run: ./mvnw -B -DskipTests package
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Run frontend unit tests (Vitest)
+        working-directory: frontend
+        run: npm test -- --watch=false
+
+      - name: Build frontend production bundle
+        working-directory: frontend
+        run: npm run build
+
+      - name: Upload backend jar artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-jar
+          path: backend/target/tripmint-backend-*.jar
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload frontend bundle artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-dist
+          path: frontend/dist/tripmint-frontend/browser
+          if-no-files-found: error
+          retention-days: 14
+
+  deploy:
+    name: Migrate managed PostgreSQL & publish artifacts
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: production
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Java 25
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "25"
+          cache: maven
+          cache-dependency-path: backend/pom.xml
+
+      - name: Grant execute permission for Maven Wrapper
+        run: chmod +x backend/mvnw
+
+      - name: Validate required production secrets
+        env:
+          PROD_DB_URL: ${{ secrets.PROD_DB_URL }}
+          PROD_DB_USERNAME: ${{ secrets.PROD_DB_USERNAME }}
+          PROD_DB_PASSWORD: ${{ secrets.PROD_DB_PASSWORD }}
+        run: |
+          missing=0
+          for var in PROD_DB_URL PROD_DB_USERNAME PROD_DB_PASSWORD; do
+            if [ -z "${!var}" ]; then
+              echo "::error::Secret $var is missing in the 'production' environment (see docs/DEPLOYMENT.md)"
+              missing=1
+            fi
+          done
+          if [ "$missing" -ne 0 ]; then
+            exit 1
+          fi
+          case "$PROD_DB_URL" in
+            jdbc:postgresql://*) ;;
+            *)
+              echo "::error::PROD_DB_URL must be a JDBC URL starting with jdbc:postgresql://"
+              exit 1
+              ;;
+          esac
+
+      - name: Apply Flyway migrations on managed PostgreSQL
+        working-directory: backend
+        env:
+          FLYWAY_URL: ${{ secrets.PROD_DB_URL }}
+          FLYWAY_USER: ${{ secrets.PROD_DB_USERNAME }}
+          FLYWAY_PASSWORD: ${{ secrets.PROD_DB_PASSWORD }}
+        run: ./mvnw -B -DskipTests flyway:migrate
+
+      - name: Download backend jar artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: backend-jar
+          path: release/backend
+
+      - name: Download frontend bundle artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: frontend-dist
+          path: release/frontend
+
+      - name: Create release metadata and checksums
+        env:
+          RELEASE_SHA: ${{ github.sha }}
+          RELEASE_REF: ${{ github.ref_name }}
+          RELEASE_RUN_ID: ${{ github.run_id }}
+        run: |
+          mkdir -p release
+          {
+            echo "TripMint release artifacts"
+            echo "commit=${RELEASE_SHA}"
+            echo "ref=${RELEASE_REF}"
+            echo "run_id=${RELEASE_RUN_ID}"
+          } > release/RELEASE.txt
+          (cd release && find backend frontend -type f -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS.txt)
+          {
+            echo "### TripMint CD — production"
+            echo "- Commit: \`${RELEASE_SHA}\`"
+            echo "- Ref: \`${RELEASE_REF}\`"
+            echo "- Flyway migrations applied on the managed PostgreSQL instance."
+            echo "- \`backend-jar\`, \`frontend-dist\` and \`release-bundle\` artifacts are attached to this workflow run."
+            echo "- No runtime hosting target is wired yet: application deployment (jar + static SPA + reverse proxy \`/api\`) remains manual. See \`docs/DEPLOYMENT.md\`."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload release bundle artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-bundle
+          path: release
+          if-no-files-found: error
+          retention-days: 30

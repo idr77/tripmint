@@ -4,6 +4,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ApiError } from '../../models/flight-search.model';
 import { AuthService } from '../../services/auth.service';
+import { normalizeReturnUrl, returnUrlQueryParams } from './return-url';
 
 @Component({
   selector: 'app-login-page',
@@ -26,6 +27,10 @@ export class LoginPageComponent {
     password: ['', [Validators.required]],
   });
 
+  protected readonly switchQueryParams = returnUrlQueryParams(
+    this.route.snapshot.queryParamMap.get('returnUrl'),
+  );
+
   protected onSubmit(): void {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
@@ -36,7 +41,7 @@ export class LoginPageComponent {
     this.fieldErrors.set({});
     this.authService.login(this.form.getRawValue()).subscribe({
       next: () => {
-        const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl') ?? '/';
+        const returnUrl = normalizeReturnUrl(this.route.snapshot.queryParamMap.get('returnUrl'));
         void this.router.navigateByUrl(returnUrl);
         this.submitting.set(false);
       },

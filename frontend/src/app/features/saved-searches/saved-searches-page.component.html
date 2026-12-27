@@ -1,0 +1,203 @@
+<section class="page-header">
+  <div>
+    <h2>Mes recherches favorites</h2>
+    <p class="page-subtitle">
+      Retrouvez, relancez et surveillez vos trajets suivis (20 favoris maximum).
+    </p>
+  </div>
+  @if (status() === 'success') {
+    <span class="count-pill">{{ items().length }} / 20</span>
+  }
+</section>
+
+@if (actionError(); as message) {
+  <div class="action-error" role="alert">{{ message }}</div>
+}
+
+@switch (status()) {
+  @case ('loading') {
+    <section class="tm-state-card state-loading" aria-busy="true" aria-live="polite">
+      <div class="tm-spinner" aria-hidden="true"></div>
+      <p>Chargement de vos favoris...</p>
+    </section>
+  }
+
+  @case ('error') {
+    <section class="tm-state-card state-error" role="alert">
+      <h2>Impossible de charger vos favoris</h2>
+      <p>{{ errorMessage() }}</p>
+      <button type="button" class="tm-btn tm-btn-secondary" (click)="load()">Réessayer</button>
+    </section>
+  }
+
+  @case ('success') {
+    @if (isEmpty()) {
+      <section class="tm-state-card state-empty">
+        <h2>Aucune recherche favorite</h2>
+        <p>
+          Lancez une recherche puis cliquez sur « ⭐ Suivre ce trajet » pour retrouver vos trajets
+          ici.
+        </p>
+        <a class="tm-btn tm-btn-primary" routerLink="/">Rechercher un vol</a>
+      </section>
+    } @else {
+      <ul class="saved-list">
+        @for (search of items(); track search.id) {
+          <li>
+            <article class="saved-card" [class.paused]="!search.active">
+              <div class="saved-main">
+                <div class="saved-header">
+                  <strong class="saved-label">{{ search.label }}</strong>
+                  <span class="mode-badge">
+                    {{ search.searchMode === 'FIXED' ? 'Dates fixes' : 'Dates flexibles' }}
+                  </span>
+                  @if (search.active) {
+                    <span class="status-badge active">Actif</span>
+                  } @else {
+                    <span class="status-badge paused">En pause</span>
+                  }
+                  @if (search.unreadAlertsCount > 0) {
+                    <span class="alert-badge">
+                      {{ search.unreadAlertsCount }}
+                      {{ search.unreadAlertsCount > 1 ? 'alertes' : 'alerte' }}
+                    </span>
+                  }
+                </div>
+
+                <p class="saved-route">
+                  <strong>{{ search.origin }} → {{ search.destination }}</strong>
+                  · {{ search.passengers }} passager{{ search.passengers > 1 ? 's' : '' }}
+                  · {{ search.cabinClass }}
+                  @if (search.maxStops !== null) {
+                    · {{ search.maxStops === 0 ? 'direct' : search.maxStops + ' escale(s) max' }}
+                  }
+                </p>
+
+                <p class="saved-dates">
+                  @if (search.searchMode === 'FIXED') {
+                    {{ formatShortDate(search.departureDate) }}
+                    @if (search.returnDate) {
+                      → {{ formatShortDate(search.returnDate) }}
+                    }
+                  } @else {
+                    fenêtre {{ formatShortDate(search.windowStartDate) }} →
+                    {{ formatShortDate(search.windowEndDate) }} · séjour
+                    {{ search.stayDurationDays ? search.stayDurationDays + ' j' : 'aller simple' }}
+                  }
+                </p>
+
+                <div class="saved-metrics">
+                  <span>
+                    Prix cible :
+                    <strong>
+                      {{ search.targetPrice !== null ? formatPrice(search.targetPrice, 'EUR') : 'Non défini' }}
+                    </strong>
+                  </span>
+                  <span>
+                    Dernier prix :
+                    <strong>
+                      {{ search.lastCheckedPrice !== null ? formatPrice(search.lastCheckedPrice, 'EUR') : '—' }}
+                    </strong>
+                    @if (search.lastCheckedAt) {
+                      <span class="muted">({{ formatDateTime(search.lastCheckedAt) }})</span>
+                    }
+                  </span>
+                </div>
+              </div>
+
+              <div class="saved-actions">
+                <button
+                  type="button"
+                  class="tm-btn tm-btn-primary relaunch-btn"
+                  (click)="relaunch(search)"
+                >
+                  Relancer
+                </button>
+                <button
+                  type="button"
+                  class="tm-btn tm-btn-secondary edit-btn"
+                  (click)="startEdit(search)"
+                >
+                  Modifier le prix cible
+                </button>
+                <button
+                  type="button"
+                  class="tm-btn tm-btn-secondary toggle-btn"
+                  [disabled]="savingId() === search.id"
+                  (click)="toggleActive(search)"
+                >
+                  {{ search.active ? 'Mettre en pause' : 'Reprendre' }}
+                </button>
+                @if (confirmingDeleteId() === search.id) {
+                  <span class="confirm-inline">
+                    <span>Supprimer ?</span>
+                    <button
+                      type="button"
+                      class="tm-btn tm-btn-danger confirm-delete-btn"
+                      [disabled]="savingId() === search.id"
+                      (click)="confirmDelete(search)"
+                    >
+                      Confirmer
+                    </button>
+                    <button
+                      type="button"
+                      class="tm-btn tm-btn-secondary cancel-delete-btn"
+                      (click)="cancelDelete()"
+                    >
+                      Annuler
+                    </button>
+                  </span>
+                } @else {
+                  <button
+                    type="button"
+                    class="tm-btn tm-btn-secondary delete-btn"
+                    (click)="askDelete(search)"
+                  >
+                    Supprimer
+                  </button>
+                }
+
+                @if (editingId() === search.id) {
+                  <form
+                    class="edit-form"
+                    [formGroup]="editForm"
+                    (ngSubmit)="saveTargetPrice(search)"
+                    novalidate
+                  >
+                    <label [for]="'target-price-' + search.id">Prix cible (€)</label>
+                    <input
+                      [id]="'target-price-' + search.id"
+                      type="number"
+                      formControlName="targetPrice"
+                      min="0.01"
+                      step="0.01"
+                    />
+                    @if (
+                      editForm.controls.targetPrice.touched && editForm.controls.targetPrice.invalid
+                    ) {
+                      <small class="field-error">Le prix cible doit être strictement positif.</small>
+                    }
+                    <button
+                      type="submit"
+                      class="tm-btn tm-btn-primary save-target-btn"
+                      [disabled]="savingId() === search.id"
+                    >
+                      Enregistrer
+                    </button>
+                    <button
+                      type="button"
+                      class="tm-btn tm-btn-secondary cancel-edit-btn"
+                      (click)="cancelEdit()"
+                    >
+                      Annuler
+                    </button>
+                  </form>
+                }
+              </div>
+            </article>
+          </li>
+        }
+      </ul>
+    }
+  }
+}

@@ -1,26 +1,27 @@
 # Intégration Fournisseur — Duffel API v2
 
-Ce document décrit le fonctionnement, la configuration, le mapping et la gestion des erreurs de l'intégration **Duffel API v2** dans TripMint (`com.tripmint.client.duffel`), décidée dans [ADR-03](../ARCHITECTURE.md#adr-03--isolation-du-fournisseur-de-vols-par-adapter-duffel-api-v2--stub-local).
+Ce document décrit le fonctionnement, la configuration, le mapping et la gestion des erreurs de l'intégration **Duffel API v2** dans TripMint (`com.tripmint.search.duffel`, après le pivot *Package by Feature* de `US-T16`), décidée dans [ADR-03](../ARCHITECTURE.md#adr-03--isolation-du-fournisseur-de-vols-par-adapter-duffel-api-v2--stub-local).
 
 ---
 
 ## 1. Pourquoi Duffel API v2 ?
 
-* Suite à la fermeture définitive d'**Amadeus for Developers Self-Service** (17 juillet 2026), TripMint s'appuie sur **Duffel API v2** derrière l'interface métier [`FlightProvider`](../../backend/src/main/java/com/tripmint/client/FlightProvider.java) (**Pattern Adapter** + *Dependency Inversion*).
+* Suite à la fermeture définitive d'**Amadeus for Developers Self-Service** (17 juillet 2026), TripMint s'appuie sur **Duffel API v2** derrière l'interface métier [`FlightProvider`](../../backend/src/main/java/com/tripmint/search/FlightProvider.java) (**Pattern Adapter** + *Dependency Inversion*).
 * **Test Mode gratuit et illimité :** sans carte bancaire, retourne des offres réalistes simulées (*Duffel Airways*, code IATA `ZZ`), des escales, des routes vides et des scénarios de timeout.
-* **Isolation totale :** aucun DTO Duffel (`DuffelOfferRequestPayload`, `DuffelOfferResponsePayload`) ne sort du package `com.tripmint.client.duffel`. Les services métier et l'API REST TripMint manipulent exclusivement le modèle domaine (`FlightOffer`, `FlightSlice`, `FlightSegment`).
+* **Isolation totale :** aucun DTO Duffel (`DuffelOfferRequestPayload`, `DuffelOfferResponsePayload`) ne sort du package `com.tripmint.search.duffel`. Les services métier (`com.tripmint.search.*`) et l'API REST TripMint manipulent exclusivement le modèle domaine (`FlightOffer`, `FlightSlice`, `FlightSegment`).
 
 ---
 
-## 2. Architecture & Classes Clés (`com.tripmint.client.duffel`)
+## 2. Architecture & Classes Clés (`com.tripmint.search.duffel`)
 
 | Classe | Rôle |
 | :--- | :--- |
 | `DuffelProperties` | `@ConfigurationProperties(prefix = "tripmint.duffel")` immuable (`record`) avec valeurs par défaut sûres (`baseUrl`, `accessToken`, `connectTimeout`, `readTimeout`, `supplierTimeoutMs`). |
 | `DuffelClientConfig` | Configure le bean `RestClient` (`duffelRestClient`) uniquement si `tripmint.flight-provider.type=duffel`. Refuse de démarrer (`IllegalStateException`) si `DUFFEL_ACCESS_TOKEN` est vide en mode `duffel`. |
 | `DuffelFlightAdapter` | Implémente `FlightProvider`. Construit le payload Duffel, appelle `POST /air/offer_requests`, traduit les erreurs réseau/HTTP en exceptions métier et mappe la réponse en `List<FlightOffer>`. |
+| `DuffelAirportAdapter` | Implémente `AirportProvider` (`com.tripmint.search`) pour l'autocomplétion `GET /api/v1/airports?q=` via `/places/suggestions` et mappe les suggestions vers `AirportSuggestion`. |
 | `DuffelOfferRequestPayload` / `DuffelOfferResponsePayload` | DTOs internes *package-private* strictement confinés à l'adapter. |
-| `StubFlightProvider` | Implémentation locale déterministe activée par défaut (`tripmint.flight-provider.type=stub`, `matchIfMissing = true`) pour les tests, la CI et le dev hors ligne. |
+| `StubFlightProvider` / `StubAirportProvider` | Implémentations locales déterministes (`com.tripmint.search`) activées par défaut (`tripmint.flight-provider.type=stub`, `matchIfMissing = true`) pour les tests, la CI et le dev hors ligne. |
 
 ---
 
@@ -59,7 +60,7 @@ Accept: application/json
 ```
 
 * `return_offers=true` : retourne directement les offres dans la réponse de création de l'`offer_request` (1 seul aller-retour HTTP au lieu de 2).
-* Durée de validité d'une offre Duffel (`expires_at`) : généralement **~30 minutes** (justifie un TTL court de `10 min` dans le futur `CachingFlightProvider` de `EPIC-F2`).
+* Durée de validité d'une offre Duffel (`expires_at`) : généralement **~30 minutes** (justifie le TTL court de `10 min` du `CachingFlightProvider` livré en `EPIC-F2`, configurable via `tripmint.cache.flight-offers-ttl`).
 
 ### Exemple de payload envoyé (`DuffelOfferRequestPayload`)
 ```json
@@ -141,4 +142,5 @@ En mode `FLIGHT_PROVIDER_TYPE=duffel` avec un token `duffel_test_...`, Duffel fo
 ## 8. Tests Associés
 
 * **Unitaires (`DuffelFlightAdapterTest`) :** mapping nominal, durées ISO-8601 (`PT2H35M`, `PT1D2H`), calcul d'escales, champs optionnels manquants, montants invalides.
-* **Intégration HTTP (`DuffelFlightAdapterClientTest` via `MockRestServiceServer`) :** vérifie l'URL, les headers (`Duffel-Version: v2`, `Bearer`), le payload JSON (`max_connections`), et la traduction des codes `401`/`422`/`500`/`504`/timeout sans appel réseau réel.
+* **Intégration HTTP (`DuffelFlightAdapterHttpTest` via `MockRestServiceServer`) :** vérifie l'URL, les headers (`Duffel-Version: v2`, `Bearer`), le payload JSON (`max_connections`), et la traduction des codes `401`/`422`/`500`/`504`/timeout sans appel réseau réel.
+* **Aéroports (`DuffelAirportAdapterTest`) :** mapping des suggestions `/places/suggestions` et gestion des réponses partielles/erreurs.
