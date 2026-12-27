@@ -3,6 +3,7 @@ import { AlertsPageComponent } from './features/alerts/alerts-page.component';
 import { LoginPageComponent } from './features/auth/login-page.component';
 import { RegisterPageComponent } from './features/auth/register-page.component';
 import { FlightSearchPageComponent } from './features/flight-search/flight-search-page.component';
+import { HistoryPageComponent } from './features/history/history-page.component';
 import { HomePageComponent } from './features/home/home-page.component';
 import { LandingPageComponent } from './features/landing/landing-page.component';
 import { SavedSearchesPageComponent } from './features/saved-searches/saved-searches-page.component';
@@ -23,6 +24,12 @@ export const routes: Routes = [
     component: SavedSearchesPageComponent,
     canActivate: [authGuard],
     title: 'TripMint – Mes favoris',
+  },
+  {
+    path: 'history',
+    component: HistoryPageComponent,
+    canActivate: [authGuard],
+    title: 'TripMint – Historique',
   },
   {
     path: 'alerts',

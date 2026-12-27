@@ -1,0 +1,167 @@
+<section class="page-header">
+  <div>
+    <h2>Historique de mes recherches</h2>
+    <p class="page-subtitle">
+      Vos 50 dernières recherches de vols (dates fixes et flexibles) prêtes à relancer en un clic.
+    </p>
+  </div>
+  @if (status() === 'success' && entries().length > 0) {
+    <div class="header-actions">
+      <span class="count-pill">{{ entries().length }} / 50</span>
+      @if (confirmingClearAll()) {
+        <span class="confirm-inline">
+          <span>Tout effacer ?</span>
+          <button
+            type="button"
+            class="tm-btn tm-btn-danger confirm-clear-btn"
+            [disabled]="clearingAll()"
+            (click)="confirmClearAll()"
+          >
+            Confirmer
+          </button>
+          <button
+            type="button"
+            class="tm-btn tm-btn-secondary cancel-clear-btn"
+            (click)="cancelClearAll()"
+          >
+            Annuler
+          </button>
+        </span>
+      } @else {
+        <button
+          type="button"
+          class="tm-btn tm-btn-secondary clear-all-btn"
+          (click)="askClearAll()"
+        >
+          Tout effacer
+        </button>
+      }
+    </div>
+  }
+</section>
+
+@if (actionError(); as message) {
+  <div class="action-error" role="alert">{{ message }}</div>
+}
+
+@switch (status()) {
+  @case ('loading') {
+    <section class="tm-state-card state-loading" aria-busy="true" aria-live="polite">
+      <div class="tm-spinner" aria-hidden="true"></div>
+      <p>Chargement de votre historique...</p>
+    </section>
+  }
+
+  @case ('error') {
+    <section class="tm-state-card state-error" role="alert">
+      <h2>Impossible de charger votre historique</h2>
+      <p>{{ errorMessage() }}</p>
+      <button type="button" class="tm-btn tm-btn-secondary" (click)="load()">Réessayer</button>
+    </section>
+  }
+
+  @case ('success') {
+    @if (isEmpty()) {
+      <section class="tm-state-card state-empty">
+        <h2>Aucune recherche récente</h2>
+        <p>
+          Les recherches que vous lancez en étant connecté apparaîtront automatiquement ici.
+        </p>
+        <a class="tm-btn tm-btn-primary" routerLink="/">Rechercher un vol</a>
+      </section>
+    } @else {
+      <ul class="history-list">
+        @for (entry of entries(); track entry.id) {
+          <li>
+            <article class="history-card">
+              <div class="history-main">
+                <div class="history-header">
+                  <strong class="history-route">{{ entry.origin }} → {{ entry.destination }}</strong>
+                  <span class="mode-badge">
+                    {{ entry.searchMode === 'FIXED' ? 'Dates fixes' : 'Dates flexibles' }}
+                  </span>
+                  <span class="results-badge">
+                    {{ entry.resultsCount }}
+                    {{ entry.resultsCount > 1 ? 'résultats' : 'résultat' }}
+                  </span>
+                </div>
+
+                <p class="history-meta">
+                  @if (entry.searchMode === 'FIXED') {
+                    {{ formatShortDate(entry.departureDate) }}
+                    @if (entry.returnDate) {
+                      → {{ formatShortDate(entry.returnDate) }}
+                    }
+                  } @else {
+                    fenêtre {{ formatShortDate(entry.windowStartDate) }} →
+                    {{ formatShortDate(entry.windowEndDate) }} · séjour
+                    {{ entry.stayDurationDays ? entry.stayDurationDays + ' j' : 'aller simple' }}
+                  }
+                  · {{ entry.passengers }} passager{{ entry.passengers > 1 ? 's' : '' }}
+                  · {{ entry.cabinClass }}
+                  @if (entry.maxStops !== null) {
+                    · {{ entry.maxStops === 0 ? 'direct' : entry.maxStops + ' escale(s) max' }}
+                  }
+                </p>
+
+                <div class="history-metrics">
+                  <span>
+                    Meilleur prix :
+                    <strong>
+                      {{ entry.cheapestPrice !== null ? formatPrice(entry.cheapestPrice, 'EUR') : '—' }}
+                    </strong>
+                  </span>
+                  @if (entry.maxBudget !== null) {
+                    <span>
+                      Budget max :
+                      <strong>{{ formatPrice(entry.maxBudget, 'EUR') }}</strong>
+                    </span>
+                  }
+                  <span class="muted">Recherché le {{ formatDateTime(entry.searchedAt) }}</span>
+                </div>
+              </div>
+
+              <div class="history-actions">
+                <button
+                  type="button"
+                  class="tm-btn tm-btn-primary relaunch-btn"
+                  (click)="relaunch(entry)"
+                >
+                  Relancer
+                </button>
+                @if (confirmingDeleteId() === entry.id) {
+                  <span class="confirm-inline">
+                    <span>Supprimer ?</span>
+                    <button
+                      type="button"
+                      class="tm-btn tm-btn-danger confirm-delete-btn"
+                      [disabled]="deletingId() === entry.id"
+                      (click)="confirmDelete(entry)"
+                    >
+                      Confirmer
+                    </button>
+                    <button
+                      type="button"
+                      class="tm-btn tm-btn-secondary cancel-delete-btn"
+                      (click)="cancelDelete()"
+                    >
+                      Annuler
+                    </button>
+                  </span>
+                } @else {
+                  <button
+                    type="button"
+                    class="tm-btn tm-btn-secondary delete-btn"
+                    (click)="askDelete(entry)"
+                  >
+                    Supprimer
+                  </button>
+                }
+              </div>
+            </article>
+          </li>
+        }
+      </ul>
+    }
+  }
+}
