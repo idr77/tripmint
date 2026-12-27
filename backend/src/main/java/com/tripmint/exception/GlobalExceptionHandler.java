@@ -11,8 +11,11 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.HandlerMethodValidationException;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 @RestControllerAdvice
@@ -36,6 +39,20 @@ public class GlobalExceptionHandler {
 		return buildError(HttpStatus.BAD_REQUEST, "Validation failed", request, fieldErrors);
 	}
 
+	@ExceptionHandler(HandlerMethodValidationException.class)
+	public ResponseEntity<ApiError> handleMethodValidation(
+			HandlerMethodValidationException ex,
+			HttpServletRequest request) {
+		Map<String, String> fieldErrors = new LinkedHashMap<>();
+		ex.getParameterValidationResults().forEach(result -> {
+			String paramName = result.getMethodParameter().getParameterName();
+			String key = paramName == null ? "parameter" : paramName;
+			result.getResolvableErrors().forEach(err ->
+					fieldErrors.putIfAbsent(key, err.getDefaultMessage()));
+		});
+		return buildError(HttpStatus.BAD_REQUEST, "Validation failed", request, fieldErrors);
+	}
+
 	@ExceptionHandler(ConstraintViolationException.class)
 	public ResponseEntity<ApiError> handleConstraintViolation(
 			ConstraintViolationException ex,
@@ -46,11 +63,47 @@ public class GlobalExceptionHandler {
 		return buildError(HttpStatus.BAD_REQUEST, "Validation failed", request, fieldErrors);
 	}
 
+	@ExceptionHandler(MissingServletRequestParameterException.class)
+	public ResponseEntity<ApiError> handleMissingRequestParam(
+			MissingServletRequestParameterException ex,
+			HttpServletRequest request) {
+		return buildError(
+				HttpStatus.BAD_REQUEST,
+				"Missing required query parameter",
+				request,
+				Map.of(ex.getParameterName(), "must not be blank"));
+	}
+
+	@ExceptionHandler(MethodArgumentTypeMismatchException.class)
+	public ResponseEntity<ApiError> handleTypeMismatch(
+			MethodArgumentTypeMismatchException ex,
+			HttpServletRequest request) {
+		return buildError(
+				HttpStatus.BAD_REQUEST,
+				"Invalid parameter value",
+				request,
+				Map.of(ex.getName(), "invalid format or unsupported value"));
+	}
+
 	@ExceptionHandler(HttpMessageNotReadableException.class)
 	public ResponseEntity<ApiError> handleUnreadableMessage(
 			HttpMessageNotReadableException ex,
 			HttpServletRequest request) {
 		return buildError(HttpStatus.BAD_REQUEST, "Malformed request payload or invalid field format", request, Map.of());
+	}
+
+	@ExceptionHandler(ConflictException.class)
+	public ResponseEntity<ApiError> handleConflict(
+			ConflictException ex,
+			HttpServletRequest request) {
+		return buildError(HttpStatus.CONFLICT, ex.getMessage(), request, Map.of());
+	}
+
+	@ExceptionHandler(UnauthorizedException.class)
+	public ResponseEntity<ApiError> handleUnauthorized(
+			UnauthorizedException ex,
+			HttpServletRequest request) {
+		return buildError(HttpStatus.UNAUTHORIZED, ex.getMessage(), request, Map.of());
 	}
 
 	@ExceptionHandler(IllegalArgumentException.class)

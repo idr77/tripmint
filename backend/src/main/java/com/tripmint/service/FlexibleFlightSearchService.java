@@ -12,6 +12,7 @@ import com.tripmint.model.FlexibleFlightSearchResponse;
 import com.tripmint.model.FlexibleSearchMeta;
 import com.tripmint.model.FlightOffer;
 import com.tripmint.model.FlightSearchRequest;
+import com.tripmint.model.SnapshotSource;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Clock;
@@ -41,6 +42,7 @@ public class FlexibleFlightSearchService {
 	private final FlightProvider flightProvider;
 	private final FlexibleDateWindowGenerator windowGenerator;
 	private final SearchLogService searchLogService;
+	private final PriceSnapshotService priceSnapshotService;
 	private final FlexibleSearchProperties properties;
 	private final Clock clock;
 
@@ -48,11 +50,13 @@ public class FlexibleFlightSearchService {
 			FlightProvider flightProvider,
 			FlexibleDateWindowGenerator windowGenerator,
 			SearchLogService searchLogService,
+			PriceSnapshotService priceSnapshotService,
 			FlexibleSearchProperties properties,
 			Clock clock) {
 		this.flightProvider = flightProvider;
 		this.windowGenerator = windowGenerator;
 		this.searchLogService = searchLogService;
+		this.priceSnapshotService = priceSnapshotService;
 		this.properties = properties;
 		this.clock = clock;
 	}
@@ -79,6 +83,7 @@ public class FlexibleFlightSearchService {
 		int cacheHits = 0;
 		BigDecimal cheapestAvailablePrice = null;
 		LocalDate cheapestAvailableDepartureDate = null;
+		LocalDate cheapestAvailableReturnDate = null;
 		String currency = DEFAULT_CURRENCY;
 		ProviderTimeoutException lastTimeout = null;
 		ExternalProviderException lastProviderError = null;
@@ -154,6 +159,7 @@ public class FlexibleFlightSearchService {
 					|| bestOffer.totalAmount().compareTo(cheapestAvailablePrice) < 0) {
 				cheapestAvailablePrice = bestOffer.totalAmount();
 				cheapestAvailableDepartureDate = slot.departureDate();
+				cheapestAvailableReturnDate = slot.returnDate();
 				currency = bestOffer.currency();
 			}
 
@@ -199,6 +205,13 @@ public class FlexibleFlightSearchService {
 
 		String providerName = flightProvider.providerName();
 		recordFlexibleSearchSafely(request, sortedSlots.size(), cheapestAvailablePrice, providerName);
+		recordSnapshotSafely(
+				request,
+				cheapestAvailableDepartureDate,
+				cheapestAvailableReturnDate,
+				cheapestAvailablePrice,
+				currency,
+				providerName);
 
 		FlexibleSearchMeta meta = new FlexibleSearchMeta(
 				request.origin(),
@@ -243,6 +256,37 @@ public class FlexibleFlightSearchService {
 		} catch (RuntimeException ex) {
 			log.warn(
 					"Failed to persist flexible search log for {} -> {} (provider={}): {}",
+					request.origin(),
+					request.destination(),
+					providerName,
+					ex.getMessage());
+		}
+	}
+
+	private void recordSnapshotSafely(
+			FlexibleFlightSearchRequest request,
+			LocalDate departureDate,
+			LocalDate returnDate,
+			BigDecimal cheapestPrice,
+			String currency,
+			String providerName) {
+		if (cheapestPrice == null || departureDate == null) {
+			return;
+		}
+		try {
+			priceSnapshotService.recordSnapshot(
+					request.origin(),
+					request.destination(),
+					departureDate,
+					returnDate,
+					request.cabinClass(),
+					cheapestPrice,
+					currency,
+					providerName,
+					SnapshotSource.SEARCH);
+		} catch (RuntimeException ex) {
+			log.warn(
+					"Failed to persist flexible price snapshot for {} -> {} (provider={}): {}",
 					request.origin(),
 					request.destination(),
 					providerName,
