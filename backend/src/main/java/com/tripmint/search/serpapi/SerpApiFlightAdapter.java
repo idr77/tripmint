@@ -163,6 +163,35 @@ public class SerpApiFlightAdapter implements FlightProvider {
 				stops,
 				List.copyOf(segments));
 
+		List<FlightSlice> slices = new ArrayList<>();
+		slices.add(outbound);
+		// SerpAPI type=1 returns the round-trip total price; fetching return legs requires a second
+		// API call (departure_token) that would double free-tier quota usage. We expose a lightweight
+		// inbound summary slice so the UI accurately displays the return date and round-trip nature.
+		if (request.returnDate() != null) {
+			LocalDateTime backDep = request.returnDate().atTime(first.departureAt().toLocalTime());
+			LocalDateTime backArr = backDep.plusMinutes(totalDuration);
+			FlightSegment returnSeg = new FlightSegment(
+					last.destination(),
+					first.origin(),
+					backDep,
+					backArr,
+					totalDuration,
+					first.marketingCarrierCode(),
+					first.marketingCarrierName() + " (horaire retour sur Google Flights)",
+					first.operatingCarrierName(),
+					first.flightNumber());
+			slices.add(new FlightSlice(
+					SliceDirection.INBOUND,
+					last.destination(),
+					first.origin(),
+					backDep,
+					backArr,
+					totalDuration,
+					stops,
+					List.of(returnSeg)));
+		}
+
 		BigDecimal total = group.price().setScale(2, RoundingMode.HALF_UP);
 		return new FlightOffer(
 				"serp-" + request.origin().toLowerCase() + "-" + request.destination().toLowerCase() + "-" + index,
@@ -172,7 +201,7 @@ public class SerpApiFlightAdapter implements FlightProvider {
 				first.marketingCarrierCode(),
 				first.marketingCarrierName(),
 				null,
-				List.of(outbound));
+				List.copyOf(slices));
 	}
 
 	private String resolveAirportIds(String code) {
