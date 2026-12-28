@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: tripmint-config
+  labels:
+    app.kubernetes.io/part-of: tripmint
+data:
+  SPRING_PROFILES_ACTIVE: "prod"
+  FLIGHT_PROVIDER_TYPE: "stub"
+  DUFFEL_BASE_URL: "https://api.duffel.com"
+  ALERT_SCHEDULER_ENABLED: "true"
+  ALERT_SCHEDULER_CRON: "0 0 */6 * * *"
+  JWT_EXPIRATION_SECONDS: "86400"

@@ -116,7 +116,7 @@ Aucune fonctionnalité n'est codée « par la technique ». Chaque livraison sui
 | **EPIC-T3** | **V1** | `EPIC-F2` | Moteur combinatoire dates flexibles, Decorator cache, Flyway `V3` (`search_logs` enrichi), UI flexibles & release V1 | `P1` | `M` | ✅ **Mergé dans `develop` / `main` (`v1.0.0`)** |
 | **EPIC-T4** | **V2** | Audit Qualité & CI | Tests E2E **Playwright**, analyse **SonarQube**, **Testcontainers** PostgreSQL 18 | `P1` | `M` | 🟡 Implémenté (US-T11, US-T12, US-T13 livrées sur `feature/epic-f3-p2` — **PR `#12` ouverte** ; analyse Sonar CI conditionnée au secret `SONAR_TOKEN`) |
 | **EPIC-T5** | **V2 / V2.1** | `EPIC-F3` | Historisation SQL (Window Functions), Auth JWT, alertes & CD PostgreSQL `prod`, historique personnel (`US-T21`) | `P1` | `L` | 🟡 Implémenté en V2 (US-T14/T15 sur `feature/epic-f3-prd-pricing-alerts` — **PR `#11`** ; US-T16/T17 sur `feature/epic-f3-p2` — **PR `#12`** ; PR `develop` → `main` `v2.0.0` à ouvrir après merge) ; `US-T21` planifiée V2.1 |
-| **EPIC-T6** | **V3 / Ph. 3–4** | `EPIC-F4` & Ops | Strategy multi-fournisseurs, Virtual Threads bornés, **Kubernetes** & étude NoSQL | `P2` | `L` | ⚪ Planifié |
+| **EPIC-T6** | **V3 / Ph. 3–4** | `EPIC-F4` & Ops | Strategy multi-fournisseurs, Virtual Threads bornés, **Kubernetes** & étude NoSQL | `P2` | `L` | 🟡 Implémenté (`US-T18`→`US-T20` livrées sur branches empilées) |
 
 ---
 
@@ -185,4 +185,4 @@ Aucune fonctionnalité n'est codée « par la technique ». Chaque livraison sui
 | :--- | :--- | :---: | :---: | :--- |
 | **US-T18** | Refactoring en pattern **Strategy** (`TransportProvider`, `StayProvider`), connecteurs train & hébergement, algorithme de scoring prix/durée | `US-F10`→`F12` | `L` | 🟡 Implémenté (`feature/us-t18-multimodal-strategy`) |
 | **US-T19** | Parallélisation multi-fournisseurs par **Virtual Threads** bornés (`Semaphore`, timeouts) + benchmark de charge | Perf. multi-fournisseurs | `M` | 🟡 Implémenté (`feature/us-t19-virtual-threads`) |
-| **US-T20** | Conteneurisation complète (`Dockerfile` multi-stage), déploiement **Kubernetes** (manifests/Helm, probes `/api/v1/health`) + réévaluation NoSQL/Cache (Redis/MongoDB) sur métriques réelles | Scalabilité Ph. 3–4 | `L` | ⚪ Planifié |
+| **US-T20** | Conteneurisation complète (`Dockerfile` multi-stage), déploiement **Kubernetes** (manifests/Helm, probes `/api/v1/health`) + réévaluation NoSQL/Cache (Redis/MongoDB) sur métriques réelles | Scalabilité Ph. 3–4 | `L` | 🟡 Implémenté (`feature/us-t20-docker-k8s` — Dockerfiles + manifests `k8s/`) |

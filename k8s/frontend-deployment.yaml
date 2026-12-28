@@ -1,0 +1,59 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tripmint-frontend
+  labels:
+    app: tripmint-frontend
+    app.kubernetes.io/part-of: tripmint
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: tripmint-frontend
+  template:
+    metadata:
+      labels:
+        app: tripmint-frontend
+    spec:
+      containers:
+        - name: frontend
+          image: ghcr.io/idr77/tripmint-frontend:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 80
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "64Mi"
+            limits:
+              cpu: "300m"
+              memory: "128Mi"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: tripmint-frontend
+  labels:
+    app: tripmint-frontend
+    app.kubernetes.io/part-of: tripmint
+spec:
+  selector:
+    app: tripmint-frontend
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+  type: ClusterIP
