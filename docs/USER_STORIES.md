@@ -143,9 +143,10 @@ Aucune fonctionnalité n'est codée « par la technique ». Chaque livraison sui
 
 | ID | User Story fonctionnelle | Priorité | Charge | Statut |
 | :--- | :--- | :---: | :---: | :--- |
-| **US-F24** | **En tant que** voyageur, **je veux** voir des **horaires et gares train réels** (via SNCF/Navitia Open Data), avec mention claire si le prix est estimé. | `P2` | `M` | 🟡 Implémenté (`feature/epic-f8-real-api-adapters`) |
+| **US-F24** | **En tant que** voyageur, **je veux** voir des **horaires et gares train réels** (via SNCF/Navitia Open Data ou **Transitous / MOTIS 2** sans clé API), avec mention claire si le prix est estimé. | `P2` | `M` | 🟡 Implémenté (`feature/epic-f8-places-multi-origin`) |
 | **US-F25** | **En tant que** produit évolutif, **je veux** disposer d'un point d'extension `Adapter` bus activable par configuration dès qu'un partenariat est ouvert. | `P2` | `S` | 🟡 Implémenté (`feature/epic-f8-real-api-adapters`) |
-| **US-F26** | **En tant que** voyageur, **je veux** choisir parmi plusieurs **vraies offres d'hébergement** (photo, note, annulation gratuite, prix/nuit) et voir le budget total se recalculer. | `P2` | `L` | 🟡 Implémenté (`feature/epic-f8-real-api-adapters`) |
+| **US-F26** | **En tant que** voyageur, **je veux** choisir parmi plusieurs **vraies offres d'hébergement** (noms réels via **OpenStreetMap Overpass**, note, annulation gratuite, prix/nuit estimé) et voir le budget total se recalculer. | `P2` | `L` | 🟡 Implémenté (`feature/epic-f8-places-multi-origin`) |
+| **US-F29** | **En tant que** voyageur, **je veux** consulter des **tarifs de vols réels en cache** (via **Travelpayouts / Aviasales Data API v3**, alternative gratuite à Duffel Sandbox), **afin de** comparer de vrais prix de compagnies. | `P2` | `M` | 🟡 Implémenté (`feature/epic-f8-places-multi-origin`) |
 
 ---
 
@@ -274,6 +275,9 @@ Aucune fonctionnalité n'est codée « par la technique ». Chaque livraison sui
 | **US-T31** | `NavitiaTrainAdapter` (`RestClient`, `MockRestServiceServer`), flag `TRAIN_PROVIDER_TYPE` et `priceType` (`LIVE`/`ESTIMATED`/`SANDBOX`/`DEMO`) | `US-F24` | `M` | 🟡 Implémenté (`feature/epic-f8-real-api-adapters`) |
 | **US-T32** | Configuration `BUS_PROVIDER_TYPE`, contrat d'adaptateur prêt + résilience par fournisseur | `US-F25` | `S` | 🟡 Implémenté (`feature/epic-f8-real-api-adapters`) |
 | **US-T33** | `StayProvider` → `List<StayOption>`, sélecteur hébergement UI & autocomplétion `PlaceSuggestion` + multi-aéroports/gares inter-villes | `US-F26` | `L` | 🟡 Implémenté (`feature/epic-f8-places-multi-origin` — `StayOption`, `GET /api/v1/places`, autocomplétion unifiée & `alternativeOrigins`) |
+| **US-T36** | `TransitousTrainAdapter` (`api.transitous.org/api/v1/plan`, sans clé API, DTOs confinés, `PriceType.ESTIMATED`, `MockRestServiceServer`) + flag `TRAIN_PROVIDER_TYPE=transitous` | `US-F24` | `M` | 🟡 Implémenté (`5c560a6`) |
+| **US-T37** | `OverpassStayAdapter` (`overpass-api.de`, vrais hôtels OSM, fallback `StubStayProvider`, `MockRestServiceServer`) + flag `STAY_PROVIDER_TYPE=overpass` | `US-F26` | `M` | 🟡 Implémenté (`5c560a6`) |
+| **US-T38** | `TravelpayoutsFlightAdapter` (`aviasales/v3/prices_for_dates`, vrais prix cachés via `TRAVELPAYOUTS_TOKEN`, `MockRestServiceServer`) + flag `FLIGHT_PROVIDER_TYPE=travelpayouts` | `US-F29` | `M` | 🟡 Implémenté (`5c560a6`) |
 
 ---
 
