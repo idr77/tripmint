@@ -56,7 +56,13 @@ public class OverpassStayAdapter implements StayProvider {
 			Map.entry("FRA", new double[]{50.1109, 8.6821}),
 			Map.entry("LYS", new double[]{45.7640, 4.8357}),
 			Map.entry("MRS", new double[]{43.2965, 5.3698}),
-			Map.entry("NCE", new double[]{43.7102, 7.2620}));
+			Map.entry("NCE", new double[]{43.7102, 7.2620}),
+			Map.entry("LDE", new double[]{43.2328, 0.0781}),
+			Map.entry("BIQ", new double[]{43.4832, -1.5586}),
+			Map.entry("MPL", new double[]{43.6108, 3.8767}),
+			Map.entry("SXB", new double[]{48.5734, 7.7521}),
+			Map.entry("RNS", new double[]{48.1173, -1.6778}),
+			Map.entry("NTE", new double[]{47.2184, -1.5536}));
 
 	private final RestClient restClient;
 	private final OverpassProperties properties;

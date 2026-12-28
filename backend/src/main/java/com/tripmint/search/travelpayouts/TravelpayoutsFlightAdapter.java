@@ -85,6 +85,13 @@ public class TravelpayoutsFlightAdapter implements FlightProvider {
 		return body.data().stream()
 				.filter(entry -> entry.price() != null)
 				.map(entry -> mapOffer(entry, request, index.getAndIncrement()))
+				.sorted(java.util.Comparator.comparingLong(offer -> {
+					if (offer.slices().isEmpty()) {
+						return Long.MAX_VALUE;
+					}
+					return Math.abs(java.time.temporal.ChronoUnit.DAYS.between(
+							request.departureDate(), offer.slices().getFirst().departureAt().toLocalDate()));
+				}))
 				.toList();
 	}
 
