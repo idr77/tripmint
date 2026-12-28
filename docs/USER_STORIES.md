@@ -139,7 +139,7 @@ Aucune fonctionnalité n'est codée « par la technique ». Chaque livraison sui
 
 ---
 
-### EPIC-F8 — APIs Réelles : Trains, Bus & Hébergements *(V5 · P2 · Partenariats)*
+### EPIC-F8 — APIs Réelles : Vols, Trains, Bus & Hébergements *(V5 · P2 · Open Data & Partenariats)*
 
 | ID | User Story fonctionnelle | Priorité | Charge | Statut |
 | :--- | :--- | :---: | :---: | :--- |
