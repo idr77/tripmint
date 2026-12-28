@@ -53,7 +53,7 @@ Aucune fonctionnalité n'est codée « par la technique ». Chaque livraison sui
 | **EPIC-F3** | **V2** | P3 | Suivre l'évolution des prix, gérer son compte et recevoir des alertes | `P1` | `L` | [PRD-F3.md](prd/PRD-F3.md) | 🟡 Implémenté (`feature/epic-f3-p2` — **PR `#12` ouverte vers `feature/epic-f3-prd-pricing-alerts`** après PR `#11` → `develop` ; `US-F07`, `US-F08`, `US-F09`, `US-F13` livrées ; **`US-F14` planifiée V2.1** post-`v2.0.0` ; PR de jalon `develop` → `main` `v2.0.0` à ouvrir après merge) |
 | **EPIC-F4** | **V3** | P4 | Comparer plusieurs modes de transport (train/avion) et l'hébergement | `P2` | `L` | [PRD-F4.md](prd/PRD-F4.md) | 🟡 Implémenté & E2E validé (`92e7710` / `cfae5da` / `feature/epic-f4-e2e-and-traceability` — `US-F10`, `US-F11`, `US-F12` bouclées) |
 | **EPIC-F5** | **V3.1 / V4** | P4+ | Détails multi-modaux, redirection réservation, vérification manuelle des alertes & transparence des sources | `P1` | `L` | [PRD-F5.md](prd/PRD-F5.md) | 🟡 Spécifié (`feature/epic-f5-f6-prd` — en attente de validation avant code) |
-| **EPIC-F6** | **V3.1 / V4** | Transverse | Refonte UX/UI « Esprit Vacances » & navigation épurée | `P1` | `M` | [PRD-F6.md](prd/PRD-F6.md) | 🟡 Spécifié (`feature/epic-f5-f6-prd` — en attente de validation avant code) |
+| **EPIC-F6** | **V3.1 / V4** | Transverse | Refonte UX/UI « Esprit Vacances » & navigation épurée | `P1` | `M` | [PRD-F6.md](prd/PRD-F6.md) | 🟡 Implémenté (`feature/epic-f6-vacation-ui` — `US-F19`, `US-F20` livrées) |
 
 ---
 
@@ -122,8 +122,8 @@ Aucune fonctionnalité n'est codée « par la technique ». Chaque livraison sui
 
 | ID | User Story fonctionnelle | Priorité | Charge | Statut |
 | :--- | :--- | :---: | :---: | :--- |
-| **US-F19** | **En tant que** voyageur, **je veux** une interface lumineuse, aérée et chaleureuse évoquant les vacances (palette lagon/sable/soleil, cartes épurées), **afin que** la préparation du voyage soit agréable. | `P1` | `M` | ⚪ Spécifié (`PRD-F6.md`) |
-| **US-F20** | **En tant que** voyageur, **je veux** une navigation courte et intuitive (`Vols`, `Avion + Train`, cloche `Alertes`, menu `Mon compte`), **afin de** trouver immédiatement l'essentiel sans surcharge. | `P1` | `S` | ⚪ Spécifié (`PRD-F6.md`) |
+| **US-F19** | **En tant que** voyageur, **je veux** une interface lumineuse, aérée et chaleureuse évoquant les vacances (palette lagon/sable/soleil, cartes épurées), **afin que** la préparation du voyage soit agréable. | `P1` | `M` | 🟡 Implémenté (`feature/epic-f6-vacation-ui`) |
+| **US-F20** | **En tant que** voyageur, **je veux** une navigation courte et intuitive (`Vols`, `Avion + Train`, cloche `Alertes`, menu `Mon compte`), **afin de** trouver immédiatement l'essentiel sans surcharge. | `P1` | `S` | 🟡 Implémenté (`feature/epic-f6-vacation-ui`) |
 
 ---
 
@@ -140,7 +140,7 @@ Aucune fonctionnalité n'est codée « par la technique ». Chaque livraison sui
 | **EPIC-T5** | **V2 / V2.1** | `EPIC-F3` | Historisation SQL (Window Functions), Auth JWT, alertes & CD PostgreSQL `prod`, historique personnel (`US-T21`) | `P1` | `L` | 🟡 Implémenté en V2 (US-T14/T15 sur `feature/epic-f3-prd-pricing-alerts` — **PR `#11`** ; US-T16/T17 sur `feature/epic-f3-p2` — **PR `#12`** ; PR `develop` → `main` `v2.0.0` à ouvrir après merge) ; `US-T21` planifiée V2.1 |
 | **EPIC-T6** | **V3 / Ph. 3–4** | `EPIC-F4` & Ops | Strategy multi-fournisseurs, Virtual Threads bornés, **Kubernetes** & étude NoSQL | `P2` | `L` | 🟡 Implémenté (`US-T18`→`US-T20` livrées sur branches empilées) |
 | **EPIC-T7** | **V3.1 / V4** | `EPIC-F5` | Segments détaillés `/compare`, `BookingLinkBuilder`, check manuel favori `POST /{id}/check` + cooldown `429`, badge source données | `P1` | `M` | ⚪ Spécifié (`PRD-F5.md`) |
-| **EPIC-T8** | **V3.1 / V4** | `EPIC-F6` | Tokens CSS « Esprit Vacances » dans `styles.scss`, épuration des pages & refonte header avec menu `Mon compte` | `P1` | `M` | ⚪ Spécifié (`PRD-F6.md`) |
+| **EPIC-T8** | **V3.1 / V4** | `EPIC-F6` | Tokens CSS « Esprit Vacances » dans `styles.scss`, épuration des pages & refonte header avec menu `Mon compte` | `P1` | `M` | 🟡 Implémenté (`feature/epic-f6-vacation-ui`) |
 
 ---
 
@@ -228,5 +228,5 @@ Aucune fonctionnalité n'est codée « par la technique ». Chaque livraison sui
 
 | ID | User Story technique | Sert | Charge | Statut |
 | :--- | :--- | :---: | :---: | :--- |
-| **US-T26** | Refonte design system « Esprit Vacances » (`styles.scss`, palette lagon/sable/corail, typographie, cartes épurées) sur toutes les vues | `US-F19` | `M` | ⚪ Planifié |
-| **US-T27** | Refonte header (`app.ts`/`app.html`/`app.scss`) avec menu `Mon compte`, masquage `Découvrir` connecté + mise à jour tests Vitest/Playwright | `US-F20` | `S` | ⚪ Planifié |
+| **US-T26** | Refonte design system « Esprit Vacances » (`styles.scss`, palette lagon/sable/corail, typographie, cartes épurées) sur toutes les vues | `US-F19` | `M` | 🟡 Implémenté (`feature/epic-f6-vacation-ui`) |
+| **US-T27** | Refonte header (`app.ts`/`app.html`/`app.scss`) avec menu `Mon compte`, masquage `Découvrir` connecté + mise à jour tests Vitest/Playwright | `US-F20` | `S` | 🟡 Implémenté (`feature/epic-f6-vacation-ui`) |

@@ -43,7 +43,8 @@ test.describe('Extension V2.1 (US-F14 / US-T21) — Historique des recherches', 
 
     // 4. Vérification de /history : seule la recherche connectée apparaît.
     const mainNav = page.getByRole('navigation', { name: 'Navigation principale' });
-    await mainNav.getByRole('link', { name: 'Historique' }).click();
+    await mainNav.locator('.account-trigger').click();
+    await mainNav.getByRole('menuitem', { name: 'Historique' }).click();
     await expect(page).toHaveURL(/\/history$/);
 
     const historyCards = page.locator('.history-card');
@@ -62,7 +63,8 @@ test.describe('Extension V2.1 (US-F14 / US-T21) — Historique des recherches', 
     await expect(page.locator('#maxBudget')).toHaveValue('320');
 
     // 6. Suppression confirmée depuis /history.
-    await mainNav.getByRole('link', { name: 'Historique' }).click();
+    await mainNav.locator('.account-trigger').click();
+    await mainNav.getByRole('menuitem', { name: 'Historique' }).click();
     await expect(page).toHaveURL(/\/history$/);
     const card = page.locator('.history-card').first();
     await card.getByRole('button', { name: 'Supprimer' }).click();

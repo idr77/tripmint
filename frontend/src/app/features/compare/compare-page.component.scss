@@ -115,12 +115,12 @@
 }
 
 .mode-badge {
-  background: var(--tm-primary-soft);
-  color: var(--tm-primary-dark);
+  background: var(--tm-sky-soft);
+  color: var(--tm-sky-text);
 
   &.train {
-    background: #dcfce7;
-    color: #166534;
+    background: var(--tm-sage-soft);
+    color: var(--tm-sage-text);
   }
 }
 
