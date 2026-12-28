@@ -72,6 +72,14 @@ export class TripCompareResultsComponent {
         return 'Duffel Sandbox (vols réels test)';
       case 'HYBRID_DEMO':
         return 'Hybride : Duffel Sandbox + stubs train/séjour';
+      case 'TRANSITOUS_OPEN_DATA':
+        return 'Transitous / OpenStreetMap (horaires réels, prix estimé)';
+      case 'HYBRID_TRANSITOUS':
+        return 'Hybride : Transitous / OpenStreetMap + autres modes';
+      case 'TRAVELPAYOUTS_LIVE':
+        return 'Travelpayouts / Aviasales (tarifs réels en cache)';
+      case 'HYBRID_TRAVELPAYOUTS':
+        return 'Hybride : Travelpayouts + autres modes';
       case 'NAVITIA_OPEN_DATA':
         return 'Open Data SNCF / Navitia (horaires réels, prix estimé)';
       case 'HYBRID_NAVITIA':

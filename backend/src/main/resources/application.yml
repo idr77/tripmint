@@ -26,6 +26,19 @@ tripmint:
     api-key: ${NAVITIA_API_KEY:}
     connect-timeout: 3s
     read-timeout: 8s
+  transitous:
+    base-url: ${TRANSITOUS_BASE_URL:https://api.transitous.org/api/v1}
+    connect-timeout: 3s
+    read-timeout: 10s
+  overpass:
+    base-url: ${OVERPASS_BASE_URL:https://overpass-api.de/api/interpreter}
+    connect-timeout: 3s
+    read-timeout: 10s
+  travelpayouts:
+    base-url: ${TRAVELPAYOUTS_BASE_URL:https://api.travelpayouts.com}
+    token: ${TRAVELPAYOUTS_TOKEN:}
+    connect-timeout: 3s
+    read-timeout: 10s
   flexible-search:
     max-slots: 7
     time-budget: 25s

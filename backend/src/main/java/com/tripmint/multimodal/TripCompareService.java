@@ -244,12 +244,28 @@ public class TripCompareService {
 	private String resolveDataSource(List<TransportProvider> activeProviders) {
 		boolean hasDuffel = activeProviders.stream()
 				.anyMatch(p -> p.providerName().toLowerCase().contains("duffel"));
+		boolean hasTravelpayouts = activeProviders.stream()
+				.anyMatch(p -> p.providerName().toLowerCase().contains("travelpayouts"));
 		boolean hasNavitia = activeProviders.stream()
 				.anyMatch(p -> p.providerName().toLowerCase().contains("navitia"));
+		boolean hasTransitous = activeProviders.stream()
+				.anyMatch(p -> p.providerName().toLowerCase().contains("transitous"));
 		boolean hasStub = activeProviders.stream()
 				.anyMatch(p -> p.providerName().toLowerCase().contains("stub"));
-		if (hasNavitia && (hasDuffel || hasStub)) {
+		if (hasTransitous && (hasDuffel || hasTravelpayouts || hasStub)) {
+			return "HYBRID_TRANSITOUS";
+		}
+		if (hasTransitous) {
+			return "TRANSITOUS_OPEN_DATA";
+		}
+		if (hasNavitia && (hasDuffel || hasTravelpayouts || hasStub)) {
 			return "HYBRID_NAVITIA";
+		}
+		if (hasTravelpayouts && hasStub) {
+			return "HYBRID_TRAVELPAYOUTS";
+		}
+		if (hasTravelpayouts) {
+			return "TRAVELPAYOUTS_LIVE";
 		}
 		if (hasDuffel && hasStub) {
 			return "HYBRID_DEMO";
