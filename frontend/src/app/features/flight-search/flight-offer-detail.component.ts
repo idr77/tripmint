@@ -29,17 +29,20 @@ export class FlightOfferDetailComponent {
   protected readonly stopsLabel = stopsLabel;
 
   protected readonly bookingUrl = computed(() => {
-    const slices = this.offer().slices;
+    const offer = this.offer();
+    const slices = offer.slices;
     if (slices.length === 0) {
       return null;
     }
     const outbound = slices[0];
     const depDate = outbound.departureAt.slice(0, 10);
     const retDate = slices.length > 1 ? slices[1].departureAt.slice(0, 10) : null;
+    const carrierHint =
+      offer.airlineName && offer.airlineName.length > 2 ? `${offer.airlineName} flights` : 'Flights';
     const query = retDate
-      ? `Flights from ${outbound.origin} to ${outbound.destination} on ${depDate} through ${retDate}`
-      : `Flights from ${outbound.origin} to ${outbound.destination} on ${depDate}`;
-    return `https://www.google.com/travel/flights?q=${encodeURIComponent(query)}`;
+      ? `${carrierHint} from ${outbound.origin} to ${outbound.destination} on ${depDate} through ${retDate}`
+      : `${carrierHint} from ${outbound.origin} to ${outbound.destination} on ${depDate}`;
+    return `https://www.google.com/travel/flights?q=${encodeURIComponent(query)}&curr=EUR&hl=fr`;
   });
 
   protected formatExpiry(isoInstant: string | null): string | null {
