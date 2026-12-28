@@ -2,6 +2,8 @@ package com.tripmint.search.serpapi;
 
 import com.tripmint.common.ExternalProviderException;
 import com.tripmint.common.ProviderTimeoutException;
+import com.tripmint.search.AirportProvider;
+import com.tripmint.search.AirportSuggestion;
 import com.tripmint.search.FlightOffer;
 import com.tripmint.search.FlightProvider;
 import com.tripmint.search.FlightSearchRequest;
@@ -15,6 +17,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.stream.Collectors;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
@@ -36,15 +39,24 @@ public class SerpApiFlightAdapter implements FlightProvider {
 
 	private final RestClient restClient;
 	private final SerpApiProperties properties;
+	private final AirportProvider airportProvider;
 
 	@Autowired
-	public SerpApiFlightAdapter(SerpApiProperties properties) {
-		this(buildRestClient(properties), properties);
+	public SerpApiFlightAdapter(SerpApiProperties properties, AirportProvider airportProvider) {
+		this(buildRestClient(properties), properties, airportProvider);
 	}
 
 	public SerpApiFlightAdapter(RestClient restClient, SerpApiProperties properties) {
+		this(restClient, properties, null);
+	}
+
+	public SerpApiFlightAdapter(
+			RestClient restClient,
+			SerpApiProperties properties,
+			AirportProvider airportProvider) {
 		this.restClient = restClient;
 		this.properties = properties;
+		this.airportProvider = airportProvider;
 	}
 
 	@Override
@@ -58,6 +70,8 @@ public class SerpApiFlightAdapter implements FlightProvider {
 			throw new ExternalProviderException("SerpAPI key is missing (SERPAPI_KEY)");
 		}
 		boolean oneWay = request.returnDate() == null;
+		String departureIds = resolveAirportIds(request.origin());
+		String arrivalIds = resolveAirportIds(request.destination());
 		SerpApiDtos.GoogleFlightsResponse body;
 		try {
 			body = restClient.get()
@@ -65,8 +79,8 @@ public class SerpApiFlightAdapter implements FlightProvider {
 						var builder = uriBuilder
 								.path("/search.json")
 								.queryParam("engine", "google_flights")
-								.queryParam("departure_id", request.origin())
-								.queryParam("arrival_id", request.destination())
+								.queryParam("departure_id", departureIds)
+								.queryParam("arrival_id", arrivalIds)
 								.queryParam("outbound_date", request.departureDate().toString())
 								.queryParam("currency", "EUR")
 								.queryParam("hl", "fr")
@@ -159,6 +173,43 @@ public class SerpApiFlightAdapter implements FlightProvider {
 				first.marketingCarrierName(),
 				null,
 				List.of(outbound));
+	}
+
+	private String resolveAirportIds(String code) {
+		if (airportProvider == null || code == null || code.isBlank()) {
+			return code;
+		}
+		String normalized = code.trim().toUpperCase();
+		try {
+			List<AirportSuggestion> matches = airportProvider.searchAirports(normalized);
+			// Find city name matching this code (e.g. PAR -> "Paris", LON -> "London").
+			String cityName = matches.stream()
+					.filter(a -> normalized.equalsIgnoreCase(a.iataCode()))
+					.map(AirportSuggestion::cityName)
+					.filter(c -> c != null && !c.isBlank())
+					.findFirst()
+					.orElse(null);
+			if (cityName == null) {
+				return normalized;
+			}
+			// Expand city code dynamically using real airports sharing that cityName (never hardcoding!).
+			List<String> airportCodes = airportProvider.searchAirports(cityName).stream()
+					.filter(a -> cityName.equalsIgnoreCase(a.cityName()))
+					.filter(a -> a.name() != null
+							&& !a.name().toLowerCase().contains("tous")
+							&& !a.name().toLowerCase().contains("all airports"))
+					.map(a -> a.iataCode().toUpperCase())
+					.filter(c -> !c.equals(normalized))
+					.distinct()
+					.limit(4)
+					.collect(Collectors.toList());
+			if (!airportCodes.isEmpty()) {
+				return String.join(",", airportCodes);
+			}
+		} catch (RuntimeException ignored) {
+			// Fall back to original code if autocomplete is unavailable.
+		}
+		return normalized;
 	}
 
 	private LocalDateTime parseTime(String raw, LocalDateTime fallback) {

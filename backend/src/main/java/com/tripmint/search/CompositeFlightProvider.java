@@ -32,10 +32,11 @@ public class CompositeFlightProvider implements FlightProvider {
 	@Autowired
 	public CompositeFlightProvider(
 			SerpApiProperties serpApiProperties,
-			TravelpayoutsProperties travelpayoutsProperties) {
+			TravelpayoutsProperties travelpayoutsProperties,
+			AirportProvider airportProvider) {
 		List<FlightProvider> list = new ArrayList<>();
 		if (!serpApiProperties.apiKey().isBlank()) {
-			list.add(new SerpApiFlightAdapter(serpApiProperties));
+			list.add(new SerpApiFlightAdapter(serpApiProperties, airportProvider));
 		}
 		if (!travelpayoutsProperties.token().isBlank()) {
 			list.add(new TravelpayoutsFlightAdapter(travelpayoutsProperties));

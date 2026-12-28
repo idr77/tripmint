@@ -81,7 +81,34 @@ public class PlaceService {
 			deduped.putIfAbsent(suggestion.type() + ":" + suggestion.code() + ":" + suggestion.name(), suggestion);
 		}
 
-		return deduped.values().stream().limit(12).toList();
+		// Dynamically synthesize a universal CITY option for every city present in results
+		// that does not already have a PlaceType.CITY entry (no hardcoded city list!).
+		Map<String, PlaceSuggestion> withCities = new LinkedHashMap<>();
+		for (PlaceSuggestion suggestion : deduped.values()) {
+			if (suggestion.type() == PlaceType.CITY) {
+				withCities.putIfAbsent("CITY:" + suggestion.code(), suggestion);
+			}
+		}
+		for (PlaceSuggestion suggestion : deduped.values()) {
+			String cityKey = "CITY:" + suggestion.code();
+			if (!withCities.containsKey(cityKey)
+					&& suggestion.cityName() != null
+					&& !suggestion.cityName().isBlank()) {
+				withCities.put(cityKey, new PlaceSuggestion(
+						suggestion.code(),
+						suggestion.cityName() + " (Tous : aéroports, gares & bus)",
+						suggestion.cityName(),
+						suggestion.countryCode(),
+						PlaceType.CITY));
+			}
+		}
+		for (Map.Entry<String, PlaceSuggestion> entry : deduped.entrySet()) {
+			if (entry.getValue().type() != PlaceType.CITY) {
+				withCities.putIfAbsent(entry.getKey(), entry.getValue());
+			}
+		}
+
+		return withCities.values().stream().limit(12).toList();
 	}
 
 	private boolean matches(PlaceSuggestion place, String normalizedQuery) {
