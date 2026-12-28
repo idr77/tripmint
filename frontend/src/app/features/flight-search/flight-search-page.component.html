@@ -1,43 +1,32 @@
-<section class="search-card" aria-label="Formulaire de recherche de vols">
+<section class="search-card" aria-label="Formulaire de recherche unifié">
   <div class="mode-bar">
-    <div class="mode-tabs" role="tablist" aria-label="Mode de recherche">
+    <div class="mode-tabs" role="tablist" aria-label="Type de dates">
       <button
         type="button"
         role="tab"
         id="tab-fixed"
         class="mode-tab"
-        [class.active]="!multimodalActive() && searchMode() === 'fixed'"
-        [attr.aria-selected]="!multimodalActive() && searchMode() === 'fixed'"
+        [class.active]="searchMode() === 'fixed'"
+        [attr.aria-selected]="searchMode() === 'fixed'"
         (click)="switchMode('fixed')"
       >
-        Vols (fixes)
+        Dates fixes
       </button>
       <button
         type="button"
         role="tab"
         id="tab-flexible"
         class="mode-tab"
-        [class.active]="!multimodalActive() && searchMode() === 'flexible'"
-        [attr.aria-selected]="!multimodalActive() && searchMode() === 'flexible'"
+        [class.active]="searchMode() === 'flexible'"
+        [attr.aria-selected]="searchMode() === 'flexible'"
         (click)="switchMode('flexible')"
       >
-        Vols (flexibles)
-      </button>
-      <button
-        type="button"
-        role="tab"
-        id="tab-multimodal"
-        class="mode-tab"
-        [class.active]="multimodalActive()"
-        [attr.aria-selected]="multimodalActive()"
-        (click)="enableMultimodal()"
-      >
-        Avion · Train · Bus · Séjour
+        Dates flexibles
       </button>
     </div>
 
     <div class="city-hints" aria-label="Codes villes multi-aéroports">
-      <span class="presets-label">Multi-aéroports (code ville) :</span>
+      <span class="presets-label">Multi-aéroports :</span>
       @for (city of cityCodeSuggestions; track city.code) {
         <button
           type="button"
@@ -51,10 +40,72 @@
     </div>
   </div>
 
-  @if (multimodalActive()) {
-    <app-compare-page />
-  } @else if (searchMode() === 'fixed') {
+  @if (searchMode() === 'fixed') {
     <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+      <div class="transport-bar" role="group" aria-label="Modes de transport et hébergement">
+        <button
+          type="button"
+          id="mode-flight"
+          class="mode-pill"
+          [class.active]="form.controls.includeFlight.value"
+          [attr.aria-pressed]="form.controls.includeFlight.value"
+          (click)="toggleControl('includeFlight')"
+        >
+          ✈ Avion
+        </button>
+        <button
+          type="button"
+          id="mode-train"
+          class="mode-pill train"
+          [class.active]="form.controls.includeTrain.value"
+          [attr.aria-pressed]="form.controls.includeTrain.value"
+          (click)="toggleControl('includeTrain')"
+        >
+          🚆 Train
+        </button>
+        <button
+          type="button"
+          id="mode-bus"
+          class="mode-pill bus"
+          [class.active]="form.controls.includeBus.value"
+          [attr.aria-pressed]="form.controls.includeBus.value"
+          (click)="toggleControl('includeBus')"
+        >
+          🚌 Bus
+        </button>
+        <button
+          type="button"
+          id="mode-stay"
+          class="mode-pill stay"
+          [class.active]="form.controls.includeStay.value"
+          [attr.aria-pressed]="form.controls.includeStay.value"
+          (click)="toggleControl('includeStay')"
+        >
+          🏨 + Hébergement
+        </button>
+
+        @if (form.controls.includeStay.value) {
+          <div class="stay-inline">
+            <select id="stay-type" formControlName="stayType" aria-label="Type d'hébergement">
+              <option value="HOTEL">Hôtel</option>
+              <option value="APARTMENT">Appartement</option>
+              <option value="HOSTEL">Auberge</option>
+            </select>
+            <select id="stay-tier" formControlName="stayTier" aria-label="Gamme d'hébergement">
+              <option value="BUDGET">Économique</option>
+              <option value="STANDARD">Confort</option>
+              <option value="COMFORT">Supérieur</option>
+            </select>
+          </div>
+        }
+      </div>
+
+      @if (modeSelectionError()) {
+        <p class="field-error mode-error" role="alert">
+          Sélectionnez au moins un mode de transport (Avion, Train ou Bus).
+        </p>
+      }
+
       <div class="form-grid">
         <div class="field">
           <label for="origin">Départ (aéroport ou ville IATA)</label>
@@ -98,7 +149,7 @@
             type="text"
             formControlName="destination"
             maxlength="3"
-            placeholder="LIS"
+            placeholder="LIS, LON"
             autocomplete="off"
             list="destination-airports"
           />
@@ -130,7 +181,12 @@
 
         <div class="field">
           <label for="returnDate">Date retour (optionnel)</label>
-          <input id="returnDate" type="date" formControlName="returnDate" [min]="form.controls.departureDate.value || minDate" />
+          <input
+            id="returnDate"
+            type="date"
+            formControlName="returnDate"
+            [min]="form.controls.departureDate.value || minDate"
+          />
           @if (form.hasError('returnBeforeDeparture') && form.controls.returnDate.touched) {
             <small class="field-error">Le retour doit être postérieur ou égal à l'aller.</small>
           }
@@ -146,30 +202,48 @@
 
         <div class="field">
           <label for="maxBudget">Budget max (€)</label>
-          <input id="maxBudget" type="number" formControlName="maxBudget" min="1" step="1" placeholder="Optionnel" />
+          <input
+            id="maxBudget"
+            type="number"
+            formControlName="maxBudget"
+            min="1"
+            step="1"
+            placeholder="Optionnel"
+          />
           @if (form.controls.maxBudget.touched && form.controls.maxBudget.invalid) {
             <small class="field-error">Le budget doit être strictement positif.</small>
           }
         </div>
 
-        <div class="field">
-          <label for="cabinClass">Cabine</label>
-          <select id="cabinClass" formControlName="cabinClass">
-            @for (option of cabinOptions; track option.value) {
-              <option [value]="option.value">{{ option.label }}</option>
-            }
-          </select>
-        </div>
+        @if (isMultimodal()) {
+          <div class="field">
+            <label for="sortBy">Tri / Score</label>
+            <select id="sortBy" formControlName="sortBy">
+              <option value="BALANCED">Équilibré (50/30/20)</option>
+              <option value="CHEAPEST">Moins cher</option>
+              <option value="FASTEST">Plus rapide</option>
+            </select>
+          </div>
+        } @else {
+          <div class="field">
+            <label for="cabinClass">Cabine</label>
+            <select id="cabinClass" formControlName="cabinClass">
+              @for (option of cabinOptions; track option.value) {
+                <option [value]="option.value">{{ option.label }}</option>
+              }
+            </select>
+          </div>
 
-        <div class="field">
-          <label for="maxStops">Escales max</label>
-          <select id="maxStops" formControlName="maxStops">
-            <option [ngValue]="null">Indifférent</option>
-            <option [ngValue]="0">Vol direct uniquement</option>
-            <option [ngValue]="1">1 escale max</option>
-            <option [ngValue]="2">2 escales max</option>
-          </select>
-        </div>
+          <div class="field">
+            <label for="maxStops">Escales max</label>
+            <select id="maxStops" formControlName="maxStops">
+              <option [ngValue]="null">Indifférent</option>
+              <option [ngValue]="0">Vol direct uniquement</option>
+              <option [ngValue]="1">1 escale max</option>
+              <option [ngValue]="2">2 escales max</option>
+            </select>
+          </div>
+        }
       </div>
 
       <div class="form-footer">
@@ -190,6 +264,8 @@
         <button type="submit" class="tm-btn tm-btn-primary submit-btn" [disabled]="status() === 'loading'">
           @if (status() === 'loading') {
             Recherche en cours...
+          } @else if (isMultimodal()) {
+            Comparer les options
           } @else {
             Rechercher des vols
           }
@@ -198,6 +274,10 @@
     </form>
   } @else {
     <form [formGroup]="flexibleForm" (ngSubmit)="onSubmit()" novalidate>
+      <div class="transport-bar">
+        <span class="flex-hint-pill">✈ Dates flexibles : avion uniquement (jusqu'à {{ maxFlexibleSlots }} créneaux)</span>
+      </div>
+
       <div class="form-grid">
         <div class="field">
           <label for="flex-origin">Départ (aéroport ou ville IATA)</label>
@@ -419,10 +499,15 @@
           Indiquez votre période de disponibilité (retour inclus), votre durée de séjour et votre budget plafond :
           TripMint compare jusqu'à {{ maxFlexibleSlots }} créneaux et met en avant les départs les plus économiques.
         </p>
+      } @else if (isMultimodal()) {
+        <h2>Comparez avion, train, bus et hébergement sous un seul budget</h2>
+        <p>
+          Activez vos modes de transport ci-dessus et comparez le coût global, la durée et le score pondéré en un clic.
+        </p>
       } @else {
         <h2>Comparez vos vols en un clic</h2>
         <p>
-          Saisissez vos codes IATA (aéroport ou code ville comme PAR) et dates fixes ci-dessus, ou cliquez sur une route de test.
+          Saisissez votre trajet ou activez Train, Bus et Hébergement ci-dessus pour comparer le budget global.
         </p>
       }
     </section>
@@ -436,6 +521,8 @@
           Exploration de {{ loadingSlotCount() }}
           {{ loadingSlotCount() > 1 ? 'créneaux' : 'créneau' }} en cours...
         </p>
+      } @else if (isMultimodal()) {
+        <p>Comparaison des modes de transport et de l'hébergement en cours...</p>
       } @else {
         <p>Recherche des meilleures offres en cours...</p>
       }
@@ -444,7 +531,7 @@
 
   @case ('error') {
     <section class="tm-state-card state-error" role="alert">
-      <h2>Impossible de récupérer les vols</h2>
+      <h2>Impossible de récupérer les offres</h2>
       <p>{{ errorMessage() }}</p>
       @if (apiFieldErrorEntries().length > 0) {
         <ul class="api-errors">
@@ -460,7 +547,7 @@
   }
 
   @case ('success') {
-    @if (hasResults()) {
+    @if (hasFlightResults()) {
       <app-follow-search-panel
         [baseRequest]="followBaseRequest()"
         [routeLabel]="followRouteLabel()"
@@ -468,9 +555,9 @@
       />
     }
 
-    @if (multimodalActive()) {
-    <app-compare-page />
-  } @else if (searchMode() === 'fixed') {
+    @if (compareResponse(); as compRes) {
+      <app-trip-compare-results [response]="compRes" />
+    } @else if (searchMode() === 'fixed') {
       @if (response(); as res) {
         @if (res.offers.length === 0) {
           @if (isFilteredOutByBudget()) {
