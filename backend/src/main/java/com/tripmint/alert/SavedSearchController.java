@@ -20,9 +20,13 @@ import org.springframework.web.bind.annotation.RestController;
 public class SavedSearchController {
 
 	private final SavedSearchService savedSearchService;
+	private final SavedSearchCheckService savedSearchCheckService;
 
-	public SavedSearchController(SavedSearchService savedSearchService) {
+	public SavedSearchController(
+			SavedSearchService savedSearchService,
+			SavedSearchCheckService savedSearchCheckService) {
 		this.savedSearchService = savedSearchService;
+		this.savedSearchCheckService = savedSearchCheckService;
 	}
 
 	@PostMapping
@@ -51,5 +55,12 @@ public class SavedSearchController {
 			@PathVariable Long id) {
 		savedSearchService.delete(principal.id(), id);
 		return ResponseEntity.noContent().build();
+	}
+
+	@PostMapping("/{id}/check")
+	public SavedSearchCheckResponse checkNow(
+			@AuthenticationPrincipal AuthenticatedUser principal,
+			@PathVariable Long id) {
+		return savedSearchCheckService.checkNow(principal.id(), id);
 	}
 }

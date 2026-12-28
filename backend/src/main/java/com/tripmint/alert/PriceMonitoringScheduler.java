@@ -106,6 +106,13 @@ public class PriceMonitoringScheduler {
 		}
 	}
 
+	/**
+	 * Evaluates a single saved search outside any JDBC transaction (shared by manual check endpoint US-T24).
+	 */
+	public EvaluationResult evaluateSingle(SavedSearch saved) {
+		return evaluate(SearchSignature.from(saved));
+	}
+
 	private EvaluationResult evaluate(SearchSignature signature) {
 		if (signature.mode() == SearchMode.FIXED) {
 			FlightSearchRequest request = new FlightSearchRequest(

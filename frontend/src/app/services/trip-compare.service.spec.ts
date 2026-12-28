@@ -46,6 +46,7 @@ describe('TripCompareService', () => {
         totalResults: 0,
         filteredOutByBudget: 0,
         degradedProviders: [],
+        dataSource: 'STUB_DEMO',
       },
       options: [],
     };

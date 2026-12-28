@@ -45,3 +45,10 @@ export interface SavedSearchPatchRequest {
   targetPrice?: number | null;
   active?: boolean | null;
 }
+
+export interface SavedSearchCheckResponse {
+  readonly savedSearch: SavedSearch;
+  readonly alertTriggered: boolean;
+  readonly observedPrice: number | null;
+  readonly checkedAt: string;
+}

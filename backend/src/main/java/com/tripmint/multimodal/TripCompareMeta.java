@@ -15,5 +15,6 @@ public record TripCompareMeta(
 		TripSortMode sortBy,
 		int totalResults,
 		int filteredOutByBudget,
-		List<String> degradedProviders) {
+		List<String> degradedProviders,
+		String dataSource) {
 }

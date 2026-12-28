@@ -35,6 +35,8 @@ export class SavedSearchesPageComponent implements OnInit {
   protected readonly actionError = signal<string | null>(null);
   protected readonly editingId = signal<number | null>(null);
   protected readonly savingId = signal<number | null>(null);
+  protected readonly checkingId = signal<number | null>(null);
+  protected readonly checkMessage = signal<string | null>(null);
   protected readonly confirmingDeleteId = signal<number | null>(null);
 
   protected readonly editForm = this.fb.group({
@@ -145,6 +147,36 @@ export class SavedSearchesPageComponent implements OnInit {
       error: (err: unknown) => {
         this.savingId.set(null);
         this.actionError.set(this.toErrorMessage(err, 'Impossible de mettre à jour ce favori.'));
+      },
+    });
+  }
+
+  protected checkNow(search: SavedSearch): void {
+    this.checkingId.set(search.id);
+    this.actionError.set(null);
+    this.checkMessage.set(null);
+    this.savedSearchService.checkNow(search.id).subscribe({
+      next: (result) => {
+        this.replaceItem(result.savedSearch);
+        this.checkingId.set(null);
+        if (result.alertTriggered && result.observedPrice !== null) {
+          this.checkMessage.set(
+            `Alerte déclenchée pour « ${search.label} » : ${formatPrice(result.observedPrice, 'EUR')}.`,
+          );
+          this.alertService.refreshUnreadCount();
+        } else if (result.observedPrice !== null) {
+          this.checkMessage.set(
+            `Prix vérifié pour « ${search.label} » : ${formatPrice(result.observedPrice, 'EUR')} (pas de nouvelle alerte).`,
+          );
+        } else {
+          this.checkMessage.set(`Aucune offre disponible pour « ${search.label} ».`);
+        }
+      },
+      error: (err: unknown) => {
+        this.checkingId.set(null);
+        this.actionError.set(
+          this.toErrorMessage(err, 'Impossible de vérifier ce favori pour le moment.'),
+        );
       },
     });
   }

@@ -13,6 +13,9 @@
 @if (actionError(); as message) {
   <div class="action-error" role="alert">{{ message }}</div>
 }
+@if (checkMessage(); as message) {
+  <div class="tm-warning-banner" role="status">{{ message }}</div>
+}
 
 @switch (status()) {
   @case ('loading') {
@@ -112,6 +115,14 @@
                   (click)="relaunch(search)"
                 >
                   Relancer
+                </button>
+                <button
+                  type="button"
+                  class="tm-btn tm-btn-secondary check-now-btn"
+                  [disabled]="checkingId() === search.id"
+                  (click)="checkNow(search)"
+                >
+                  {{ checkingId() === search.id ? 'Vérification...' : 'Vérifier maintenant' }}
                 </button>
                 <button
                   type="button"

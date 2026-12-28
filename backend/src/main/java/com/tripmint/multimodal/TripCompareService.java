@@ -23,7 +23,7 @@ import org.springframework.stereotype.Service;
 
 /**
  * Orchestrates multimodal transport and stay strategies concurrently using bounded Virtual Threads
- * (Java 25, US-T19) without holding any JDBC transaction.
+ * (Java 25, US-T19) and enriches options with details, booking links and data source transparency (US-T22/T23/T25).
  */
 @Service
 public class TripCompareService {
@@ -34,12 +34,21 @@ public class TripCompareService {
 	private final StayProvider stayProvider;
 	private final TripScoringService scoringService;
 	private final TripCompareProperties properties;
+	private final BookingLinkBuilder bookingLinkBuilder;
 
 	public TripCompareService(
 			List<TransportProvider> transportProviders,
 			StayProvider stayProvider,
 			TripScoringService scoringService) {
-		this(transportProviders, stayProvider, scoringService, TripCompareProperties.defaults());
+		this(transportProviders, stayProvider, scoringService, TripCompareProperties.defaults(), new DefaultBookingLinkBuilder());
+	}
+
+	public TripCompareService(
+			List<TransportProvider> transportProviders,
+			StayProvider stayProvider,
+			TripScoringService scoringService,
+			TripCompareProperties properties) {
+		this(transportProviders, stayProvider, scoringService, properties, new DefaultBookingLinkBuilder());
 	}
 
 	@Autowired
@@ -47,11 +56,13 @@ public class TripCompareService {
 			List<TransportProvider> transportProviders,
 			StayProvider stayProvider,
 			TripScoringService scoringService,
-			TripCompareProperties properties) {
+			TripCompareProperties properties,
+			BookingLinkBuilder bookingLinkBuilder) {
 		this.transportProviders = List.copyOf(transportProviders);
 		this.stayProvider = stayProvider;
 		this.scoringService = scoringService;
 		this.properties = properties == null ? TripCompareProperties.defaults() : properties;
+		this.bookingLinkBuilder = bookingLinkBuilder == null ? new DefaultBookingLinkBuilder() : bookingLinkBuilder;
 	}
 
 	public TripCompareResponse compare(TripCompareRequest request) {
@@ -148,13 +159,16 @@ public class TripCompareService {
 					: new ExternalProviderException("All transport providers failed");
 		}
 
+		StayEstimate stayDetails = stayEstimate.orElse(null);
 		BigDecimal stayPrice = stayEstimate.map(StayEstimate::totalPrice).orElse(null);
 		String stayLabel = stayEstimate.map(StayEstimate::label).orElse(null);
+		Optional<StayEstimate> resolvedStay = stayEstimate;
 
 		List<TripScoringService.ScoredCandidate> allCandidates = allOptions.stream()
 				.map(option -> {
 					BigDecimal total = stayPrice == null ? option.price() : option.price().add(stayPrice);
-					return new TripScoringService.ScoredCandidate(option, stayPrice, stayLabel, total);
+					List<BookingLink> links = bookingLinkBuilder.buildLinks(request, option, resolvedStay);
+					return new TripScoringService.ScoredCandidate(option, stayPrice, stayLabel, stayDetails, total, links);
 				})
 				.toList();
 
@@ -166,6 +180,7 @@ public class TripCompareService {
 		int filteredOutByBudget = allCandidates.size() - withinBudget.size();
 
 		List<TripCompareOptionResponse> ranked = scoringService.scoreAndSort(withinBudget, request.sortBy());
+		String dataSource = resolveDataSource(activeProviders);
 		TripCompareMeta meta = new TripCompareMeta(
 				request.origin(),
 				request.destination(),
@@ -177,8 +192,23 @@ public class TripCompareService {
 				request.sortBy(),
 				ranked.size(),
 				filteredOutByBudget,
-				List.copyOf(degradedProviders));
+				List.copyOf(degradedProviders),
+				dataSource);
 		return new TripCompareResponse(meta, ranked);
+	}
+
+	private String resolveDataSource(List<TransportProvider> activeProviders) {
+		boolean hasDuffel = activeProviders.stream()
+				.anyMatch(p -> p.providerName().toLowerCase().contains("duffel"));
+		boolean hasStub = activeProviders.stream()
+				.anyMatch(p -> p.providerName().toLowerCase().contains("stub"));
+		if (hasDuffel && hasStub) {
+			return "HYBRID_DEMO";
+		}
+		if (hasDuffel) {
+			return "DUFFEL_SANDBOX";
+		}
+		return "STUB_DEMO";
 	}
 
 	private <T> T runBounded(Semaphore semaphore, ThrowingSupplier<T> task) throws Exception {

@@ -106,6 +106,13 @@ public class GlobalExceptionHandler {
 		return buildError(HttpStatus.UNAUTHORIZED, ex.getMessage(), request, Map.of());
 	}
 
+	@ExceptionHandler(TooManyRequestsException.class)
+	public ResponseEntity<ApiError> handleTooManyRequests(
+			TooManyRequestsException ex,
+			HttpServletRequest request) {
+		return buildError(HttpStatus.TOO_MANY_REQUESTS, ex.getMessage(), request, Map.of());
+	}
+
 	@ExceptionHandler(IllegalArgumentException.class)
 	public ResponseEntity<ApiError> handleIllegalArgument(
 			IllegalArgumentException ex,

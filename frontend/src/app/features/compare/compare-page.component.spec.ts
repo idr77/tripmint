@@ -1,11 +1,12 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { of } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { TripCompareService } from '../../services/trip-compare.service';
 import { ComparePageComponent } from './compare-page.component';
 
 describe('ComparePageComponent', () => {
-  it('submits multimodal search and displays ranked options with score', async () => {
+  it('submits multimodal search, opens detail panel with segments and booking link', async () => {
     const compare = vi.fn(() =>
       of({
         meta: {
@@ -20,6 +21,7 @@ describe('ComparePageComponent', () => {
           totalResults: 1,
           filteredOutByBudget: 0,
           degradedProviders: ['stub-stay'],
+          dataSource: 'STUB_DEMO',
         },
         options: [
           {
@@ -30,11 +32,30 @@ describe('ComparePageComponent', () => {
             transportPrice: 118,
             stayPrice: null,
             stayLabel: null,
+            stayDetails: null,
             totalTripPrice: 118,
             currency: 'EUR',
             totalDurationMinutes: 280,
             stops: 0,
             score: 92.4,
+            segments: [
+              {
+                originCode: 'PAR',
+                destinationCode: 'LON',
+                departureAt: '2027-05-10T08:13',
+                arrivalAt: '2027-05-10T10:33',
+                durationMinutes: 140,
+                carrierName: 'Eurostar',
+                serviceNumber: 'ES 9009',
+              },
+            ],
+            bookingLinks: [
+              {
+                partner: 'Trainline',
+                label: 'Voir & réserver le train',
+                url: 'https://www.thetrainline.com/book/results?origin=PAR&destination=LON',
+              },
+            ],
           },
         ],
       }),
@@ -42,7 +63,7 @@ describe('ComparePageComponent', () => {
 
     await TestBed.configureTestingModule({
       imports: [ComparePageComponent],
-      providers: [{ provide: TripCompareService, useValue: { compare } }],
+      providers: [provideRouter([]), { provide: TripCompareService, useValue: { compare } }],
     }).compileComponents();
 
     const fixture: ComponentFixture<ComparePageComponent> =
@@ -54,11 +75,18 @@ describe('ComparePageComponent', () => {
     fixture.detectChanges();
 
     expect(compare).toHaveBeenCalledTimes(1);
-    const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
-    expect(text).toContain('Eurostar');
-    expect(text).toContain('Train');
-    expect(text).toContain('Score 92.4 / 100');
-    expect(text).toContain('Mode dégradé : stub-stay');
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.textContent).toContain('Eurostar');
+    expect(el.textContent).toContain('Score 92.4 / 100');
+    expect(el.textContent).toContain('Mode démo simulé');
+    expect(el.textContent).toContain('Mode dégradé : stub-stay');
+
+    el.querySelector<HTMLButtonElement>('.detail-btn')?.click();
+    fixture.detectChanges();
+
+    expect(el.querySelector('.detail-panel')).toBeTruthy();
+    expect(el.textContent).toContain('ES 9009');
+    expect(el.textContent).toContain('Voir & réserver le train');
   });
 
   it('blocks submission when no transport mode is selected', async () => {
@@ -66,7 +94,7 @@ describe('ComparePageComponent', () => {
 
     await TestBed.configureTestingModule({
       imports: [ComparePageComponent],
-      providers: [{ provide: TripCompareService, useValue: { compare } }],
+      providers: [provideRouter([]), { provide: TripCompareService, useValue: { compare } }],
     }).compileComponents();
 
     const fixture: ComponentFixture<ComparePageComponent> =
