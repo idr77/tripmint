@@ -107,24 +107,28 @@
       }
 
       <div class="form-grid">
-        <div class="field">
-          <label for="origin">Départ (aéroport ou ville IATA)</label>
+        <div class="field place-field">
+          <label for="origin">Départ (ville / gare / IATA)</label>
           <input
             id="origin"
             type="text"
             formControlName="origin"
-            maxlength="3"
-            placeholder="PAR, CDG, ORY"
+            placeholder="PAR, Lyon, Gare..."
             autocomplete="off"
-            list="origin-airports"
+            (input)="onPlaceInput('origin', $any($event.target).value)"
           />
-          <datalist id="origin-airports">
-            @for (airport of originSuggestions(); track airport.iataCode) {
-              <option [value]="airport.iataCode">
-                {{ airport.iataCode }} — {{ airport.name }} ({{ airport.cityName }})
-              </option>
-            }
-          </datalist>
+          @if (activePlaceField() === 'origin' && placeSuggestions().length > 0) {
+            <ul class="place-dropdown" role="listbox" aria-label="Suggestions de départ">
+              @for (place of placeSuggestions(); track place.type + place.code + place.name) {
+                <li>
+                  <button type="button" (click)="selectPlace('origin', place)">
+                    <span class="place-type">{{ placeTypeLabel(place.type) }}</span>
+                    <span><strong>{{ place.code }}</strong> — {{ place.name }}</span>
+                  </button>
+                </li>
+              }
+            </ul>
+          }
           @if (form.controls.origin.touched && form.controls.origin.invalid) {
             <small class="field-error">Code IATA à 3 lettres requis (ex. PAR ou CDG).</small>
           }
@@ -142,24 +146,28 @@
           </button>
         </div>
 
-        <div class="field">
-          <label for="destination">Destination (IATA)</label>
+        <div class="field place-field">
+          <label for="destination">Destination (ville / gare / IATA)</label>
           <input
             id="destination"
             type="text"
             formControlName="destination"
-            maxlength="3"
-            placeholder="LIS, LON"
+            placeholder="LIS, LON, Rome..."
             autocomplete="off"
-            list="destination-airports"
+            (input)="onPlaceInput('destination', $any($event.target).value)"
           />
-          <datalist id="destination-airports">
-            @for (airport of destinationSuggestions(); track airport.iataCode) {
-              <option [value]="airport.iataCode">
-                {{ airport.iataCode }} — {{ airport.name }} ({{ airport.cityName }})
-              </option>
-            }
-          </datalist>
+          @if (activePlaceField() === 'destination' && placeSuggestions().length > 0) {
+            <ul class="place-dropdown" role="listbox" aria-label="Suggestions de destination">
+              @for (place of placeSuggestions(); track place.type + place.code + place.name) {
+                <li>
+                  <button type="button" (click)="selectPlace('destination', place)">
+                    <span class="place-type">{{ placeTypeLabel(place.type) }}</span>
+                    <span><strong>{{ place.code }}</strong> — {{ place.name }}</span>
+                  </button>
+                </li>
+              }
+            </ul>
+          }
           @if (form.controls.destination.touched && form.controls.destination.invalid) {
             <small class="field-error">Code IATA à 3 lettres requis (ex. LIS).</small>
           }
@@ -167,6 +175,32 @@
             <small class="field-error">La destination doit être différente du départ.</small>
           }
         </div>
+
+        @if (isMultimodal()) {
+          <div class="field place-field">
+            <label for="alternativeOrigins">Autres départs (optionnel)</label>
+            <input
+              id="alternativeOrigins"
+              type="text"
+              formControlName="alternativeOrigins"
+              placeholder="ex. GVA, MRS"
+              autocomplete="off"
+              (input)="onPlaceInput('altOrigin', $any($event.target).value)"
+            />
+            @if (activePlaceField() === 'altOrigin' && placeSuggestions().length > 0) {
+              <ul class="place-dropdown" role="listbox" aria-label="Suggestions de départs alternatifs">
+                @for (place of placeSuggestions(); track place.type + place.code + place.name) {
+                  <li>
+                    <button type="button" (click)="selectPlace('altOrigin', place)">
+                      <span class="place-type">{{ placeTypeLabel(place.type) }}</span>
+                      <span><strong>{{ place.code }}</strong> — {{ place.name }}</span>
+                    </button>
+                  </li>
+                }
+              </ul>
+            }
+          </div>
+        }
 
         <div class="field">
           <label for="departureDate">Date aller</label>

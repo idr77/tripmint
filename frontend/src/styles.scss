@@ -254,3 +254,53 @@ select {
   background: var(--tm-surface);
   font-weight: 600;
 }
+
+.place-field {
+  position: relative;
+}
+
+.place-dropdown {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 30;
+  margin: 0.2rem 0 0;
+  padding: 0.25rem;
+  list-style: none;
+  background: var(--tm-surface);
+  border: 1px solid var(--tm-border);
+  border-radius: 0.6rem;
+  box-shadow: var(--tm-shadow);
+  max-height: 15rem;
+  overflow-y: auto;
+
+  button {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.4rem 0.55rem;
+    border: 0;
+    background: transparent;
+    border-radius: 0.4rem;
+    cursor: pointer;
+    text-align: left;
+    font-size: 0.82rem;
+
+    &:hover {
+      background: var(--tm-surface-muted);
+    }
+  }
+}
+
+.place-type,
+.origin-pill {
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  background: var(--tm-sky-soft);
+  color: var(--tm-sky-text);
+  white-space: nowrap;
+}

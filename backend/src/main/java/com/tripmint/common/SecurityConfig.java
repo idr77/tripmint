@@ -65,7 +65,8 @@ public class SecurityConfig {
 									HttpMethod.GET,
 									"/api/v1/health",
 									"/api/v1/pricing/trends",
-									"/api/v1/airports")
+									"/api/v1/airports",
+									"/api/v1/places")
 							.permitAll()
 							.requestMatchers(
 									HttpMethod.POST,

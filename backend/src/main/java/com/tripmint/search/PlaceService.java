@@ -1,0 +1,79 @@
+package com.tripmint.search;
+
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import org.springframework.stereotype.Service;
+
+/**
+ * Merges airport/city suggestions from {@link AirportProvider} with major European train/bus hubs
+ * so the unified search form supports both IATA codes and station names (US-T33).
+ */
+@Service
+public class PlaceService {
+
+	private static final List<PlaceSuggestion> STATION_HUBS = List.of(
+			new PlaceSuggestion("PAR", "Paris Gare de Lyon", "Paris", "FR", PlaceType.TRAIN_STATION),
+			new PlaceSuggestion("PAR", "Paris Gare du Nord", "Paris", "FR", PlaceType.TRAIN_STATION),
+			new PlaceSuggestion("PAR", "Paris Bercy Seine (Bus)", "Paris", "FR", PlaceType.BUS_STATION),
+			new PlaceSuggestion("LYS", "Lyon Part-Dieu", "Lyon", "FR", PlaceType.TRAIN_STATION),
+			new PlaceSuggestion("GVA", "Genève Cornavin", "Genève", "CH", PlaceType.TRAIN_STATION),
+			new PlaceSuggestion("GVA", "Genève Aéroport", "Genève", "CH", PlaceType.AIRPORT),
+			new PlaceSuggestion("MRS", "Marseille Saint-Charles", "Marseille", "FR", PlaceType.TRAIN_STATION),
+			new PlaceSuggestion("BOD", "Bordeaux Saint-Jean", "Bordeaux", "FR", PlaceType.TRAIN_STATION),
+			new PlaceSuggestion("NCE", "Nice-Ville", "Nice", "FR", PlaceType.TRAIN_STATION),
+			new PlaceSuggestion("TLS", "Toulouse Matabiau", "Toulouse", "FR", PlaceType.TRAIN_STATION),
+			new PlaceSuggestion("LIL", "Lille Europe", "Lille", "FR", PlaceType.TRAIN_STATION),
+			new PlaceSuggestion("BRU", "Bruxelles-Midi", "Bruxelles", "BE", PlaceType.TRAIN_STATION),
+			new PlaceSuggestion("LON", "London St Pancras International", "London", "GB", PlaceType.TRAIN_STATION),
+			new PlaceSuggestion("LON", "London Victoria Coach Station", "London", "GB", PlaceType.BUS_STATION),
+			new PlaceSuggestion("AMS", "Amsterdam Centraal", "Amsterdam", "NL", PlaceType.TRAIN_STATION),
+			new PlaceSuggestion("BCN", "Barcelona Sants", "Barcelona", "ES", PlaceType.TRAIN_STATION),
+			new PlaceSuggestion("MAD", "Madrid Atocha", "Madrid", "ES", PlaceType.TRAIN_STATION),
+			new PlaceSuggestion("MIL", "Milano Centrale", "Milan", "IT", PlaceType.TRAIN_STATION),
+			new PlaceSuggestion("ROM", "Roma Termini", "Rome", "IT", PlaceType.TRAIN_STATION));
+
+	private final AirportProvider airportProvider;
+
+	public PlaceService(AirportProvider airportProvider) {
+		this.airportProvider = airportProvider;
+	}
+
+	public List<PlaceSuggestion> searchPlaces(String query) {
+		if (query == null || query.trim().length() < 2) {
+			return List.of();
+		}
+		String normalized = query.trim().toLowerCase(Locale.ROOT);
+		Map<String, PlaceSuggestion> deduped = new LinkedHashMap<>();
+
+		for (PlaceSuggestion hub : STATION_HUBS) {
+			if (matches(hub, normalized)) {
+				deduped.putIfAbsent(hub.type() + ":" + hub.code() + ":" + hub.name(), hub);
+			}
+		}
+
+		for (AirportSuggestion airport : airportProvider.searchAirports(query)) {
+			PlaceType type = airport.name() != null
+					&& (airport.name().toLowerCase(Locale.ROOT).contains("tous")
+							|| airport.name().toLowerCase(Locale.ROOT).contains("all airports"))
+					? PlaceType.CITY
+					: PlaceType.AIRPORT;
+			PlaceSuggestion suggestion = new PlaceSuggestion(
+					airport.iataCode(),
+					airport.name(),
+					airport.cityName(),
+					airport.countryCode(),
+					type);
+			deduped.putIfAbsent(suggestion.type() + ":" + suggestion.code() + ":" + suggestion.name(), suggestion);
+		}
+
+		return deduped.values().stream().limit(12).toList();
+	}
+
+	private boolean matches(PlaceSuggestion place, String normalizedQuery) {
+		return place.code().toLowerCase(Locale.ROOT).contains(normalizedQuery)
+				|| place.name().toLowerCase(Locale.ROOT).contains(normalizedQuery)
+				|| place.cityName().toLowerCase(Locale.ROOT).contains(normalizedQuery);
+	}
+}

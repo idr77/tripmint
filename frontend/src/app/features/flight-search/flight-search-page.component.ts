@@ -9,10 +9,11 @@ import {
   distinctUntilChanged,
   of,
   startWith,
+  Subject,
   Subscription,
   switchMap,
 } from 'rxjs';
-import { AirportSuggestion } from '../../models/airport.model';
+import { AirportSuggestion, PlaceSuggestion, PlaceType } from '../../models/airport.model';
 import {
   ApiError,
   CabinClass,
@@ -60,6 +61,7 @@ import { buildSearchQueryParams } from './search-query-params';
 import { TripCompareResultsComponent } from './trip-compare-results.component';
 
 type SearchStatus = 'idle' | 'loading' | 'success' | 'error';
+type PlaceField = 'origin' | 'destination' | 'altOrigin';
 
 interface QuickRoutePreset {
   readonly label: string;
@@ -98,6 +100,7 @@ export class FlightSearchPageComponent {
   private activeSubscription: Subscription | null = null;
   private trendSubscription: Subscription | null = null;
   private lastAppliedQueryParams: string | null = null;
+  private readonly placeQuery$ = new Subject<{ field: PlaceField; query: string }>();
 
   protected readonly minDate = todayUtcIso();
   protected readonly maxFlexibleSlots = MAX_FLEXIBLE_SLOTS;
@@ -110,6 +113,8 @@ export class FlightSearchPageComponent {
 
   protected readonly originSuggestions = signal<readonly AirportSuggestion[]>([]);
   protected readonly destinationSuggestions = signal<readonly AirportSuggestion[]>([]);
+  protected readonly activePlaceField = signal<PlaceField | null>(null);
+  protected readonly placeSuggestions = signal<readonly PlaceSuggestion[]>([]);
 
   protected readonly presets: readonly QuickRoutePreset[] = [
     { label: 'PAR → LON (Multi-modal)', origin: 'PAR', destination: 'LON', maxBudget: null, multimodal: true },
@@ -130,6 +135,7 @@ export class FlightSearchPageComponent {
   protected readonly form = this.fb.group(
     {
       origin: this.fb.nonNullable.control('CDG', [Validators.required, iataCodeValidator()]),
+      alternativeOrigins: this.fb.nonNullable.control(''),
       destination: this.fb.nonNullable.control('LIS', [Validators.required, iataCodeValidator()]),
       departureDate: this.fb.nonNullable.control(addDaysIso(14), [Validators.required]),
       returnDate: this.fb.control<string | null>(addDaysIso(19)),
@@ -212,7 +218,10 @@ export class FlightSearchPageComponent {
       return false;
     }
     const val = this.fixedFormValues();
-    return Boolean(val.includeTrain || val.includeBus || val.includeStay || !val.includeFlight);
+    const hasAltOrigins = (val.alternativeOrigins ?? '').trim().length > 0;
+    return Boolean(
+      val.includeTrain || val.includeBus || val.includeStay || !val.includeFlight || hasAltOrigins,
+    );
   });
 
   protected readonly slotPreview = computed(() => {
@@ -311,8 +320,22 @@ export class FlightSearchPageComponent {
   protected readonly stopsLabel = stopsLabel;
 
   constructor() {
-    this.bindAirportAutocomplete(this.form.controls.origin, this.originSuggestions);
-    this.bindAirportAutocomplete(this.form.controls.destination, this.destinationSuggestions);
+    this.bindAirportAutocomplete(this.flexibleForm.controls.origin, this.originSuggestions);
+    this.bindAirportAutocomplete(this.flexibleForm.controls.destination, this.destinationSuggestions);
+    this.placeQuery$
+      .pipe(
+        debounceTime(200),
+        distinctUntilChanged((a, b) => a.field === b.field && a.query === b.query),
+        switchMap(({ query }) =>
+          query.length < 2
+            ? of([] as PlaceSuggestion[])
+            : this.airportService
+                .searchPlaces(query)
+                .pipe(catchError(() => of([] as PlaceSuggestion[]))),
+        ),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe((suggestions) => this.placeSuggestions.set(suggestions));
     this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       const key = this.serializeQueryParams(params);
       if (key === this.lastAppliedQueryParams) {
@@ -366,6 +389,48 @@ export class FlightSearchPageComponent {
     const ctrl = this.form.controls[controlName];
     ctrl.setValue(!ctrl.value);
     this.modeSelectionError.set(false);
+  }
+
+  protected placeTypeLabel(type: PlaceType): string {
+    switch (type) {
+      case 'CITY':
+        return 'Ville';
+      case 'TRAIN_STATION':
+        return 'Gare';
+      case 'BUS_STATION':
+        return 'Bus';
+      default:
+        return 'Aéroport';
+    }
+  }
+
+  protected onPlaceInput(field: PlaceField, value: string): void {
+    const token = field === 'altOrigin' ? (value.split(',').pop() ?? '').trim() : value.trim();
+    this.activePlaceField.set(field);
+    this.placeQuery$.next({ field, query: token });
+  }
+
+  protected selectPlace(field: PlaceField, place: PlaceSuggestion): void {
+    if (field === 'altOrigin') {
+      const existing = this.form.controls.alternativeOrigins.value
+        .split(',')
+        .map((c) => c.trim().toUpperCase())
+        .filter((c) => /^[A-Z]{3}$/.test(c));
+      if (!existing.includes(place.code)) {
+        existing.push(place.code);
+      }
+      this.form.controls.alternativeOrigins.setValue(existing.slice(0, 3).join(', '));
+    } else if (field === 'origin') {
+      this.form.controls.origin.setValue(place.code);
+    } else {
+      this.form.controls.destination.setValue(place.code);
+    }
+    this.closeSuggestions();
+  }
+
+  protected closeSuggestions(): void {
+    this.activePlaceField.set(null);
+    this.placeSuggestions.set([]);
   }
 
   protected onSubmit(): void {
@@ -613,6 +678,11 @@ export class FlightSearchPageComponent {
     }
 
     const raw = this.form.getRawValue();
+    const alternativeOrigins = raw.alternativeOrigins
+      .split(',')
+      .map((c) => c.trim().toUpperCase())
+      .filter((c) => /^[A-Z]{3}$/.test(c));
+    this.closeSuggestions();
     this.prepareLoadingState();
     this.activeSubscription = this.tripCompareService
       .compare({
@@ -628,6 +698,7 @@ export class FlightSearchPageComponent {
         maxBudget:
           raw.maxBudget !== null && raw.maxBudget !== undefined ? Number(raw.maxBudget) : null,
         sortBy: raw.sortBy,
+        alternativeOrigins: alternativeOrigins.length > 0 ? alternativeOrigins : undefined,
       })
       .subscribe({
         next: (result) => {

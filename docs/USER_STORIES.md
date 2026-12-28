@@ -273,4 +273,4 @@ Aucune fonctionnalité n'est codée « par la technique ». Chaque livraison sui
 | :--- | :--- | :---: | :---: | :--- |
 | **US-T31** | `NavitiaTrainAdapter` (`RestClient`, `MockRestServiceServer`), flag `TRAIN_PROVIDER_TYPE` et `priceType` (`LIVE`/`ESTIMATED`/`SANDBOX`/`DEMO`) | `US-F24` | `M` | 🟡 Implémenté (`feature/epic-f8-real-api-adapters`) |
 | **US-T32** | Configuration `BUS_PROVIDER_TYPE`, contrat d'adaptateur prêt + résilience par fournisseur | `US-F25` | `S` | 🟡 Implémenté (`feature/epic-f8-real-api-adapters`) |
-| **US-T33** | `StayProvider` → `List<StayOption>`, sélecteur hébergement UI & autocomplétion `PlaceSuggestion` | `US-F26` | `L` | 🟡 Implémenté partiellement (`feature/epic-f8-real-api-adapters` — `StayOption` & sélecteur livrés ; `PlaceSuggestion` à brancher avec API gares) |
+| **US-T33** | `StayProvider` → `List<StayOption>`, sélecteur hébergement UI & autocomplétion `PlaceSuggestion` + multi-aéroports/gares inter-villes | `US-F26` | `L` | 🟡 Implémenté (`feature/epic-f8-places-multi-origin` — `StayOption`, `GET /api/v1/places`, autocomplétion unifiée & `alternativeOrigins`) |

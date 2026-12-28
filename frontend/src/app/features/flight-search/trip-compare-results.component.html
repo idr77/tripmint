@@ -5,6 +5,9 @@
         <strong>{{ res.meta.totalResults }}</strong>
         {{ res.meta.totalResults > 1 ? 'options classées' : 'option classée' }}
         pour <strong>{{ res.meta.origin }} → {{ res.meta.destination }}</strong>
+        @if ((res.meta.originCodes?.length ?? 0) > 1) {
+          <span class="origin-pill">Départs comparés : {{ res.meta.originCodes?.join(', ') }}</span>
+        }
         @if (res.meta.filteredOutByBudget > 0) {
           <span class="muted">({{ res.meta.filteredOutByBudget }} écartée(s) par le budget)</span>
         }
@@ -46,6 +49,9 @@
                     {{ option.mode === 'TRAIN' ? '🚆 Train' : option.mode === 'BUS' ? '🚌 Bus' : '✈ Avion' }}
                   </span>
                   <strong class="carrier-name">{{ option.carrierName }}</strong>
+                  @if ((res.meta.originCodes?.length ?? 0) > 1 && option.originCode) {
+                    <span class="origin-pill">Départ {{ option.originCode }}</span>
+                  }
                   <span class="score-pill">Score {{ option.score.toFixed(1) }} / 100</span>
                   <span
                     class="price-type-badge"

@@ -91,7 +91,8 @@ public class TripScoringService {
 				score,
 				option.segments(),
 				candidate.bookingLinks(),
-				option.priceType());
+				option.priceType(),
+				candidate.originCode());
 	}
 
 	public record ScoredCandidate(
@@ -100,14 +101,25 @@ public class TripScoringService {
 			String stayLabel,
 			StayEstimate stayDetails,
 			BigDecimal totalTripPrice,
-			List<BookingLink> bookingLinks) {
+			List<BookingLink> bookingLinks,
+			String originCode) {
+
+		public ScoredCandidate(
+				TransportOption option,
+				BigDecimal stayPrice,
+				String stayLabel,
+				StayEstimate stayDetails,
+				BigDecimal totalTripPrice,
+				List<BookingLink> bookingLinks) {
+			this(option, stayPrice, stayLabel, stayDetails, totalTripPrice, bookingLinks, null);
+		}
 
 		public ScoredCandidate(
 				TransportOption option,
 				BigDecimal stayPrice,
 				String stayLabel,
 				BigDecimal totalTripPrice) {
-			this(option, stayPrice, stayLabel, null, totalTripPrice, List.of());
+			this(option, stayPrice, stayLabel, null, totalTripPrice, List.of(), null);
 		}
 	}
 }
