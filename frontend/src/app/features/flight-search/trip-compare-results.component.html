@@ -60,6 +60,9 @@
                   >
                     {{ priceTypeLabel(option.priceType) }}
                   </span>
+                  @if (isNearbyDate(option, res.meta.departureDate)) {
+                    <span class="price-type-badge estimated">Date approchante</span>
+                  }
                 </div>
                 <p class="option-meta">
                   Durée : {{ formatDuration(option.totalDurationMinutes) }}

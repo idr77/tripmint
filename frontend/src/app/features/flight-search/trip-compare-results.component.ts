@@ -122,6 +122,14 @@ export class TripCompareResultsComponent {
     this.currentPage.set(clamped);
   }
 
+  protected isNearbyDate(option: TripCompareOption, requestedDate: string): boolean {
+    if (option.mode !== 'FLIGHT' || option.segments.length === 0 || !requestedDate) {
+      return false;
+    }
+    const firstDep = option.segments[0].departureAt?.slice(0, 10);
+    return Boolean(firstDep && firstDep !== requestedDate.slice(0, 10));
+  }
+
   protected priceTypeLabel(priceType?: PriceType): string {
     switch (priceType) {
       case 'LIVE':

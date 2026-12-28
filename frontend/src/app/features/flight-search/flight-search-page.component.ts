@@ -141,15 +141,9 @@ export class FlightSearchPageComponent {
 
   protected readonly form = this.fb.group(
     {
-      origin: this.fb.nonNullable.control(formatPlaceLabel('CDG'), [
-        Validators.required,
-        iataCodeValidator(),
-      ]),
+      origin: this.fb.nonNullable.control('', [Validators.required, iataCodeValidator()]),
       alternativeOrigins: this.fb.nonNullable.control(''),
-      destination: this.fb.nonNullable.control(formatPlaceLabel('LIS'), [
-        Validators.required,
-        iataCodeValidator(),
-      ]),
+      destination: this.fb.nonNullable.control('', [Validators.required, iataCodeValidator()]),
       departureDate: this.fb.nonNullable.control(addDaysIso(14), [Validators.required]),
       returnDate: this.fb.control<string | null>(addDaysIso(19)),
       passengers: this.fb.nonNullable.control(1, [
@@ -173,14 +167,8 @@ export class FlightSearchPageComponent {
 
   protected readonly flexibleForm = this.fb.group(
     {
-      origin: this.fb.nonNullable.control(formatPlaceLabel('PAR'), [
-        Validators.required,
-        iataCodeValidator(),
-      ]),
-      destination: this.fb.nonNullable.control(formatPlaceLabel('LIS'), [
-        Validators.required,
-        iataCodeValidator(),
-      ]),
+      origin: this.fb.nonNullable.control('', [Validators.required, iataCodeValidator()]),
+      destination: this.fb.nonNullable.control('', [Validators.required, iataCodeValidator()]),
       windowStartDate: this.fb.nonNullable.control(addDaysIso(14), [Validators.required]),
       windowEndDate: this.fb.nonNullable.control(addDaysIso(24), [Validators.required]),
       stayDurationDays: this.fb.control<number | null>(5, [Validators.min(1), Validators.max(30)]),
@@ -570,6 +558,13 @@ export class FlightSearchPageComponent {
     }
     this.form.controls.maxBudget.setValue(Math.ceil(cheapest));
     this.submitFixed();
+  }
+
+  protected isNearbyFlightDate(offer: FlightOffer, requestedDate: string): boolean {
+    if (!offer.slices.length || !requestedDate) {
+      return false;
+    }
+    return offer.slices[0].departureAt.slice(0, 10) !== requestedDate.slice(0, 10);
   }
 
   protected openOfferDetail(offer: FlightOffer): void {

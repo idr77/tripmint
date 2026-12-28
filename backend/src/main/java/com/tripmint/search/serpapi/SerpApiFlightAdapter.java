@@ -1,0 +1,184 @@
+package com.tripmint.search.serpapi;
+
+import com.tripmint.common.ExternalProviderException;
+import com.tripmint.common.ProviderTimeoutException;
+import com.tripmint.search.FlightOffer;
+import com.tripmint.search.FlightProvider;
+import com.tripmint.search.FlightSearchRequest;
+import com.tripmint.search.FlightSegment;
+import com.tripmint.search.FlightSlice;
+import com.tripmint.search.SliceDirection;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
+import org.springframework.stereotype.Component;
+import org.springframework.web.client.ResourceAccessException;
+import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientResponseException;
+
+/**
+ * Adapter for SerpAPI Google Flights live exact-date fares (free tier: 100 searches/month).
+ * Activated when {@code tripmint.flight-provider.type=serpapi}.
+ */
+@Component("rawFlightProvider")
+@ConditionalOnProperty(name = "tripmint.flight-provider.type", havingValue = "serpapi")
+public class SerpApiFlightAdapter implements FlightProvider {
+
+	private static final String PROVIDER_NAME = "serpapi-google-flights";
+	private static final DateTimeFormatter SERP_DT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
+
+	private final RestClient restClient;
+	private final SerpApiProperties properties;
+
+	@Autowired
+	public SerpApiFlightAdapter(SerpApiProperties properties) {
+		this(buildRestClient(properties), properties);
+	}
+
+	public SerpApiFlightAdapter(RestClient restClient, SerpApiProperties properties) {
+		this.restClient = restClient;
+		this.properties = properties;
+	}
+
+	@Override
+	public String providerName() {
+		return PROVIDER_NAME;
+	}
+
+	@Override
+	public List<FlightOffer> searchFlights(FlightSearchRequest request) {
+		if (properties.apiKey().isBlank()) {
+			throw new ExternalProviderException("SerpAPI key is missing (SERPAPI_KEY)");
+		}
+		boolean oneWay = request.returnDate() == null;
+		SerpApiDtos.GoogleFlightsResponse body;
+		try {
+			body = restClient.get()
+					.uri(uriBuilder -> {
+						var builder = uriBuilder
+								.path("/search.json")
+								.queryParam("engine", "google_flights")
+								.queryParam("departure_id", request.origin())
+								.queryParam("arrival_id", request.destination())
+								.queryParam("outbound_date", request.departureDate().toString())
+								.queryParam("currency", "EUR")
+								.queryParam("hl", "fr")
+								.queryParam("adults", request.passengers())
+								.queryParam("type", oneWay ? "2" : "1")
+								.queryParam("api_key", properties.apiKey());
+						if (!oneWay) {
+							builder.queryParam("return_date", request.returnDate().toString());
+						}
+						return builder.build();
+					})
+					.retrieve()
+					.body(SerpApiDtos.GoogleFlightsResponse.class);
+		} catch (RestClientResponseException ex) {
+			throw new ExternalProviderException(
+					"SerpAPI returned HTTP " + ex.getStatusCode().value(), ex);
+		} catch (ResourceAccessException ex) {
+			throw new ProviderTimeoutException("SerpAPI timed out or is unreachable", ex);
+		}
+
+		if (body == null) {
+			return List.of();
+		}
+		List<SerpApiDtos.FlightGroup> groups = new ArrayList<>();
+		if (body.bestFlights() != null) {
+			groups.addAll(body.bestFlights());
+		}
+		if (body.otherFlights() != null) {
+			groups.addAll(body.otherFlights());
+		}
+		if (groups.isEmpty()) {
+			return List.of();
+		}
+
+		AtomicInteger index = new AtomicInteger(1);
+		return groups.stream()
+				.filter(group -> group.price() != null && group.flights() != null && !group.flights().isEmpty())
+				.limit(15)
+				.map(group -> mapOffer(group, request, index.getAndIncrement()))
+				.toList();
+	}
+
+	private FlightOffer mapOffer(
+			SerpApiDtos.FlightGroup group,
+			FlightSearchRequest request,
+			int index) {
+		List<FlightSegment> segments = new ArrayList<>();
+		for (SerpApiDtos.FlightLeg leg : group.flights()) {
+			String origin = leg.departureAirport() != null && leg.departureAirport().id() != null
+					? leg.departureAirport().id() : request.origin();
+			String dest = leg.arrivalAirport() != null && leg.arrivalAirport().id() != null
+					? leg.arrivalAirport().id() : request.destination();
+			LocalDateTime dep = parseTime(
+					leg.departureAirport() != null ? leg.departureAirport().time() : null,
+					request.departureDate().atTime(9, 0));
+			int dur = leg.duration() != null && leg.duration() > 0 ? leg.duration() : 120;
+			LocalDateTime arr = parseTime(
+					leg.arrivalAirport() != null ? leg.arrivalAirport().time() : null,
+					dep.plusMinutes(dur));
+			String airline = leg.airline() != null && !leg.airline().isBlank() ? leg.airline() : "Compagnie";
+			String flightNo = leg.flightNumber() != null ? leg.flightNumber() : "";
+			String code = flightNo.contains(" ") ? flightNo.split(" ")[0] : airline.substring(0, Math.min(2, airline.length())).toUpperCase();
+			segments.add(new FlightSegment(origin, dest, dep, arr, dur, code, airline, airline, flightNo));
+		}
+
+		FlightSegment first = segments.getFirst();
+		FlightSegment last = segments.getLast();
+		int totalDuration = group.totalDuration() != null && group.totalDuration() > 0
+				? group.totalDuration()
+				: segments.stream().mapToInt(FlightSegment::durationMinutes).sum();
+		int stops = Math.max(0, segments.size() - 1);
+
+		FlightSlice outbound = new FlightSlice(
+				SliceDirection.OUTBOUND,
+				first.origin(),
+				last.destination(),
+				first.departureAt(),
+				last.arrivalAt(),
+				totalDuration,
+				stops,
+				List.copyOf(segments));
+
+		BigDecimal total = group.price().setScale(2, RoundingMode.HALF_UP);
+		return new FlightOffer(
+				"serp-" + request.origin().toLowerCase() + "-" + request.destination().toLowerCase() + "-" + index,
+				PROVIDER_NAME,
+				total,
+				"EUR",
+				first.marketingCarrierCode(),
+				first.marketingCarrierName(),
+				null,
+				List.of(outbound));
+	}
+
+	private LocalDateTime parseTime(String raw, LocalDateTime fallback) {
+		if (raw == null || raw.isBlank()) {
+			return fallback;
+		}
+		try {
+			return LocalDateTime.parse(raw.trim(), SERP_DT);
+		} catch (RuntimeException ex) {
+			return fallback;
+		}
+	}
+
+	private static RestClient buildRestClient(SerpApiProperties properties) {
+		SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
+		factory.setConnectTimeout(properties.connectTimeout());
+		factory.setReadTimeout(properties.readTimeout());
+		return RestClient.builder()
+				.baseUrl(properties.baseUrl())
+				.requestFactory(factory)
+				.build();
+	}
+}

@@ -38,15 +38,26 @@ public class TransitousBusAdapter implements TransportProvider {
 
 	private final RestClient restClient;
 	private final TransitousProperties properties;
+	private final TransitousGeocoderService geocoder;
 
 	@Autowired
-	public TransitousBusAdapter(TransitousProperties properties) {
-		this(buildRestClient(properties), properties);
+	public TransitousBusAdapter(
+			TransitousProperties properties,
+			TransitousGeocoderService geocoder) {
+		this(buildRestClient(properties), properties, geocoder);
 	}
 
 	public TransitousBusAdapter(RestClient restClient, TransitousProperties properties) {
+		this(restClient, properties, null);
+	}
+
+	public TransitousBusAdapter(
+			RestClient restClient,
+			TransitousProperties properties,
+			TransitousGeocoderService geocoder) {
 		this.restClient = restClient;
 		this.properties = properties;
+		this.geocoder = geocoder;
 	}
 
 	@Override
@@ -62,10 +73,18 @@ public class TransitousBusAdapter implements TransportProvider {
 	@Override
 	public List<TransportOption> search(TripCompareRequest request) {
 		String from = TransitousTrainAdapter.CITY_COORDS.get(request.origin());
+		if (from == null && geocoder != null) {
+			from = geocoder.resolveCoords(request.origin()).orElse(null);
+		}
 		String to = TransitousTrainAdapter.CITY_COORDS.get(request.destination());
+		if (to == null && geocoder != null) {
+			to = geocoder.resolveCoords(request.destination()).orElse(null);
+		}
 		if (from == null || to == null) {
 			return List.of();
 		}
+		String resolvedFrom = from;
+		String resolvedTo = to;
 		String departureIso = request.departureDate() + "T08:00:00Z";
 
 		TransitousDtos.PlanResponse body;
@@ -73,8 +92,8 @@ public class TransitousBusAdapter implements TransportProvider {
 			body = restClient.get()
 					.uri(uriBuilder -> uriBuilder
 							.path("/plan")
-							.queryParam("fromPlace", from)
-							.queryParam("toPlace", to)
+							.queryParam("fromPlace", resolvedFrom)
+							.queryParam("toPlace", resolvedTo)
 							.queryParam("time", departureIso)
 							.queryParam("transitModes", "COACH,BUS")
 							.build())

@@ -66,16 +66,27 @@ public class OverpassStayAdapter implements StayProvider {
 
 	private final RestClient restClient;
 	private final OverpassProperties properties;
+	private final com.tripmint.multimodal.transitous.TransitousGeocoderService geocoder;
 	private final StubStayProvider fallback = new StubStayProvider();
 
 	@Autowired
-	public OverpassStayAdapter(OverpassProperties properties) {
-		this(buildRestClient(properties), properties);
+	public OverpassStayAdapter(
+			OverpassProperties properties,
+			com.tripmint.multimodal.transitous.TransitousGeocoderService geocoder) {
+		this(buildRestClient(properties), properties, geocoder);
 	}
 
 	public OverpassStayAdapter(RestClient restClient, OverpassProperties properties) {
+		this(restClient, properties, null);
+	}
+
+	public OverpassStayAdapter(
+			RestClient restClient,
+			OverpassProperties properties,
+			com.tripmint.multimodal.transitous.TransitousGeocoderService geocoder) {
 		this.restClient = restClient;
 		this.properties = properties;
+		this.geocoder = geocoder;
 	}
 
 	@Override
@@ -111,6 +122,9 @@ public class OverpassStayAdapter implements StayProvider {
 			return List.of();
 		}
 		double[] center = CITY_CENTERS.get(request.destination());
+		if (center == null && geocoder != null) {
+			center = geocoder.resolveLatLon(request.destination()).orElse(null);
+		}
 		Optional<StayEstimate> baseEstimateOpt = fallback.estimate(request, nights);
 		if (center == null || baseEstimateOpt.isEmpty()) {
 			return fallback.listOptions(request, nights);

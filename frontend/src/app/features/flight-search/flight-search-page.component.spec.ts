@@ -44,6 +44,17 @@ describe('FlightSearchPageComponent', () => {
     localStorage.clear();
   });
 
+  function createSeededFixture() {
+    const fixture = TestBed.createComponent(FlightSearchPageComponent);
+    const component = fixture.componentInstance as unknown as {
+      form: FlightSearchPageComponent['form'];
+      flexibleForm: FlightSearchPageComponent['flexibleForm'];
+    };
+    component.form.patchValue({ origin: 'Paris-CDG (CDG)', destination: 'Lisbonne (LIS)' });
+    component.flexibleForm.patchValue({ origin: 'Paris (PAR)', destination: 'Lisbonne (LIS)' });
+    return fixture;
+  }
+
   it('blocks submission and displays validation errors when origin equals destination or returnDate precedes departureDate', async () => {
     const fixture = TestBed.createComponent(FlightSearchPageComponent);
     const component = fixture.componentInstance as unknown as {
@@ -68,7 +79,7 @@ describe('FlightSearchPageComponent', () => {
   });
 
   it('shows loading state, renders sorted offers with price trend badge, and opens the detail drawer on click', async () => {
-    const fixture = TestBed.createComponent(FlightSearchPageComponent);
+    const fixture = createSeededFixture();
     await fixture.whenStable();
 
     const submitButton = (fixture.nativeElement as HTMLElement).querySelector(
@@ -109,7 +120,7 @@ describe('FlightSearchPageComponent', () => {
   });
 
   it('shows budget-filtered guidance with cheapest available price and supports one-click adjustment', async () => {
-    const fixture = TestBed.createComponent(FlightSearchPageComponent);
+    const fixture = createSeededFixture();
     await fixture.whenStable();
 
     const submitButton = (fixture.nativeElement as HTMLElement).querySelector(
@@ -154,7 +165,7 @@ describe('FlightSearchPageComponent', () => {
   });
 
   it('shows empty state when no flights exist on route', async () => {
-    const fixture = TestBed.createComponent(FlightSearchPageComponent);
+    const fixture = createSeededFixture();
     await fixture.whenStable();
 
     const submitButton = (fixture.nativeElement as HTMLElement).querySelector(
@@ -186,7 +197,7 @@ describe('FlightSearchPageComponent', () => {
   });
 
   it('renders structured ApiError on 504 timeout and allows retrying', async () => {
-    const fixture = TestBed.createComponent(FlightSearchPageComponent);
+    const fixture = createSeededFixture();
     await fixture.whenStable();
 
     const submitButton = (fixture.nativeElement as HTMLElement).querySelector(
@@ -253,7 +264,7 @@ describe('FlightSearchPageComponent', () => {
   });
 
   it('executes flexible search, shows savings/real airport/partial warning, opens detail, and drills down to fixed offers', async () => {
-    const fixture = TestBed.createComponent(FlightSearchPageComponent);
+    const fixture = createSeededFixture();
     await fixture.whenStable();
 
     const host = fixture.nativeElement as HTMLElement;
@@ -301,7 +312,7 @@ describe('FlightSearchPageComponent', () => {
   });
 
   it('shows budget-filtered guidance in flexible mode with cheapest departure date and one-click adjustment', async () => {
-    const fixture = TestBed.createComponent(FlightSearchPageComponent);
+    const fixture = createSeededFixture();
     await fixture.whenStable();
 
     const host = fixture.nativeElement as HTMLElement;
@@ -349,7 +360,7 @@ describe('FlightSearchPageComponent', () => {
   });
 
   it('redirects anonymous visitors to /login with returnUrl when following a search', async () => {
-    const fixture = TestBed.createComponent(FlightSearchPageComponent);
+    const fixture = createSeededFixture();
     await fixture.whenStable();
     const router = TestBed.inject(Router);
     const navigateSpy = vi.spyOn(router, 'navigate').mockResolvedValue(true);
@@ -379,7 +390,7 @@ describe('FlightSearchPageComponent', () => {
 
   it('follows a fixed search when authenticated: opens panel and POSTs the saved search', async () => {
     storeAuthenticatedSession();
-    const fixture = TestBed.createComponent(FlightSearchPageComponent);
+    const fixture = createSeededFixture();
     await fixture.whenStable();
 
     (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>(
@@ -428,7 +439,7 @@ describe('FlightSearchPageComponent', () => {
 
   it('shows the server quota error (400) when following fails, without blocking results', async () => {
     storeAuthenticatedSession();
-    const fixture = TestBed.createComponent(FlightSearchPageComponent);
+    const fixture = createSeededFixture();
     await fixture.whenStable();
 
     (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>(
@@ -465,7 +476,7 @@ describe('FlightSearchPageComponent', () => {
 
   it('rejects a whitespace-only favorite label without posting a saved search', async () => {
     storeAuthenticatedSession();
-    const fixture = TestBed.createComponent(FlightSearchPageComponent);
+    const fixture = createSeededFixture();
     await fixture.whenStable();
 
     (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>(
@@ -491,7 +502,7 @@ describe('FlightSearchPageComponent', () => {
   });
 
   it('routes to /api/v1/trips/compare when Train/Bus/Stay pills are enabled and applies city chips in unified mode', async () => {
-    const fixture = TestBed.createComponent(FlightSearchPageComponent);
+    const fixture = createSeededFixture();
     await fixture.whenStable();
 
     const host = fixture.nativeElement as HTMLElement;

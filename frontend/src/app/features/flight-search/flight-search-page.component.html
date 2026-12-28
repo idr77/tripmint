@@ -654,6 +654,9 @@
                       <div class="airline">
                         <span class="airline-code">{{ offer.airlineCode }}</span>
                         <span class="airline-name">{{ offer.airlineName }}</span>
+                        @if (isNearbyFlightDate(offer, res.meta.departureDate)) {
+                          <span class="stops">Date approchante</span>
+                        }
                       </div>
 
                       <div class="slices">

@@ -147,6 +147,8 @@ Aucune fonctionnalité n'est codée « par la technique ». Chaque livraison sui
 | **US-F25** | **En tant que** produit évolutif, **je veux** disposer d'un point d'extension `Adapter` bus activable par configuration dès qu'un partenariat est ouvert. | `P2` | `S` | 🟡 Implémenté (`feature/epic-f8-real-api-adapters`) |
 | **US-F26** | **En tant que** voyageur, **je veux** choisir parmi plusieurs **vraies offres d'hébergement** (noms réels via **OpenStreetMap Overpass**, note, annulation gratuite, prix/nuit estimé) et voir le budget total se recalculer. | `P2` | `L` | 🟡 Implémenté (`feature/epic-f8-places-multi-origin`) |
 | **US-F29** | **En tant que** voyageur, **je veux** consulter des **tarifs de vols réels en cache** (via **Travelpayouts / Aviasales Data API v3**, alternative gratuite à Duffel Sandbox), **afin de** comparer de vrais prix de compagnies. | `P2` | `M` | 🟡 Implémenté (`feature/epic-f8-places-multi-origin`) |
+| **US-F30** | **En tant que** voyageur, **je veux** obtenir des **vols temps réel à la date exacte** (via **SerpAPI `google_flights`** free tier) combinés en **multi-providers** avec fallback automatique (ex. `serpapi` + `travelpayouts`), avec badge clair **`Tarif live`** / **`Date approchante`**, **afin de** ne plus obtenir `0` vol ni de badge `Démo` trompeur. | `P1` | `L` | 🟡 En cours (`feature/epic-f8-places-multi-origin`) |
+| **US-F31** | **En tant que** voyageur, **je veux** rechercher **n'importe quelle ville ou gare** (sans liste en dur) grâce au **géocodage dynamique** (Transitous `/geocode`), **afin que** toute destination européenne fonctionne en train, bus et hébergement. | `P1` | `M` | 🟡 En cours (`feature/epic-f8-places-multi-origin`) |
 
 ---
 
@@ -277,7 +279,10 @@ Aucune fonctionnalité n'est codée « par la technique ». Chaque livraison sui
 | **US-T33** | `StayProvider` → `List<StayOption>`, sélecteur hébergement UI & autocomplétion `PlaceSuggestion` + multi-aéroports/gares inter-villes | `US-F26` | `L` | 🟡 Implémenté (`feature/epic-f8-places-multi-origin` — `StayOption`, `GET /api/v1/places`, autocomplétion unifiée & `alternativeOrigins`) |
 | **US-T36** | `TransitousTrainAdapter` (`api.transitous.org/api/v1/plan`, sans clé API, DTOs confinés, `PriceType.ESTIMATED`, `MockRestServiceServer`) + flag `TRAIN_PROVIDER_TYPE=transitous` | `US-F24` | `M` | 🟡 Implémenté (`5c560a6`) |
 | **US-T37** | `OverpassStayAdapter` (`overpass-api.de`, vrais hôtels OSM, fallback `StubStayProvider`, `MockRestServiceServer`) + flag `STAY_PROVIDER_TYPE=overpass` | `US-F26` | `M` | 🟡 Implémenté (`5c560a6`) |
-| **US-T38** | `TravelpayoutsFlightAdapter` (`aviasales/v3/prices_for_dates`, vrais prix cachés via `TRAVELPAYOUTS_TOKEN`, `MockRestServiceServer`) + flag `FLIGHT_PROVIDER_TYPE=travelpayouts` | `US-F29` | `M` | 🟡 Implémenté (`5c560a6`) |
+| **US-T38** | `TravelpayoutsFlightAdapter` (`aviasales/v3/prices_for_dates`, vrais prix cachés via `TRAVELPAYOUTS_TOKEN`, `MockRestServiceServer`) + flag `FLIGHT_PROVIDER_TYPE=travelpayouts` | `US-F29` | `M` | 🟡 Implémenté (`5c560a6` / `789ca8f`) |
+| **US-T39** | `TransitousGeocoderService` (`api.transitous.org/api/v1/geocode`, cache mémoire thread-safe) branché dans `PlaceService`, `TransitousTrainAdapter`, `TransitousBusAdapter` et `OverpassStayAdapter` pour supprimer les listes/coordonnées en dur | `US-F31` | `M` | 🟡 En cours |
+| **US-T40** | `SerpApiFlightAdapter` (`google_flights` via `SERPAPI_KEY`, `MockRestServiceServer`) + `CompositeFlightProvider` (`FLIGHT_PROVIDER_TYPE=composite`, fallback/agrégation + déduplication) | `US-F30` | `L` | 🟡 En cours |
+| **US-T41** | Propagation correcte de `PriceType` (`LIVE`/`SANDBOX`/`ESTIMATED`/`DEMO`) dans `FlightTransportOption`/`FlightTransportProvider`, badge **`Date approchante`** en UI et suppression du pré-remplissage `Paris → Lisbonne` | `US-F30` | `S` | 🟡 En cours |
 
 ---
 
