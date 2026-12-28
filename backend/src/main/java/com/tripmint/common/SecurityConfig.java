@@ -71,6 +71,7 @@ public class SecurityConfig {
 									HttpMethod.POST,
 									"/api/v1/flights/search",
 									"/api/v1/flights/search/flexible",
+									"/api/v1/trips/compare",
 									"/api/v1/auth/register",
 									"/api/v1/auth/login")
 							.permitAll()

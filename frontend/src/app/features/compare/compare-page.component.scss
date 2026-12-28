@@ -1,0 +1,153 @@
+.compare-header {
+  margin-bottom: 1.2rem;
+
+  h2 {
+    margin: 0 0 0.25rem;
+  }
+}
+
+.page-subtitle {
+  margin: 0;
+  color: var(--tm-text-muted);
+  font-size: 0.9rem;
+}
+
+.compare-form {
+  padding: 1.15rem;
+  border-radius: var(--tm-radius);
+  background: var(--tm-surface);
+  border: 1px solid var(--tm-border);
+  margin-bottom: 1.25rem;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 0.9rem;
+
+  label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    font-size: 0.82rem;
+    font-weight: 600;
+  }
+
+  input,
+  select {
+    padding: 0.45rem 0.6rem;
+    border: 1px solid var(--tm-border);
+    border-radius: 0.5rem;
+    font-size: 0.9rem;
+  }
+}
+
+.mode-toggles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+}
+
+.checkbox-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+
+.compare-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.9rem;
+  font-size: 0.88rem;
+  color: var(--tm-text-muted);
+}
+
+.degraded-pill {
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  background: var(--tm-error-bg);
+  color: var(--tm-error-text);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.option-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+.option-card {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem 1.15rem;
+  border-radius: var(--tm-radius);
+  background: var(--tm-surface);
+  border: 1px solid var(--tm-border);
+}
+
+.option-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.35rem;
+}
+
+.mode-badge,
+.score-pill {
+  padding: 0.14rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+.mode-badge {
+  background: var(--tm-primary-soft);
+  color: var(--tm-primary-dark);
+
+  &.train {
+    background: #dcfce7;
+    color: #166534;
+  }
+}
+
+.score-pill {
+  background: var(--tm-surface-muted);
+  color: var(--tm-text);
+}
+
+.option-meta {
+  margin: 0;
+  font-size: 0.86rem;
+  color: var(--tm-text-muted);
+}
+
+.option-pricing {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.2rem;
+}
+
+.total-price {
+  font-size: 1.15rem;
+  color: var(--tm-primary-dark);
+}
+
+.breakdown {
+  color: var(--tm-text-muted);
+  font-size: 0.78rem;
+}

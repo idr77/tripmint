@@ -156,7 +156,7 @@ test.describe('Parcours P3 — Inscription, favori et alerte', () => {
 
     // 4. La déconnexion redirige vers / et révoque l'accès aux pages protégées.
     await page.getByRole('button', { name: 'Déconnexion' }).click();
-    await expect.poll(() => page.url()).toBe('http://127.0.0.1:4200/');
+    await expect(page).toHaveURL(/\/$/);
     await expect(page.getByRole('link', { name: 'Connexion' })).toBeVisible();
 
     await page.goto('/alerts');
