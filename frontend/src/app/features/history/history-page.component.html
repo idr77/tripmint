@@ -1,30 +1,28 @@
 <section class="page-header">
   <div>
-    <h2>Historique de mes recherches</h2>
-    <p class="page-subtitle">
-      Vos 50 dernières recherches de vols (dates fixes et flexibles) prêtes à relancer en un clic.
-    </p>
+    <h2>{{ i18n.t('history.title') }}</h2>
+    <p class="page-subtitle">{{ i18n.t('history.subtitle') }}</p>
   </div>
   @if (status() === 'success' && entries().length > 0) {
     <div class="header-actions">
       <span class="count-pill">{{ entries().length }} / 50</span>
       @if (confirmingClearAll()) {
         <span class="confirm-inline">
-          <span>Tout effacer ?</span>
+          <span>{{ i18n.t('history.clearAllConfirm') }}</span>
           <button
             type="button"
             class="tm-btn tm-btn-danger confirm-clear-btn"
             [disabled]="clearingAll()"
             (click)="confirmClearAll()"
           >
-            Confirmer
+            {{ i18n.t('common.confirm') }}
           </button>
           <button
             type="button"
             class="tm-btn tm-btn-secondary cancel-clear-btn"
             (click)="cancelClearAll()"
           >
-            Annuler
+            {{ i18n.t('common.cancel') }}
           </button>
         </span>
       } @else {
@@ -33,7 +31,7 @@
           class="tm-btn tm-btn-secondary clear-all-btn"
           (click)="askClearAll()"
         >
-          Tout effacer
+          {{ i18n.t('history.clearAll') }}
         </button>
       }
     </div>
@@ -48,26 +46,24 @@
   @case ('loading') {
     <section class="tm-state-card state-loading" aria-busy="true" aria-live="polite">
       <div class="tm-spinner" aria-hidden="true"></div>
-      <p>Chargement de votre historique...</p>
+      <p>{{ i18n.t('history.loading') }}</p>
     </section>
   }
 
   @case ('error') {
     <section class="tm-state-card state-error" role="alert">
-      <h2>Impossible de charger votre historique</h2>
+      <h2>{{ i18n.t('history.errorTitle') }}</h2>
       <p>{{ errorMessage() }}</p>
-      <button type="button" class="tm-btn tm-btn-secondary" (click)="load()">Réessayer</button>
+      <button type="button" class="tm-btn tm-btn-secondary" (click)="load()">{{ i18n.t('common.retry') }}</button>
     </section>
   }
 
   @case ('success') {
     @if (isEmpty()) {
       <section class="tm-state-card state-empty">
-        <h2>Aucune recherche récente</h2>
-        <p>
-          Les recherches que vous lancez en étant connecté apparaîtront automatiquement ici.
-        </p>
-        <a class="tm-btn tm-btn-primary" routerLink="/">Rechercher un vol</a>
+        <h2>{{ i18n.t('history.emptyTitle') }}</h2>
+        <p>{{ i18n.t('history.emptyText') }}</p>
+        <a class="tm-btn tm-btn-primary" routerLink="/">{{ i18n.t('saved.searchFlight') }}</a>
       </section>
     } @else {
       <ul class="history-list">
@@ -76,48 +72,48 @@
             <article class="history-card">
               <div class="history-main">
                 <div class="history-header">
-                  <strong class="history-route">{{ formatPlaceLabel(entry.origin) }} → {{ formatPlaceLabel(entry.destination) }}</strong>
+                  <strong class="history-route">{{ formatPlaceLabel(entry.origin, i18n.locale()) }} → {{ formatPlaceLabel(entry.destination, i18n.locale()) }}</strong>
                   <span class="mode-badge">
-                    {{ entry.searchMode === 'FIXED' ? 'Dates fixes' : 'Dates flexibles' }}
+                    {{ entry.searchMode === 'FIXED' ? i18n.t('saved.modeFixed') : i18n.t('saved.modeFlexible') }}
                   </span>
                   <span class="results-badge">
                     {{ entry.resultsCount }}
-                    {{ entry.resultsCount > 1 ? 'résultats' : 'résultat' }}
+                    {{ entry.resultsCount > 1 ? i18n.t('history.resultMany') : i18n.t('history.resultOne') }}
                   </span>
                 </div>
 
                 <p class="history-meta">
                   @if (entry.searchMode === 'FIXED') {
-                    {{ formatShortDate(entry.departureDate) }}
+                    {{ formatShortDate(entry.departureDate, i18n.locale()) }}
                     @if (entry.returnDate) {
-                      → {{ formatShortDate(entry.returnDate) }}
+                      → {{ formatShortDate(entry.returnDate, i18n.locale()) }}
                     }
                   } @else {
-                    fenêtre {{ formatShortDate(entry.windowStartDate) }} →
-                    {{ formatShortDate(entry.windowEndDate) }} · séjour
-                    {{ entry.stayDurationDays ? entry.stayDurationDays + ' j' : 'aller simple' }}
+                    {{ i18n.t('common.window') }} {{ formatShortDate(entry.windowStartDate, i18n.locale()) }} →
+                    {{ formatShortDate(entry.windowEndDate, i18n.locale()) }} · {{ i18n.t('common.stay') }}
+                    {{ entry.stayDurationDays ? entry.stayDurationDays + ' ' + i18n.t('common.dayShort') : i18n.t('common.oneWayLower') }}
                   }
-                  · {{ entry.passengers }} passager{{ entry.passengers > 1 ? 's' : '' }}
+                  · {{ entry.passengers }} {{ entry.passengers > 1 ? i18n.t('common.passengers') : i18n.t('common.passenger') }}
                   · {{ entry.cabinClass }}
                   @if (entry.maxStops !== null) {
-                    · {{ entry.maxStops === 0 ? 'direct' : entry.maxStops + ' escale(s) max' }}
+                    · {{ entry.maxStops === 0 ? i18n.t('common.direct').toLowerCase() : i18n.t('common.maxStopsValue', { count: entry.maxStops }) }}
                   }
                 </p>
 
                 <div class="history-metrics">
                   <span>
-                    Meilleur prix :
+                    {{ i18n.t('history.bestPrice') }}
                     <strong>
-                      {{ entry.cheapestPrice !== null ? formatPrice(entry.cheapestPrice, 'EUR') : '—' }}
+                      {{ entry.cheapestPrice !== null ? formatPrice(entry.cheapestPrice, 'EUR', i18n.locale()) : '—' }}
                     </strong>
                   </span>
                   @if (entry.maxBudget !== null) {
                     <span>
-                      Budget max :
-                      <strong>{{ formatPrice(entry.maxBudget, 'EUR') }}</strong>
+                      {{ i18n.t('history.maxBudget') }}
+                      <strong>{{ formatPrice(entry.maxBudget, 'EUR', i18n.locale()) }}</strong>
                     </span>
                   }
-                  <span class="muted">Recherché le {{ formatDateTime(entry.searchedAt) }}</span>
+                  <span class="muted">{{ i18n.t('history.searchedAt', { date: formatDateTime(entry.searchedAt, i18n.locale()) }) }}</span>
                 </div>
               </div>
 
@@ -127,25 +123,25 @@
                   class="tm-btn tm-btn-primary relaunch-btn"
                   (click)="relaunch(entry)"
                 >
-                  Relancer
+                  {{ i18n.t('common.relaunch') }}
                 </button>
                 @if (confirmingDeleteId() === entry.id) {
                   <span class="confirm-inline">
-                    <span>Supprimer ?</span>
+                    <span>{{ i18n.t('common.deleteConfirm') }}</span>
                     <button
                       type="button"
                       class="tm-btn tm-btn-danger confirm-delete-btn"
                       [disabled]="deletingId() === entry.id"
                       (click)="confirmDelete(entry)"
                     >
-                      Confirmer
+                      {{ i18n.t('common.confirm') }}
                     </button>
                     <button
                       type="button"
                       class="tm-btn tm-btn-secondary cancel-delete-btn"
                       (click)="cancelDelete()"
                     >
-                      Annuler
+                      {{ i18n.t('common.cancel') }}
                     </button>
                   </span>
                 } @else {
@@ -154,7 +150,7 @@
                     class="tm-btn tm-btn-secondary delete-btn"
                     (click)="askDelete(entry)"
                   >
-                    Supprimer
+                    {{ i18n.t('common.delete') }}
                   </button>
                 }
               </div>

@@ -38,6 +38,7 @@ import { AirportService } from '../../services/airport.service';
 import { FlightSearchService } from '../../services/flight-search.service';
 import { PricingService } from '../../services/pricing.service';
 import { TripCompareService } from '../../services/trip-compare.service';
+import { I18nService } from '../../i18n/i18n.service';
 import {
   extractPlaceCode,
   formatDuration,
@@ -97,6 +98,7 @@ export class FlightSearchPageComponent {
   private readonly flightSearchService = inject(FlightSearchService);
   private readonly tripCompareService = inject(TripCompareService);
   private readonly pricingService = inject(PricingService);
+  protected readonly i18n = inject(I18nService);
   private readonly route = inject(ActivatedRoute);
   private readonly destroyRef = inject(DestroyRef);
 

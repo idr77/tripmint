@@ -1,13 +1,13 @@
 <section class="page-header">
   <div>
-    <h2>Mes alertes de prix</h2>
-    <p class="page-subtitle">Les baisses détectées sous vos prix cibles.</p>
+    <h2>{{ i18n.t('alerts.title') }}</h2>
+    <p class="page-subtitle">{{ i18n.t('alerts.subtitle') }}</p>
   </div>
   <div class="header-actions">
-    <span class="unread-pill">{{ alertServiceRef.unreadCount() }} non lue(s)</span>
+    <span class="unread-pill">{{ i18n.t('alerts.unreadCount', { count: alertServiceRef.unreadCount() }) }}</span>
     <label class="filter-toggle">
       <input type="checkbox" [checked]="unreadOnly()" (change)="toggleUnreadOnly()" />
-      Non lues uniquement
+      {{ i18n.t('alerts.unreadOnly') }}
     </label>
     <button
       type="button"
@@ -15,7 +15,7 @@
       [disabled]="markingAll() || alertServiceRef.unreadCount() === 0"
       (click)="markAllRead()"
     >
-      {{ markingAll() ? 'Mise à jour...' : 'Tout marquer comme lu' }}
+      {{ markingAll() ? i18n.t('alerts.markingAll') : i18n.t('alerts.markAllRead') }}
     </button>
   </div>
 </section>
@@ -28,15 +28,15 @@
   @case ('loading') {
     <section class="tm-state-card state-loading" aria-busy="true" aria-live="polite">
       <div class="tm-spinner" aria-hidden="true"></div>
-      <p>Chargement de vos alertes...</p>
+      <p>{{ i18n.t('alerts.loading') }}</p>
     </section>
   }
 
   @case ('error') {
     <section class="tm-state-card state-error" role="alert">
-      <h2>Impossible de charger vos alertes</h2>
+      <h2>{{ i18n.t('alerts.errorTitle') }}</h2>
       <p>{{ errorMessage() }}</p>
-      <button type="button" class="tm-btn tm-btn-secondary" (click)="load()">Réessayer</button>
+      <button type="button" class="tm-btn tm-btn-secondary" (click)="load()">{{ i18n.t('common.retry') }}</button>
     </section>
   }
 
@@ -44,12 +44,10 @@
     @if (isEmpty()) {
       <section class="tm-state-card state-empty">
         <h2>
-          {{ unreadOnly() ? 'Aucune alerte non lue' : 'Aucune alerte pour le moment' }}
+          {{ unreadOnly() ? i18n.t('alerts.emptyUnreadTitle') : i18n.t('alerts.emptyAllTitle') }}
         </h2>
-        <p>
-          Dès qu'un de vos trajets suivis passe sous son prix cible, l'alerte apparaîtra ici.
-        </p>
-        <a class="tm-btn tm-btn-primary" routerLink="/saved-searches">Voir mes favoris</a>
+        <p>{{ i18n.t('alerts.emptyText') }}</p>
+        <a class="tm-btn tm-btn-primary" routerLink="/saved-searches">{{ i18n.t('alerts.viewFavorites') }}</a>
       </section>
     } @else {
       <ul class="alert-list">
@@ -59,22 +57,22 @@
               <div class="alert-main">
                 <div class="alert-header">
                   <strong class="alert-label">
-                    {{ alert.savedSearchLabel ?? 'Recherche #' + alert.savedSearchId }}
+                    {{ alert.savedSearchLabel ?? i18n.t('alerts.searchFallback', { id: alert.savedSearchId }) }}
                   </strong>
                   @if (alert.read) {
-                    <span class="read-badge read">Lue</span>
+                    <span class="read-badge read">{{ i18n.t('alerts.read') }}</span>
                   } @else {
-                    <span class="read-badge unread">Non lue</span>
+                    <span class="read-badge unread">{{ i18n.t('alerts.unread') }}</span>
                   }
                 </div>
 
                 @if (alert.origin && alert.destination) {
                   <p class="alert-route">
-                    <strong>{{ formatPlaceLabel(alert.origin) }} → {{ formatPlaceLabel(alert.destination) }}</strong>
+                    <strong>{{ formatPlaceLabel(alert.origin, i18n.locale()) }} → {{ formatPlaceLabel(alert.destination, i18n.locale()) }}</strong>
                     @if (alert.departureDate) {
-                      · {{ formatShortDate(alert.departureDate) }}
+                      · {{ formatShortDate(alert.departureDate, i18n.locale()) }}
                       @if (alert.returnDate) {
-                        → {{ formatShortDate(alert.returnDate) }}
+                        → {{ formatShortDate(alert.returnDate, i18n.locale()) }}
                       }
                     }
                   </p>
@@ -82,17 +80,17 @@
 
                 <div class="alert-prices">
                   <span class="observed-price">
-                    Prix observé : <strong>{{ formatPrice(alert.observedPrice, alert.currency) }}</strong>
+                    {{ i18n.t('alerts.observedPrice') }} <strong>{{ formatPrice(alert.observedPrice, alert.currency, i18n.locale()) }}</strong>
                   </span>
                   <span class="target-price">
-                    Prix cible : {{ formatPrice(alert.targetPrice, alert.currency) }}
+                    {{ i18n.t('alerts.targetPrice') }} {{ formatPrice(alert.targetPrice, alert.currency, i18n.locale()) }}
                   </span>
                   @if (alert.airlineName) {
-                    <span class="airline">Compagnie : {{ alert.airlineName }}</span>
+                    <span class="airline">{{ i18n.t('alerts.airline', { name: alert.airlineName }) }}</span>
                   }
                 </div>
 
-                <p class="alert-date">Détectée le {{ formatDateTime(alert.triggeredAt) }}</p>
+                <p class="alert-date">{{ i18n.t('alerts.detectedAt', { date: formatDateTime(alert.triggeredAt, i18n.locale()) }) }}</p>
               </div>
 
               <div class="alert-actions">
@@ -103,7 +101,7 @@
                     [disabled]="busyId() === alert.id"
                     (click)="markRead(alert)"
                   >
-                    Marquer comme lue
+                    {{ i18n.t('alerts.markRead') }}
                   </button>
                 }
                 @if (alert.origin && alert.destination) {
@@ -112,7 +110,7 @@
                     class="tm-btn tm-btn-primary relaunch-btn"
                     (click)="relaunch(alert)"
                   >
-                    Relancer la recherche
+                    {{ i18n.t('common.relaunchSearch') }}
                   </button>
                 }
               </div>

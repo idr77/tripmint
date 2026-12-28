@@ -1,4 +1,5 @@
-import { Component, computed, effect, HostListener, input, signal } from '@angular/core';
+import { Component, computed, effect, HostListener, inject, input, signal } from '@angular/core';
+import { I18nService } from '../../i18n/i18n.service';
 import {
   PriceType,
   StayOption,
@@ -18,6 +19,7 @@ import {
   styleUrl: './trip-compare-results.component.scss',
 })
 export class TripCompareResultsComponent {
+  protected readonly i18n = inject(I18nService);
   readonly response = input.required<TripCompareResponse>();
   protected readonly pageSize = 10;
 
@@ -67,25 +69,42 @@ export class TripCompareResultsComponent {
   });
 
   protected readonly dataSourceLabel = computed(() => {
+    const en = this.i18n.isEnglish();
     switch (this.response().meta.dataSource) {
       case 'DUFFEL_SANDBOX':
-        return 'Duffel Sandbox (vols réels test)';
+        return en ? 'Duffel Sandbox (real test flights)' : 'Duffel Sandbox (vols réels test)';
       case 'HYBRID_DEMO':
-        return 'Hybride : Duffel Sandbox + stubs train/séjour';
+        return en
+          ? 'Hybrid: Duffel Sandbox + stub train/stay'
+          : 'Hybride : Duffel Sandbox + stubs train/séjour';
       case 'TRANSITOUS_OPEN_DATA':
-        return 'Transitous / OpenStreetMap (horaires réels, prix estimé)';
+        return en
+          ? 'Transitous / OpenStreetMap (live schedules, estimated price)'
+          : 'Transitous / OpenStreetMap (horaires réels, prix estimé)';
       case 'HYBRID_TRANSITOUS':
-        return 'Hybride : Transitous / OpenStreetMap + autres modes';
+        return en
+          ? 'Hybrid: Transitous / OpenStreetMap + other modes'
+          : 'Hybride : Transitous / OpenStreetMap + autres modes';
       case 'TRAVELPAYOUTS_LIVE':
-        return 'Travelpayouts / Aviasales (tarifs réels en cache)';
+        return en
+          ? 'Travelpayouts / Aviasales (cached live fares)'
+          : 'Travelpayouts / Aviasales (tarifs réels en cache)';
       case 'HYBRID_TRAVELPAYOUTS':
-        return 'Hybride : Travelpayouts + autres modes';
+        return en
+          ? 'Hybrid: Travelpayouts + other modes'
+          : 'Hybride : Travelpayouts + autres modes';
       case 'NAVITIA_OPEN_DATA':
-        return 'Open Data SNCF / Navitia (horaires réels, prix estimé)';
+        return en
+          ? 'Open Data SNCF / Navitia (live schedules, estimated price)'
+          : 'Open Data SNCF / Navitia (horaires réels, prix estimé)';
       case 'HYBRID_NAVITIA':
-        return 'Hybride : Open Data SNCF / Navitia + autres modes';
+        return en
+          ? 'Hybrid: Open Data SNCF / Navitia + other modes'
+          : 'Hybride : Open Data SNCF / Navitia + autres modes';
       default:
-        return 'Mode démo simulé (données indicatives)';
+        return en
+          ? 'Simulated demo mode (indicative data)'
+          : 'Mode démo simulé (données indicatives)';
     }
   });
 
@@ -98,7 +117,7 @@ export class TripCompareResultsComponent {
     if (Number.isNaN(date.getTime())) {
       return null;
     }
-    return date.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+    return date.toLocaleTimeString(this.i18n.locale(), { hour: '2-digit', minute: '2-digit' });
   });
 
   protected readonly formatPrice = formatPrice;
@@ -131,15 +150,16 @@ export class TripCompareResultsComponent {
   }
 
   protected priceTypeLabel(priceType?: PriceType): string {
+    const en = this.i18n.isEnglish();
     switch (priceType) {
       case 'LIVE':
-        return 'Tarif live';
+        return en ? 'Live fare' : 'Tarif live';
       case 'SANDBOX':
         return 'Sandbox';
       case 'ESTIMATED':
-        return 'Prix estimé';
+        return en ? 'Estimated' : 'Prix estimé';
       default:
-        return 'Démo';
+        return en ? 'Demo' : 'Démo';
     }
   }
 

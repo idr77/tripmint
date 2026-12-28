@@ -4,6 +4,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ApiError } from '../../models/flight-search.model';
 import { AuthService } from '../../services/auth.service';
+import { I18nService } from '../../i18n/i18n.service';
 import { normalizeReturnUrl, returnUrlQueryParams } from './return-url';
 
 @Component({
@@ -15,6 +16,7 @@ import { normalizeReturnUrl, returnUrlQueryParams } from './return-url';
 export class LoginPageComponent {
   private readonly fb = inject(FormBuilder);
   private readonly authService = inject(AuthService);
+  protected readonly i18n = inject(I18nService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
 

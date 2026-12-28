@@ -1,25 +1,26 @@
 @if (response(); as res) {
-  <section class="results-section" aria-label="Résultats de comparaison multi-modale">
+  <section class="results-section" [attr.aria-label]="i18n.t('compare.aria')">
     <div class="compare-summary">
       <div class="summary-left">
         <strong>{{ res.meta.totalResults }}</strong>
-        {{ res.meta.totalResults > 1 ? 'options classées' : 'option classée' }}
-        pour <strong>{{ formatPlaceLabel(res.meta.origin) }} → {{ formatPlaceLabel(res.meta.destination) }}</strong>
+        {{ res.meta.totalResults > 1 ? i18n.t('compare.optionsMany') : i18n.t('compare.optionsOne') }}
+        {{ i18n.isEnglish() ? 'for' : 'pour' }}
+        <strong>{{ formatPlaceLabel(res.meta.origin, i18n.locale()) }} → {{ formatPlaceLabel(res.meta.destination, i18n.locale()) }}</strong>
         @if ((res.meta.originCodes?.length ?? 0) > 1) {
-          <span class="origin-pill">Départs comparés : {{ formatOriginList(res.meta.originCodes) }}</span>
+          <span class="origin-pill">{{ i18n.t('compare.comparedOrigins', { origins: formatOriginList(res.meta.originCodes) }) }}</span>
         }
         @if (res.meta.filteredOutByBudget > 0) {
-          <span class="muted">({{ res.meta.filteredOutByBudget }} écartée(s) par le budget)</span>
+          <span class="muted">{{ i18n.t('compare.filteredByBudget', { count: res.meta.filteredOutByBudget }) }}</span>
         }
       </div>
       <div class="summary-badges">
         <span class="source-pill">{{ dataSourceLabel() }}</span>
         @if (freshnessLabel(); as time) {
-          <span class="freshness-pill">Mis à jour à {{ time }}</span>
+          <span class="freshness-pill">{{ i18n.t('common.updatedAt', { time }) }}</span>
         }
         @if (res.meta.degradedProviders.length > 0) {
           <span class="degraded-pill">
-            Mode dégradé : {{ res.meta.degradedProviders.join(', ') }}
+            {{ i18n.t('compare.degradedMode', { providers: res.meta.degradedProviders.join(', ') }) }}
           </span>
         }
       </div>
@@ -27,8 +28,8 @@
 
     @if (isEmpty()) {
       <section class="tm-state-card state-empty">
-        <h2>Aucune option sous votre budget</h2>
-        <p>Essayez d'augmenter le budget plafond ou de désactiver l'hébergement.</p>
+        <h2>{{ i18n.t('compare.emptyTitle') }}</h2>
+        <p>{{ i18n.t('compare.emptyText') }}</p>
       </section>
     } @else {
       <ul class="option-list">
@@ -46,13 +47,13 @@
                     [class.train]="option.mode === 'TRAIN'"
                     [class.bus]="option.mode === 'BUS'"
                   >
-                    {{ option.mode === 'TRAIN' ? '🚆 Train' : option.mode === 'BUS' ? '🚌 Bus' : '✈ Avion' }}
+                    {{ option.mode === 'TRAIN' ? '🚆 ' + i18n.t('compare.modeTrain') : option.mode === 'BUS' ? '🚌 ' + i18n.t('compare.modeBus') : '✈ ' + i18n.t('compare.modeFlight') }}
                   </span>
                   <strong class="carrier-name">{{ option.carrierName }}</strong>
                   @if ((res.meta.originCodes?.length ?? 0) > 1 && option.originCode) {
-                    <span class="origin-pill">Départ {{ formatPlaceLabel(option.originCode) }}</span>
+                    <span class="origin-pill">{{ i18n.t('compare.originBadge', { place: formatPlaceLabel(option.originCode, i18n.locale()) }) }}</span>
                   }
-                  <span class="score-pill">Score {{ option.score.toFixed(1) }} / 100</span>
+                  <span class="score-pill">{{ i18n.t('compare.score', { score: option.score.toFixed(1) }) }}</span>
                   <span
                     class="price-type-badge"
                     [class.estimated]="option.priceType === 'ESTIMATED'"
@@ -61,12 +62,12 @@
                     {{ priceTypeLabel(option.priceType) }}
                   </span>
                   @if (isNearbyDate(option, res.meta.departureDate)) {
-                    <span class="price-type-badge estimated">Date approchante</span>
+                    <span class="price-type-badge estimated">{{ i18n.t('common.nearbyDate') }}</span>
                   }
                 </div>
                 <p class="option-meta">
-                  Durée : {{ formatDuration(option.totalDurationMinutes) }}
-                  · {{ option.stops === 0 ? 'Direct' : option.stops + ' correspondance(s)' }}
+                  {{ i18n.t('detail.duration', { duration: formatDuration(option.totalDurationMinutes) }) }}
+                  · {{ option.stops === 0 ? i18n.t('common.direct') : i18n.t('compare.connections', { count: option.stops }) }}
                   @if (option.stayLabel) {
                     · {{ option.stayLabel }}
                   }
@@ -75,12 +76,12 @@
 
               <div class="option-pricing">
                 <strong class="total-price">
-                  {{ formatPrice(option.totalTripPrice, option.currency) }}
+                  {{ formatPrice(option.totalTripPrice, option.currency, i18n.locale()) }}
                 </strong>
                 <small class="breakdown">
-                  Transport {{ formatPrice(option.transportPrice, option.currency) }}
+                  {{ i18n.t('compare.transportPrice', { price: formatPrice(option.transportPrice, option.currency, i18n.locale()) }) }}
                   @if (option.stayPrice !== null) {
-                    + Séjour {{ formatPrice(option.stayPrice, option.currency) }}
+                    {{ i18n.t('compare.stayPrice', { price: formatPrice(option.stayPrice, option.currency, i18n.locale()) }) }}
                   }
                 </small>
                 <button
@@ -88,7 +89,7 @@
                   class="tm-btn tm-btn-secondary detail-btn"
                   (click)="$event.stopPropagation(); openDetail(option)"
                 >
-                  Voir le détail
+                  {{ i18n.t('common.viewDetail') }}
                 </button>
               </div>
             </article>
@@ -97,18 +98,17 @@
       </ul>
 
       @if (totalPages() > 1) {
-        <nav class="tm-pagination" aria-label="Pagination des résultats multi-modaux">
+        <nav class="tm-pagination" aria-label="Pagination">
           <button
             type="button"
             class="tm-btn tm-btn-secondary"
             [disabled]="currentPage() === 1"
             (click)="goToPage(currentPage() - 1)"
           >
-            ← Précédent
+            {{ i18n.t('common.previous') }}
           </button>
           <span class="tm-pagination-info">
-            Page <strong>{{ currentPage() }}</strong> sur {{ totalPages() }}
-            ({{ res.options.length }} résultats)
+            {{ i18n.t('common.pageOf', { page: currentPage(), total: totalPages(), count: res.options.length, unit: i18n.t('common.results') }) }}
           </span>
           <button
             type="button"
@@ -116,7 +116,7 @@
             [disabled]="currentPage() === totalPages()"
             (click)="goToPage(currentPage() + 1)"
           >
-            Suivant →
+            {{ i18n.t('common.next') }}
           </button>
         </nav>
       }
@@ -127,7 +127,7 @@
         class="detail-backdrop"
         role="dialog"
         aria-modal="true"
-        aria-label="Détail de l'option sélectionnée"
+        [attr.aria-label]="i18n.t('compare.detailAria')"
         (click)="closeDetail()"
       >
         <aside class="detail-panel" (click)="$event.stopPropagation()">
@@ -135,26 +135,26 @@
             <div>
               <h3>
                 {{ detail.carrierName }} ·
-                {{ detail.mode === 'TRAIN' ? 'Train' : detail.mode === 'BUS' ? 'Bus' : 'Avion' }}
+                {{ detail.mode === 'TRAIN' ? i18n.t('compare.modeTrain') : detail.mode === 'BUS' ? i18n.t('compare.modeBus') : i18n.t('compare.modeFlight') }}
               </h3>
               <p class="option-meta">
-                Score {{ detail.score.toFixed(1) }} / 100 ·
-                {{ formatPrice(detailTotalPrice() ?? detail.totalTripPrice, detail.currency) }} total
+                {{ i18n.t('compare.score', { score: detail.score.toFixed(1) }) }} ·
+                {{ formatPrice(detailTotalPrice() ?? detail.totalTripPrice, detail.currency, i18n.locale()) }} {{ i18n.t('compare.totalSuffix') }}
                 · {{ priceTypeLabel(detail.priceType) }}
               </p>
             </div>
             <button type="button" class="tm-btn tm-btn-secondary" (click)="closeDetail()">
-              Fermer
+              {{ i18n.t('common.close') }}
             </button>
           </div>
 
           @if (detail.segments.length > 0) {
             <div class="detail-section">
-              <h4>Itinéraire détaillé</h4>
+              <h4>{{ i18n.t('compare.itineraryTitle') }}</h4>
               <ul class="segment-list">
                 @for (seg of detail.segments; track $index) {
                   <li>
-                    <strong>{{ formatPlaceLabel(seg.originCode) }} → {{ formatPlaceLabel(seg.destinationCode) }}</strong>
+                    <strong>{{ formatPlaceLabel(seg.originCode, i18n.locale()) }} → {{ formatPlaceLabel(seg.destinationCode, i18n.locale()) }}</strong>
                     <span>{{ formatSegmentSchedule(seg.departureAt, seg.arrivalAt) }}</span>
                     <span class="option-meta">
                       {{ seg.carrierName }} {{ seg.serviceNumber }} · {{ formatDuration(seg.durationMinutes) }}
@@ -167,8 +167,8 @@
 
           @if (stayOptions().length > 0) {
             <div class="detail-section">
-              <h4>Choisir votre hébergement ({{ stayOptions().length }} propositions)</h4>
-              <div class="stay-selector" role="radiogroup" aria-label="Propositions d'hébergement">
+              <h4>{{ i18n.t('compare.chooseStayTitle', { count: stayOptions().length }) }}</h4>
+              <div class="stay-selector" role="radiogroup" [attr.aria-label]="i18n.t('compare.stayOptionsAria')">
                 @for (stay of stayOptions(); track stay.id) {
                   <button
                     type="button"
@@ -179,44 +179,44 @@
                     <div class="stay-option-main">
                       <strong>{{ stay.propertyName }}</strong>
                       <span class="option-meta">
-                        {{ stay.category }} · {{ stay.neighborhood }} · ★ {{ stay.rating.toFixed(1) }}/10 ({{ stay.reviewCount }} avis) · {{ priceTypeLabel(stay.priceType) }}
+                        {{ stay.category }} · {{ stay.neighborhood }} · ★ {{ stay.rating.toFixed(1) }}/10 ({{ i18n.t('compare.reviews', { count: stay.reviewCount }) }}) · {{ priceTypeLabel(stay.priceType) }}
                       </span>
                       @if (stay.freeCancellation) {
-                        <span class="cancel-badge">Annulation gratuite</span>
+                        <span class="cancel-badge">{{ i18n.t('compare.freeCancellation') }}</span>
                       }
                     </div>
                     <div class="stay-option-price">
-                      <strong>{{ formatPrice(stay.totalPrice, stay.currency) }}</strong>
-                      <small>{{ formatPrice(stay.nightlyPrice, stay.currency) }} / nuit</small>
+                      <strong>{{ formatPrice(stay.totalPrice, stay.currency, i18n.locale()) }}</strong>
+                      <small>{{ formatPrice(stay.nightlyPrice, stay.currency, i18n.locale()) }} {{ i18n.t('compare.perNight') }}</small>
                     </div>
                   </button>
                 }
               </div>
               @if (selectedStay(); as chosen) {
                 <p class="stay-total-hint">
-                  Budget total recalculé :
-                  <strong>{{ formatPrice(detailTotalPrice() ?? detail.totalTripPrice, detail.currency) }}</strong>
-                  (Transport {{ formatPrice(detail.transportPrice, detail.currency) }} + {{ chosen.propertyName }}
-                  {{ formatPrice(chosen.totalPrice, chosen.currency) }})
+                  {{ i18n.t('compare.recalculatedBudget') }}
+                  <strong>{{ formatPrice(detailTotalPrice() ?? detail.totalTripPrice, detail.currency, i18n.locale()) }}</strong>
+                  ({{ i18n.t('compare.transportPrice', { price: formatPrice(detail.transportPrice, detail.currency, i18n.locale()) }) }} + {{ chosen.propertyName }}
+                  {{ formatPrice(chosen.totalPrice, chosen.currency, i18n.locale()) }})
                 </p>
               }
             </div>
           } @else if (detail.stayDetails; as stay) {
             <div class="detail-section">
-              <h4>Hébergement inclus</h4>
+              <h4>{{ i18n.t('compare.stayIncludedTitle') }}</h4>
               <p class="stay-info">
                 <strong>{{ stay.propertyName }}</strong> ({{ stay.category }} · {{ stay.neighborhood }})<br />
-                {{ stay.nights }} nuit(s) × {{ stay.rooms }} chambre(s) ·
-                {{ formatPrice(stay.nightlyPrice, stay.currency) }} / nuit —
-                Total : <strong>{{ formatPrice(stay.totalPrice, stay.currency) }}</strong>
+                {{ i18n.t('compare.nightsRooms', { nights: stay.nights, rooms: stay.rooms }) }} ·
+                {{ formatPrice(stay.nightlyPrice, stay.currency, i18n.locale()) }} {{ i18n.t('compare.perNight') }} —
+                {{ i18n.t('compare.total') }} <strong>{{ formatPrice(stay.totalPrice, stay.currency, i18n.locale()) }}</strong>
               </p>
             </div>
           }
 
           @if (detail.bookingLinks.length > 0) {
             <div class="detail-section">
-              <h4>Réserver chez nos partenaires</h4>
-              <p class="option-meta">Redirection vers le site partenaire — prix indicatifs.</p>
+              <h4>{{ i18n.t('compare.bookTitle') }}</h4>
+              <p class="option-meta">{{ i18n.t('common.bookingDisclaimer') }}</p>
               <div class="booking-links">
                 @for (link of detail.bookingLinks; track link.url) {
                   <a

@@ -292,12 +292,12 @@ Aucune fonctionnalité n'est codée « par la technique ». Chaque livraison sui
 
 | ID | User Story fonctionnelle | Priorité | Statut |
 | :--- | :--- | :---: | :--- |
-| **US-F27** | En tant que voyageur international, je veux basculer la langue de l'interface entre **Français (`fr-FR`)** et **Anglais (`en-GB`/`en-US`)** depuis le header, afin d'utiliser TripMint dans ma langue. | `P2` | 📋 Backlog |
-| **US-F28** | En tant que voyageur, je veux que les **dates, heures, devises et libellés** (ex. `11 janv. · 07:55 → 09:17` vs `Jan 11 · 07:55 → 09:17`) suivent automatiquement la locale choisie. | `P2` | 📋 Backlog |
+| **US-F27** | En tant que voyageur international, je veux basculer la langue de l'interface entre **Français (`fr-FR`)** et **Anglais (`en-GB`/`en-US`)** depuis le header, afin d'utiliser TripMint dans ma langue. | `P2` | 🟡 Implémenté (`feature/epic-f9-i18n-fr-en`) |
+| **US-F28** | En tant que voyageur, je veux que les **dates, heures, devises et libellés** (ex. `11 janv. · 07:55 → 09:17` vs `Jan 11 · 07:55 → 09:17`) suivent automatiquement la locale choisie. | `P2` | 🟡 Implémenté (`feature/epic-f9-i18n-fr-en`) |
 
 ### EPIC-T11 — Implémentation Technique de `EPIC-F9` *(V5 / Backlog · P2)*
 
 | ID | User Story technique | Sert | Charge | Statut |
 | :--- | :--- | :---: | :---: | :--- |
-| **US-T34** | Mettre en place l'infrastructure i18n Angular (`@angular/localize` ou dictionnaire Signals léger) + persistance locale `localStorage` | `US-F27` | `M` | 📋 Backlog |
-| **US-T35** | Externaliser les libellés FR/EN et adapter `flight-format.utils.ts` (`Intl.DateTimeFormat` / `Intl.NumberFormat` pilotés par la locale active) + tests Vitest | `US-F28` | `M` | 📋 Backlog |
+| **US-T34** | Mettre en place l'infrastructure i18n Angular (`@angular/localize` ou dictionnaire Signals léger) + persistance locale `localStorage` | `US-F27` | `M` | 🟡 Implémenté (`feature/epic-f9-i18n-fr-en` — `I18nService` Signals + `localStorage` + `<html lang>` + bouton `FR / EN`) |
+| **US-T35** | Externaliser les libellés FR/EN et adapter `flight-format.utils.ts` (`Intl.DateTimeFormat` / `Intl.NumberFormat` pilotés par la locale active) + tests Vitest | `US-F28` | `M` | 🟡 Implémenté (`feature/epic-f9-i18n-fr-en` — lazy-loading `translations.en.ts` 14,7 kB, 105/105 Vitest ; `initial` 538 kB vs budget 500 kB) |

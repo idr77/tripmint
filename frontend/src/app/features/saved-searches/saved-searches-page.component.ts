@@ -7,6 +7,7 @@ import { SavedSearch } from '../../models/saved-search.model';
 import { AlertService } from '../../services/alert.service';
 import { AuthService } from '../../services/auth.service';
 import { SavedSearchService } from '../../services/saved-search.service';
+import { I18nService } from '../../i18n/i18n.service';
 import {
   formatDateTime,
   formatPlaceLabel,
@@ -27,6 +28,7 @@ export class SavedSearchesPageComponent implements OnInit {
   private readonly savedSearchService = inject(SavedSearchService);
   private readonly alertService = inject(AlertService);
   private readonly authService = inject(AuthService);
+  protected readonly i18n = inject(I18nService);
   private readonly fb = inject(FormBuilder);
   private readonly router = inject(Router);
 

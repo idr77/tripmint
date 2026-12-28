@@ -1,6 +1,6 @@
 <section class="auth-card">
-  <h2>Créer un compte</h2>
-  <p class="auth-subtitle">Suivez vos trajets et recevez des alertes de baisse de prix.</p>
+  <h2>{{ i18n.t('auth.registerTitle') }}</h2>
+  <p class="auth-subtitle">{{ i18n.t('auth.registerSubtitle') }}</p>
 
   @if (errorMessage(); as message) {
     <div class="auth-error" role="alert">{{ message }}</div>
@@ -8,7 +8,7 @@
 
   <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
     <div class="field">
-      <label for="register-display-name">Nom affiché</label>
+      <label for="register-display-name">{{ i18n.t('auth.displayName') }}</label>
       <input
         id="register-display-name"
         type="text"
@@ -21,7 +21,7 @@
     </div>
 
     <div class="field">
-      <label for="register-email">Email</label>
+      <label for="register-email">{{ i18n.t('auth.email') }}</label>
       <input id="register-email" type="email" formControlName="email" autocomplete="email" />
       @if (fieldError('email'); as message) {
         <span class="field-error">{{ message }}</span>
@@ -29,7 +29,7 @@
     </div>
 
     <div class="field">
-      <label for="register-password">Mot de passe</label>
+      <label for="register-password">{{ i18n.t('auth.password') }}</label>
       <input
         id="register-password"
         type="password"
@@ -42,12 +42,12 @@
     </div>
 
     <button class="tm-btn tm-btn-primary" type="submit" [disabled]="submitting()">
-      {{ submitting() ? 'Création...' : "S'inscrire" }}
+      {{ submitting() ? i18n.t('auth.registerBusy') : i18n.t('auth.registerBtn') }}
     </button>
   </form>
 
   <p class="auth-switch">
-    Déjà un compte ?
-    <a routerLink="/login" [queryParams]="switchQueryParams">Se connecter</a>
+    {{ i18n.t('auth.haveAccount') }}
+    <a routerLink="/login" [queryParams]="switchQueryParams">{{ i18n.t('auth.loginBtn') }}</a>
   </p>
 </section>
