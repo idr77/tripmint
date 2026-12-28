@@ -63,7 +63,7 @@ import { buildSearchQueryParams } from './search-query-params';
 import { TripCompareResultsComponent } from './trip-compare-results.component';
 
 type SearchStatus = 'idle' | 'loading' | 'success' | 'error';
-type PlaceField = 'origin' | 'destination' | 'altOrigin';
+type PlaceField = 'origin' | 'destination' | 'altOrigin' | 'flexOrigin' | 'flexDestination';
 
 interface QuickRoutePreset {
   readonly label: string;
@@ -349,8 +349,6 @@ export class FlightSearchPageComponent {
   protected readonly stopsLabel = stopsLabel;
 
   constructor() {
-    this.bindAirportAutocomplete(this.flexibleForm.controls.origin, this.originSuggestions);
-    this.bindAirportAutocomplete(this.flexibleForm.controls.destination, this.destinationSuggestions);
     this.placeQuery$
       .pipe(
         debounceTime(200),
@@ -460,8 +458,16 @@ export class FlightSearchPageComponent {
       this.form.controls.alternativeOrigins.setValue(existing.slice(0, 3).join(', '));
     } else if (field === 'origin') {
       this.form.controls.origin.setValue(formatPlaceLabel(place.code));
-    } else {
+      this.form.controls.origin.markAsTouched();
+    } else if (field === 'destination') {
       this.form.controls.destination.setValue(formatPlaceLabel(place.code));
+      this.form.controls.destination.markAsTouched();
+    } else if (field === 'flexOrigin') {
+      this.flexibleForm.controls.origin.setValue(formatPlaceLabel(place.code));
+      this.flexibleForm.controls.origin.markAsTouched();
+    } else {
+      this.flexibleForm.controls.destination.setValue(formatPlaceLabel(place.code));
+      this.flexibleForm.controls.destination.markAsTouched();
     }
     this.closeSuggestions();
   }

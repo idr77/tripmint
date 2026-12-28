@@ -158,8 +158,8 @@
               }
             </ul>
           }
-          @if (form.controls.origin.touched && form.controls.origin.invalid) {
-            <small class="field-error">Code IATA à 3 lettres requis (ex. PAR ou CDG).</small>
+          @if (form.controls.origin.touched && form.controls.origin.invalid && activePlaceField() !== 'origin') {
+            <small class="field-error">Sélectionnez un lieu dans la liste ou saisissez un code à 3 lettres.</small>
           }
         </div>
 
@@ -197,8 +197,8 @@
               }
             </ul>
           }
-          @if (form.controls.destination.touched && form.controls.destination.invalid) {
-            <small class="field-error">Code IATA à 3 lettres requis (ex. LIS).</small>
+          @if (form.controls.destination.touched && form.controls.destination.invalid && activePlaceField() !== 'destination') {
+            <small class="field-error">Sélectionnez un lieu dans la liste ou saisissez un code à 3 lettres.</small>
           }
           @if (form.hasError('sameAirport') && (form.controls.destination.touched || form.controls.origin.touched)) {
             <small class="field-error">La destination doit être différente du départ.</small>
@@ -330,7 +330,7 @@
       </div>
 
       <div class="route-row">
-        <div class="field">
+        <div class="field place-field">
           <label for="flex-origin">Départ</label>
           <input
             id="flex-origin"
@@ -338,17 +338,22 @@
             formControlName="origin"
             placeholder="Paris, CDG, Orly..."
             autocomplete="off"
-            list="origin-airports"
+            (input)="onPlaceInput('flexOrigin', $any($event.target).value)"
           />
-          <datalist id="origin-airports">
-            @for (airport of originSuggestions(); track airport.iataCode) {
-              <option [value]="airport.iataCode">
-                {{ airport.name }} — {{ airport.cityName }} ({{ airport.iataCode }})
-              </option>
-            }
-          </datalist>
-          @if (flexibleForm.controls.origin.touched && flexibleForm.controls.origin.invalid) {
-            <small class="field-error">Code IATA à 3 lettres requis (ex. PAR ou CDG).</small>
+          @if (activePlaceField() === 'flexOrigin' && placeSuggestions().length > 0) {
+            <ul class="place-dropdown" role="listbox" aria-label="Suggestions de départ">
+              @for (place of placeSuggestions(); track place.type + place.code + place.name) {
+                <li>
+                  <button type="button" (click)="selectPlace('flexOrigin', place)">
+                    <span class="place-type">{{ placeTypeLabel(place.type) }}</span>
+                    <span>{{ place.name }} <strong>({{ place.code }})</strong></span>
+                  </button>
+                </li>
+              }
+            </ul>
+          }
+          @if (flexibleForm.controls.origin.touched && flexibleForm.controls.origin.invalid && activePlaceField() !== 'flexOrigin') {
+            <small class="field-error">Sélectionnez un lieu dans la liste ou saisissez un code à 3 lettres.</small>
           }
         </div>
 
@@ -364,7 +369,7 @@
           </button>
         </div>
 
-        <div class="field">
+        <div class="field place-field">
           <label for="flex-destination">Destination</label>
           <input
             id="flex-destination"
@@ -372,17 +377,22 @@
             formControlName="destination"
             placeholder="Lisbonne, Dubaï..."
             autocomplete="off"
-            list="destination-airports"
+            (input)="onPlaceInput('flexDestination', $any($event.target).value)"
           />
-          <datalist id="destination-airports">
-            @for (airport of destinationSuggestions(); track airport.iataCode) {
-              <option [value]="airport.iataCode">
-                {{ airport.name }} — {{ airport.cityName }} ({{ airport.iataCode }})
-              </option>
-            }
-          </datalist>
-          @if (flexibleForm.controls.destination.touched && flexibleForm.controls.destination.invalid) {
-            <small class="field-error">Code IATA à 3 lettres requis (ex. LIS).</small>
+          @if (activePlaceField() === 'flexDestination' && placeSuggestions().length > 0) {
+            <ul class="place-dropdown" role="listbox" aria-label="Suggestions de destination">
+              @for (place of placeSuggestions(); track place.type + place.code + place.name) {
+                <li>
+                  <button type="button" (click)="selectPlace('flexDestination', place)">
+                    <span class="place-type">{{ placeTypeLabel(place.type) }}</span>
+                    <span>{{ place.name }} <strong>({{ place.code }})</strong></span>
+                  </button>
+                </li>
+              }
+            </ul>
+          }
+          @if (flexibleForm.controls.destination.touched && flexibleForm.controls.destination.invalid && activePlaceField() !== 'flexDestination') {
+            <small class="field-error">Sélectionnez un lieu dans la liste ou saisissez un code à 3 lettres.</small>
           }
           @if (flexibleForm.hasError('sameAirport') && (flexibleForm.controls.destination.touched || flexibleForm.controls.origin.touched)) {
             <small class="field-error">La destination doit être différente du départ.</small>
