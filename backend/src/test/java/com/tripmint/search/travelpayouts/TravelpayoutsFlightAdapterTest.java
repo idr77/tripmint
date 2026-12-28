@@ -85,4 +85,50 @@ class TravelpayoutsFlightAdapterTest {
 				.isInstanceOf(ExternalProviderException.class)
 				.hasMessageContaining("TRAVELPAYOUTS_TOKEN");
 	}
+
+	@Test
+	void fallsBackToMonthQueryWhenExactDatesHaveNoCachedOffers() {
+		RestClient.Builder builder = RestClient.builder().baseUrl("https://api.travelpayouts.com");
+		MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
+		TravelpayoutsProperties props = new TravelpayoutsProperties(
+				"https://api.travelpayouts.com", "test-token", Duration.ofSeconds(3), Duration.ofSeconds(10));
+		TravelpayoutsFlightAdapter adapter = new TravelpayoutsFlightAdapter(builder.build(), props);
+
+		server.expect(requestTo(org.hamcrest.Matchers.containsString("departure_at=2027-01-15")))
+				.andRespond(withSuccess("""
+						{"success": true, "currency": "eur", "data": []}
+						""", MediaType.APPLICATION_JSON));
+		server.expect(requestTo(org.hamcrest.Matchers.containsString("departure_at=2027-01&")))
+				.andRespond(withSuccess("""
+						{
+						  "success": true,
+						  "currency": "eur",
+						  "data": [
+						    {
+						      "origin": "PAR",
+						      "destination": "LIS",
+						      "origin_airport": "BVA",
+						      "destination_airport": "LIS",
+						      "price": 32,
+						      "airline": "FR",
+						      "flight_number": "1084",
+						      "departure_at": "2027-01-14T13:00:00Z",
+						      "transfers": 0,
+						      "duration_to": 155
+						    }
+						  ]
+						}
+						""", MediaType.APPLICATION_JSON));
+
+		FlightSearchRequest request = new FlightSearchRequest(
+				"PAR", "LIS", LocalDate.of(2027, 1, 15), null,
+				1, null, CabinClass.ECONOMY, null);
+
+		List<FlightOffer> offers = adapter.searchFlights(request);
+
+		assertThat(offers).hasSize(1);
+		assertThat(offers.getFirst().airlineCode()).isEqualTo("FR");
+		assertThat(offers.getFirst().totalAmount()).isEqualByComparingTo(new BigDecimal("32.00"));
+		server.verify();
+	}
 }

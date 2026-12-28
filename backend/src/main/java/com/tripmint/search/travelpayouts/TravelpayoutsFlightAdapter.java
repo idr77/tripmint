@@ -59,22 +59,60 @@ public class TravelpayoutsFlightAdapter implements FlightProvider {
 					"Travelpayouts API token is missing (TRAVELPAYOUTS_TOKEN)");
 		}
 		boolean oneWay = request.returnDate() == null;
-		TravelpayoutsDtos.PricesResponse body;
+		String exactDeparture = request.departureDate().toString();
+		String exactReturn = oneWay ? null : request.returnDate().toString();
+
+		TravelpayoutsDtos.PricesResponse body = fetchPrices(
+				request.origin(), request.destination(), exactDeparture, exactReturn, oneWay);
+
+		// Travelpayouts is a cache of recent searches; when an exact date pair is absent,
+		// fall back to the departure month (YYYY-MM) so users still see real airline fares.
+		if (isEmpty(body)) {
+			String monthDeparture = exactDeparture.substring(0, 7);
+			String monthReturn = exactReturn != null ? exactReturn.substring(0, 7) : null;
+			body = fetchPrices(request.origin(), request.destination(), monthDeparture, monthReturn, oneWay);
+		}
+		if (isEmpty(body) && !oneWay) {
+			String monthDeparture = exactDeparture.substring(0, 7);
+			body = fetchPrices(request.origin(), request.destination(), monthDeparture, null, true);
+		}
+
+		if (isEmpty(body)) {
+			return List.of();
+		}
+
+		AtomicInteger index = new AtomicInteger(1);
+		return body.data().stream()
+				.filter(entry -> entry.price() != null)
+				.map(entry -> mapOffer(entry, request, index.getAndIncrement()))
+				.toList();
+	}
+
+	private boolean isEmpty(TravelpayoutsDtos.PricesResponse body) {
+		return body == null || body.data() == null || body.data().isEmpty();
+	}
+
+	private TravelpayoutsDtos.PricesResponse fetchPrices(
+			String origin,
+			String destination,
+			String departureAt,
+			String returnAt,
+			boolean oneWay) {
 		try {
-			body = restClient.get()
+			return restClient.get()
 					.uri(uriBuilder -> {
 						var builder = uriBuilder
 								.path("/aviasales/v3/prices_for_dates")
-								.queryParam("origin", request.origin())
-								.queryParam("destination", request.destination())
-								.queryParam("departure_at", request.departureDate().toString())
+								.queryParam("origin", origin)
+								.queryParam("destination", destination)
+								.queryParam("departure_at", departureAt)
 								.queryParam("currency", "eur")
 								.queryParam("one_way", oneWay)
 								.queryParam("sorting", "price")
 								.queryParam("limit", 20)
 								.queryParam("token", properties.token());
-						if (!oneWay) {
-							builder.queryParam("return_at", request.returnDate().toString());
+						if (returnAt != null) {
+							builder.queryParam("return_at", returnAt);
 						}
 						return builder.build();
 					})
@@ -87,16 +125,6 @@ public class TravelpayoutsFlightAdapter implements FlightProvider {
 			throw new ProviderTimeoutException(
 					"Travelpayouts API timed out or is unreachable", ex);
 		}
-
-		if (body == null || body.data() == null || body.data().isEmpty()) {
-			return List.of();
-		}
-
-		AtomicInteger index = new AtomicInteger(1);
-		return body.data().stream()
-				.filter(entry -> entry.price() != null)
-				.map(entry -> mapOffer(entry, request, index.getAndIncrement()))
-				.toList();
 	}
 
 	private FlightOffer mapOffer(
