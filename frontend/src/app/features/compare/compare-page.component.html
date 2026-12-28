@@ -137,7 +137,14 @@
       }
 
       @if (selectedOption(); as detail) {
-        <aside class="detail-panel" aria-label="Détail de l'option sélectionnée">
+        <div
+          class="detail-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Détail de l'option sélectionnée"
+          (click)="closeDetail()"
+        >
+          <aside class="detail-panel" (click)="$event.stopPropagation()">
           <div class="detail-header">
             <div>
               <h3>{{ detail.carrierName }} · {{ detail.mode === 'TRAIN' ? 'Train' : 'Avion' }}</h3>
@@ -195,7 +202,8 @@
               </div>
             </div>
           }
-        </aside>
+          </aside>
+        </div>
       }
     }
   }
