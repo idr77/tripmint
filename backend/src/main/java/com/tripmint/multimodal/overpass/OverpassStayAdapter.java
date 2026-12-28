@@ -190,7 +190,7 @@ public class OverpassStayAdapter implements StayProvider {
 					.multiply(BigDecimal.valueOf((long) nights * base.rooms()))
 					.setScale(2, RoundingMode.HALF_UP);
 			String bookingUrl = "https://www.booking.com/searchresults.html?ss="
-					+ URLEncoder.encode(name + " " + request.destination(), StandardCharsets.UTF_8)
+					+ URLEncoder.encode(name, StandardCharsets.UTF_8)
 					+ "&checkin=" + checkin
 					+ "&checkout=" + checkout
 					+ "&group_adults=" + request.passengers();
