@@ -17,17 +17,25 @@ public class DefaultBookingLinkBuilder implements BookingLinkBuilder {
 		List<BookingLink> links = new ArrayList<>();
 		switch (option.mode()) {
 			case FLIGHT -> {
-				String query = request.returnDate() == null
-						? "Flights from %s to %s on %s".formatted(request.origin(), request.destination(), request.departureDate())
-						: "Flights from %s to %s on %s through %s".formatted(
-								request.origin(), request.destination(), request.departureDate(), request.returnDate());
-				String url = UriComponentsBuilder
-						.fromUriString("https://www.google.com/travel/flights")
-						.queryParam("q", query)
-						.build()
-						.encode()
-						.toUriString();
-				links.add(new BookingLink("Google Flights", "Voir & réserver le vol", url));
+				String nativeUrl = option instanceof FlightTransportOption f && f.bookingUrl() != null && !f.bookingUrl().isBlank()
+						? f.bookingUrl()
+						: null;
+				if (nativeUrl != null) {
+					String partner = nativeUrl.contains("aviasales.com") ? "Aviasales" : "Google Flights";
+					links.add(new BookingLink(partner, "Voir & réserver le vol", nativeUrl));
+				} else {
+					String query = request.returnDate() == null
+							? "Flights from %s to %s on %s".formatted(request.origin(), request.destination(), request.departureDate())
+							: "Flights from %s to %s on %s through %s".formatted(
+									request.origin(), request.destination(), request.departureDate(), request.returnDate());
+					String url = UriComponentsBuilder
+							.fromUriString("https://www.google.com/travel/flights")
+							.queryParam("q", query)
+							.build()
+							.encode()
+							.toUriString();
+					links.add(new BookingLink("Google Flights", "Voir & réserver le vol", url));
+				}
 			}
 			case TRAIN -> {
 				String url = UriComponentsBuilder

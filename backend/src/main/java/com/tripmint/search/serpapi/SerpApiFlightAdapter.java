@@ -115,17 +115,24 @@ public class SerpApiFlightAdapter implements FlightProvider {
 			return List.of();
 		}
 
+		String googleFlightsUrl = body.searchMetadata() != null
+				&& body.searchMetadata().googleFlightsUrl() != null
+				&& !body.searchMetadata().googleFlightsUrl().isBlank()
+				? body.searchMetadata().googleFlightsUrl()
+				: null;
+
 		AtomicInteger index = new AtomicInteger(1);
 		return groups.stream()
 				.filter(group -> group.price() != null && group.flights() != null && !group.flights().isEmpty())
 				.limit(15)
-				.map(group -> mapOffer(group, request, index.getAndIncrement()))
+				.map(group -> mapOffer(group, request, googleFlightsUrl, index.getAndIncrement()))
 				.toList();
 	}
 
 	private FlightOffer mapOffer(
 			SerpApiDtos.FlightGroup group,
 			FlightSearchRequest request,
+			String googleFlightsUrl,
 			int index) {
 		List<FlightSegment> segments = new ArrayList<>();
 		for (SerpApiDtos.FlightLeg leg : group.flights()) {
@@ -201,7 +208,8 @@ public class SerpApiFlightAdapter implements FlightProvider {
 				first.marketingCarrierCode(),
 				first.marketingCarrierName(),
 				null,
-				List.copyOf(slices));
+				List.copyOf(slices),
+				googleFlightsUrl);
 	}
 
 	private String resolveAirportIds(String code) {

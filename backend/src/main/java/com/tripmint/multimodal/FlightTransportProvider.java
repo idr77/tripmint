@@ -67,7 +67,8 @@ public class FlightTransportProvider implements TransportProvider {
 				offer.totalDurationMinutes(),
 				offer.maxStopsAcrossSlices(),
 				segments,
-				priceType);
+				priceType,
+				offer.bookingUrl());
 	}
 
 	private PriceType resolvePriceType(String provider) {

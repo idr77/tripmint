@@ -15,9 +15,15 @@ public final class SerpApiDtos {
 
 	@JsonIgnoreProperties(ignoreUnknown = true)
 	public record GoogleFlightsResponse(
+			@JsonProperty("search_metadata") SearchMetadata searchMetadata,
 			@JsonProperty("best_flights") List<FlightGroup> bestFlights,
 			@JsonProperty("other_flights") List<FlightGroup> otherFlights,
 			String error) {
+	}
+
+	@JsonIgnoreProperties(ignoreUnknown = true)
+	public record SearchMetadata(
+			@JsonProperty("google_flights_url") String googleFlightsUrl) {
 	}
 
 	@JsonIgnoreProperties(ignoreUnknown = true)

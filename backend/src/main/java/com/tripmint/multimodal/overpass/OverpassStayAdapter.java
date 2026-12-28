@@ -189,8 +189,19 @@ public class OverpassStayAdapter implements StayProvider {
 			BigDecimal total = nightly
 					.multiply(BigDecimal.valueOf((long) nights * base.rooms()))
 					.setScale(2, RoundingMode.HALF_UP);
+			String osmCity = el.tags().get("addr:city");
+			String resolvedCity = (osmCity != null && !osmCity.isBlank())
+					? osmCity.trim()
+					: (geocoder != null
+							? geocoder.resolvePlace(request.destination())
+									.map(com.tripmint.multimodal.transitous.TransitousGeocoderService.GeoPlace::name)
+									.orElse("")
+							: "");
+			String bookingQuery = resolvedCity.isBlank()
+					? name
+					: (name.toLowerCase().contains(resolvedCity.toLowerCase()) ? name : name + ", " + resolvedCity);
 			String bookingUrl = "https://www.booking.com/searchresults.html?ss="
-					+ URLEncoder.encode(name, StandardCharsets.UTF_8)
+					+ URLEncoder.encode(bookingQuery, StandardCharsets.UTF_8)
 					+ "&checkin=" + checkin
 					+ "&checkout=" + checkout
 					+ "&group_adults=" + request.passengers();

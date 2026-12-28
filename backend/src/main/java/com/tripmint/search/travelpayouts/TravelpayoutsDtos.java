@@ -37,6 +37,7 @@ public final class TravelpayoutsDtos {
 			Integer duration,
 			@JsonProperty("duration_to") Integer durationTo,
 			@JsonProperty("duration_back") Integer durationBack,
+			String link,
 			@JsonProperty("expires_at") String expiresAt) {
 	}
 }

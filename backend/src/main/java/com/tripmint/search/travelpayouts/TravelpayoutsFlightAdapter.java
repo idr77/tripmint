@@ -194,6 +194,9 @@ public class TravelpayoutsFlightAdapter implements FlightProvider {
 				.multiply(BigDecimal.valueOf(request.passengers()))
 				.setScale(2, RoundingMode.HALF_UP);
 		Instant expiresAt = parseInstant(entry.expiresAt());
+		String bookingUrl = entry.link() != null && !entry.link().isBlank()
+				? (entry.link().startsWith("http") ? entry.link() : "https://www.aviasales.com" + entry.link())
+				: null;
 
 		return new FlightOffer(
 				"tp-" + origin.toLowerCase() + "-" + destination.toLowerCase() + "-" + index,
@@ -203,7 +206,8 @@ public class TravelpayoutsFlightAdapter implements FlightProvider {
 				airline,
 				airline,
 				expiresAt,
-				List.copyOf(slices));
+				List.copyOf(slices),
+				bookingUrl);
 	}
 
 	private LocalDateTime parseLocalDateTime(String raw, LocalDateTime fallback) {

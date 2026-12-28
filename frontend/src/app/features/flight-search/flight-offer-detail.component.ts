@@ -29,7 +29,11 @@ export class FlightOfferDetailComponent {
   protected readonly stopsLabel = stopsLabel;
 
   protected readonly bookingUrl = computed(() => {
-    const slices = this.offer().slices;
+    const offer = this.offer();
+    if (offer.bookingUrl) {
+      return offer.bookingUrl;
+    }
+    const slices = offer.slices;
     if (slices.length === 0) {
       return null;
     }
