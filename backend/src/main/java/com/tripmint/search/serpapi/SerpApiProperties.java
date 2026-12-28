@@ -4,7 +4,7 @@ import java.time.Duration;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
 /**
- * Configuration properties for SerpAPI Google Flights live search (100 free searches/month).
+ * Configuration properties for SerpAPI Google Flights & Google Hotels live search (250 free searches/month).
  */
 @ConfigurationProperties(prefix = "tripmint.serpapi")
 public record SerpApiProperties(

@@ -27,7 +27,7 @@ import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientResponseException;
 
 /**
- * Adapter for SerpAPI Google Flights live exact-date fares (free tier: 100 searches/month).
+ * Adapter for SerpAPI Google Flights live exact-date fares (free tier: 250 searches/month).
  * Activated when {@code tripmint.flight-provider.type=serpapi}.
  */
 @Component("rawFlightProvider")
