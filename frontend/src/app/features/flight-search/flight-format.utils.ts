@@ -67,6 +67,84 @@ export function formatPrice(amount: number, currency: string): string {
   }
 }
 
+const PLACE_NAMES: Readonly<Record<string, string>> = {
+  PAR: 'Paris',
+  CDG: 'Paris-CDG',
+  ORY: 'Paris-Orly',
+  BVA: 'Beauvais',
+  LON: 'Londres',
+  LHR: 'Londres-Heathrow',
+  LGW: 'Londres-Gatwick',
+  STN: 'Londres-Stansted',
+  LTN: 'Londres-Luton',
+  LIS: 'Lisbonne',
+  OPO: 'Porto',
+  BRU: 'Bruxelles',
+  AMS: 'Amsterdam',
+  MAD: 'Madrid',
+  BCN: 'Barcelone',
+  ROM: 'Rome',
+  FCO: 'Rome-Fiumicino',
+  MIL: 'Milan',
+  MXP: 'Milan-Malpensa',
+  LIN: 'Milan-Linate',
+  FRA: 'Francfort',
+  MUC: 'Munich',
+  BER: 'Berlin',
+  GVA: 'Genève',
+  ZRH: 'Zurich',
+  VIE: 'Vienne',
+  DUB: 'Dublin',
+  PRG: 'Prague',
+  CPH: 'Copenhague',
+  LYS: 'Lyon',
+  MRS: 'Marseille',
+  NCE: 'Nice',
+  TLS: 'Toulouse',
+  BOD: 'Bordeaux',
+  NTE: 'Nantes',
+  LIL: 'Lille',
+  SXB: 'Strasbourg',
+  NYC: 'New York',
+  JFK: 'New York-JFK',
+  EWR: 'New York-Newark',
+  DXB: 'Dubaï',
+  IST: 'Istanbul',
+  ATH: 'Athènes',
+  RAK: 'Marrakech',
+  PVD: 'Providence',
+  RAI: 'Praia',
+};
+
+export function formatPlaceLabel(code: string | null | undefined): string {
+  if (!code) {
+    return '';
+  }
+  const normalized = code.trim().toUpperCase();
+  const name = PLACE_NAMES[normalized];
+  return name ? `${name} (${normalized})` : normalized;
+}
+
+export function formatSegmentSchedule(
+  departureAt: string | null | undefined,
+  arrivalAt: string | null | undefined,
+): string {
+  if (!departureAt) {
+    return '';
+  }
+  const depDate = formatShortDate(departureAt);
+  const depTime = formatTime(departureAt);
+  if (!arrivalAt) {
+    return `${depDate} · ${depTime}`;
+  }
+  const arrDate = formatShortDate(arrivalAt);
+  const arrTime = formatTime(arrivalAt);
+  if (departureAt.slice(0, 10) === arrivalAt.slice(0, 10)) {
+    return `${depDate} · ${depTime} → ${arrTime}`;
+  }
+  return `${depDate} ${depTime} → ${arrDate} ${arrTime}`;
+}
+
 export function stopsLabel(stops: number): string {
   if (stops <= 0) {
     return 'Direct';

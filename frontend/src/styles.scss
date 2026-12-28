@@ -304,3 +304,51 @@ select {
   color: var(--tm-sky-text);
   white-space: nowrap;
 }
+
+.tm-pagination {
+  margin-top: 1.25rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.75rem;
+
+  .tm-btn {
+    padding: 0.42rem 0.9rem;
+    font-size: 0.85rem;
+  }
+}
+
+.tm-pagination-info {
+  font-size: 0.86rem;
+  color: var(--tm-text-muted);
+}
+
+.test-tools-toggle {
+  padding: 0.3rem 0.72rem;
+  border: 1px dashed var(--tm-border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--tm-text-muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover,
+  &.active {
+    border-color: var(--tm-primary);
+    color: var(--tm-primary-dark);
+    background: var(--tm-surface-muted);
+  }
+}
+
+.test-tools-bar {
+  margin-bottom: 1rem;
+  padding: 0.7rem 0.9rem;
+  border-radius: 0.7rem;
+  background: var(--tm-surface-muted);
+  border: 1px dashed var(--tm-border);
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}

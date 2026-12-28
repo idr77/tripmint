@@ -2,6 +2,7 @@ import { Component, computed, input, output } from '@angular/core';
 import { FlightOffer } from '../../models/flight-search.model';
 import {
   formatDuration,
+  formatPlaceLabel,
   formatPrice,
   formatShortDate,
   formatTime,
@@ -21,6 +22,7 @@ export class FlightOfferDetailComponent {
   readonly closed = output<void>();
 
   protected readonly formatDuration = formatDuration;
+  protected readonly formatPlaceLabel = formatPlaceLabel;
   protected readonly formatPrice = formatPrice;
   protected readonly formatShortDate = formatShortDate;
   protected readonly formatTime = formatTime;

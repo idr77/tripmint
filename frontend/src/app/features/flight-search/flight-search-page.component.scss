@@ -22,11 +22,19 @@
   margin: -0.5rem 0 0.9rem;
 }
 
+.route-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 0.75rem;
+  align-items: end;
+  margin-bottom: 1rem;
+}
+
 .form-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr));
-  gap: 1rem;
-  align-items: start;
+  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+  gap: 0.9rem;
+  align-items: end;
 }
 
 .field,
@@ -41,12 +49,14 @@
     font-size: 0.82rem;
     font-weight: 600;
     color: var(--tm-text-muted);
+    white-space: nowrap;
   }
 
   input,
   select {
     width: 100%;
-    padding: 0.58rem 0.72rem;
+    height: 2.55rem;
+    padding: 0.5rem 0.72rem;
     border: 1px solid var(--tm-border);
     border-radius: 0.55rem;
     background: var(--tm-surface);
@@ -62,13 +72,13 @@
 
 .swap-cell {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: center;
-  padding-top: 1.55rem;
 }
 
 .swap-btn {
-  padding: 0.55rem 0.85rem;
+  height: 2.55rem;
+  padding: 0 0.85rem;
 }
 
 .field-error {
@@ -97,6 +107,7 @@
   margin-top: 1.25rem;
   padding-top: 1rem;
   border-top: 1px solid var(--tm-border);
+  justify-content: flex-end;
 }
 
 .presets,

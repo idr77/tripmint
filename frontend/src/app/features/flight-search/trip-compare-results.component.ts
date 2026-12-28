@@ -1,11 +1,16 @@
-import { Component, computed, HostListener, input, signal } from '@angular/core';
+import { Component, computed, effect, HostListener, input, signal } from '@angular/core';
 import {
   PriceType,
   StayOption,
   TripCompareOption,
   TripCompareResponse,
 } from '../../models/trip-compare.model';
-import { formatDuration, formatPrice } from './flight-format.utils';
+import {
+  formatDuration,
+  formatPlaceLabel,
+  formatPrice,
+  formatSegmentSchedule,
+} from './flight-format.utils';
 
 @Component({
   selector: 'app-trip-compare-results',
@@ -14,11 +19,22 @@ import { formatDuration, formatPrice } from './flight-format.utils';
 })
 export class TripCompareResultsComponent {
   readonly response = input.required<TripCompareResponse>();
+  protected readonly pageSize = 10;
 
+  protected readonly currentPage = signal(1);
   protected readonly selectedOptionId = signal<string | null>(null);
   protected readonly selectedStayId = signal<string | null>(null);
 
   protected readonly isEmpty = computed(() => this.response().options.length === 0);
+
+  protected readonly totalPages = computed(() =>
+    Math.max(1, Math.ceil(this.response().options.length / this.pageSize)),
+  );
+
+  protected readonly pagedOptions = computed(() => {
+    const start = (this.currentPage() - 1) * this.pageSize;
+    return this.response().options.slice(start, start + this.pageSize);
+  });
 
   protected readonly selectedOption = computed<TripCompareOption | null>(() => {
     const id = this.selectedOptionId();
@@ -79,6 +95,24 @@ export class TripCompareResultsComponent {
 
   protected readonly formatPrice = formatPrice;
   protected readonly formatDuration = formatDuration;
+  protected readonly formatPlaceLabel = formatPlaceLabel;
+  protected readonly formatSegmentSchedule = formatSegmentSchedule;
+
+  constructor() {
+    effect(() => {
+      this.response();
+      this.currentPage.set(1);
+    });
+  }
+
+  protected formatOriginList(codes: readonly string[] | undefined): string {
+    return (codes ?? []).map((code) => formatPlaceLabel(code)).join(', ');
+  }
+
+  protected goToPage(page: number): void {
+    const clamped = Math.min(Math.max(1, page), this.totalPages());
+    this.currentPage.set(clamped);
+  }
 
   protected priceTypeLabel(priceType?: PriceType): string {
     switch (priceType) {

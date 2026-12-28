@@ -23,7 +23,7 @@
             <span class="direction-badge">
               {{ slice.direction === 'OUTBOUND' ? 'Aller' : 'Retour' }}
             </span>
-            <strong>{{ slice.origin }} → {{ slice.destination }}</strong>
+            <strong>{{ formatPlaceLabel(slice.origin) }} → {{ formatPlaceLabel(slice.destination) }}</strong>
             <span class="slice-meta">
               {{ formatShortDate(slice.departureAt) }} · {{ formatDuration(slice.durationMinutes) }} · {{ stopsLabel(slice.stops) }}
             </span>
@@ -34,10 +34,10 @@
               <li class="segment-item">
                 <div class="segment-times">
                   <span class="time">{{ formatTime(seg.departureAt) }}</span>
-                  <span class="iata">{{ seg.origin }}</span>
+                  <span class="iata">{{ formatPlaceLabel(seg.origin) }}</span>
                   <span class="arrow">→</span>
                   <span class="time">{{ formatTime(seg.arrivalAt) }}</span>
-                  <span class="iata">{{ seg.destination }}</span>
+                  <span class="iata">{{ formatPlaceLabel(seg.destination) }}</span>
                 </div>
                 <div class="segment-info">
                   <span class="flight-no">Vol {{ seg.flightNumber }}</span>

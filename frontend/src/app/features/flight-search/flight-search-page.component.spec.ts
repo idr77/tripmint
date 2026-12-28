@@ -272,7 +272,7 @@ describe('FlightSearchPageComponent', () => {
     await fixture.whenStable();
 
     expect(host.textContent).toContain('Meilleur prix');
-    expect(host.textContent).toContain('ORY → LIS');
+    expect(host.textContent).toContain('Paris-Orly (ORY) → Lisbonne (LIS)');
     expect(host.textContent).toContain('sous budget');
     expect(host.textContent).toContain("1 créneau n'a pas pu être interrogé");
     expect(host.textContent).toContain('2 depuis le cache');
@@ -502,7 +502,9 @@ describe('FlightSearchPageComponent', () => {
     expect(host.querySelector('#stay-type')).toBeTruthy();
     expect(host.querySelector('#stay-tier')).toBeTruthy();
 
-    // City chip updates the single unified form origin even in multimodal mode.
+    // Open dev/test tools toggle, then click the city chip in unified mode.
+    host.querySelector<HTMLButtonElement>('.test-tools-toggle')!.click();
+    await fixture.whenStable();
     host.querySelector<HTMLButtonElement>('.city-chip')!.click();
     await fixture.whenStable();
     expect(host.querySelector<HTMLInputElement>('#origin')!.value).toBe('PAR');

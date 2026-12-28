@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
+import { Component, computed, DestroyRef, inject, isDevMode, signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, ParamMap } from '@angular/router';
@@ -40,6 +40,7 @@ import { PricingService } from '../../services/pricing.service';
 import { TripCompareService } from '../../services/trip-compare.service';
 import {
   formatDuration,
+  formatPlaceLabel,
   formatPrice,
   formatShortDate,
   formatTime,
@@ -104,6 +105,10 @@ export class FlightSearchPageComponent {
 
   protected readonly minDate = todayUtcIso();
   protected readonly maxFlexibleSlots = MAX_FLEXIBLE_SLOTS;
+  protected readonly pageSize = 10;
+  protected readonly testToolsAvailable = signal(isDevMode());
+  protected readonly testToolsOpen = signal(false);
+  protected readonly currentPage = signal(1);
 
   protected readonly cityCodeSuggestions: readonly CityCodeSuggestion[] = [
     { code: 'PAR', label: 'PAR — Paris (tous)' },
@@ -313,7 +318,18 @@ export class FlightSearchPageComponent {
     });
   });
 
+  protected readonly totalPages = computed(() =>
+    Math.max(1, Math.ceil((this.response()?.offers.length ?? 0) / this.pageSize)),
+  );
+
+  protected readonly pagedOffers = computed(() => {
+    const offers = this.response()?.offers ?? [];
+    const start = (this.currentPage() - 1) * this.pageSize;
+    return offers.slice(start, start + this.pageSize);
+  });
+
   protected readonly formatDuration = formatDuration;
+  protected readonly formatPlaceLabel = formatPlaceLabel;
   protected readonly formatPrice = formatPrice;
   protected readonly formatShortDate = formatShortDate;
   protected readonly formatTime = formatTime;
@@ -381,6 +397,15 @@ export class FlightSearchPageComponent {
     this.modeSelectionError.set(false);
     this.apiFieldErrors.set({});
     this.selectedOffer.set(null);
+  }
+
+  protected toggleTestTools(): void {
+    this.testToolsOpen.update((open) => !open);
+  }
+
+  protected goToPage(page: number): void {
+    const clamped = Math.min(Math.max(1, page), this.totalPages());
+    this.currentPage.set(clamped);
   }
 
   protected toggleControl(
@@ -567,6 +592,10 @@ export class FlightSearchPageComponent {
   }
 
   private applyQueryParams(params: ParamMap): void {
+    if (params.get('dev') === '1' || params.get('test') === '1') {
+      this.testToolsAvailable.set(true);
+      this.testToolsOpen.set(true);
+    }
     const mode = params.get('mode');
     if (mode === 'flexible') {
       this.resetSearchForPrefill();
@@ -815,6 +844,7 @@ export class FlightSearchPageComponent {
     this.activeSubscription?.unsubscribe();
     this.trendSubscription?.unsubscribe();
     this.status.set('loading');
+    this.currentPage.set(1);
     this.response.set(null);
     this.flexibleResponse.set(null);
     this.compareResponse.set(null);

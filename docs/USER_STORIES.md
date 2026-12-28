@@ -274,3 +274,19 @@ Aucune fonctionnalité n'est codée « par la technique ». Chaque livraison sui
 | **US-T31** | `NavitiaTrainAdapter` (`RestClient`, `MockRestServiceServer`), flag `TRAIN_PROVIDER_TYPE` et `priceType` (`LIVE`/`ESTIMATED`/`SANDBOX`/`DEMO`) | `US-F24` | `M` | 🟡 Implémenté (`feature/epic-f8-real-api-adapters`) |
 | **US-T32** | Configuration `BUS_PROVIDER_TYPE`, contrat d'adaptateur prêt + résilience par fournisseur | `US-F25` | `S` | 🟡 Implémenté (`feature/epic-f8-real-api-adapters`) |
 | **US-T33** | `StayProvider` → `List<StayOption>`, sélecteur hébergement UI & autocomplétion `PlaceSuggestion` + multi-aéroports/gares inter-villes | `US-F26` | `L` | 🟡 Implémenté (`feature/epic-f8-places-multi-origin` — `StayOption`, `GET /api/v1/places`, autocomplétion unifiée & `alternativeOrigins`) |
+
+---
+
+### EPIC-F9 — Internationalisation & Traduction FR / EN *(V5 / Backlog · P2)*
+
+| ID | User Story fonctionnelle | Priorité | Statut |
+| :--- | :--- | :---: | :--- |
+| **US-F27** | En tant que voyageur international, je veux basculer la langue de l'interface entre **Français (`fr-FR`)** et **Anglais (`en-GB`/`en-US`)** depuis le header, afin d'utiliser TripMint dans ma langue. | `P2` | 📋 Backlog |
+| **US-F28** | En tant que voyageur, je veux que les **dates, heures, devises et libellés** (ex. `11 janv. · 07:55 → 09:17` vs `Jan 11 · 07:55 → 09:17`) suivent automatiquement la locale choisie. | `P2` | 📋 Backlog |
+
+### EPIC-T11 — Implémentation Technique de `EPIC-F9` *(V5 / Backlog · P2)*
+
+| ID | User Story technique | Sert | Charge | Statut |
+| :--- | :--- | :---: | :---: | :--- |
+| **US-T34** | Mettre en place l'infrastructure i18n Angular (`@angular/localize` ou dictionnaire Signals léger) + persistance locale `localStorage` | `US-F27` | `M` | 📋 Backlog |
+| **US-T35** | Externaliser les libellés FR/EN et adapter `flight-format.utils.ts` (`Intl.DateTimeFormat` / `Intl.NumberFormat` pilotés par la locale active) + tests Vitest | `US-F28` | `M` | 📋 Backlog |
