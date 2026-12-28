@@ -67,26 +67,30 @@ public class OverpassStayAdapter implements StayProvider {
 	private final RestClient restClient;
 	private final OverpassProperties properties;
 	private final com.tripmint.multimodal.transitous.TransitousGeocoderService geocoder;
+	private final com.tripmint.search.AirportProvider airportProvider;
 	private final StubStayProvider fallback = new StubStayProvider();
 
 	@Autowired
 	public OverpassStayAdapter(
 			OverpassProperties properties,
-			com.tripmint.multimodal.transitous.TransitousGeocoderService geocoder) {
-		this(buildRestClient(properties), properties, geocoder);
+			com.tripmint.multimodal.transitous.TransitousGeocoderService geocoder,
+			com.tripmint.search.AirportProvider airportProvider) {
+		this(buildRestClient(properties), properties, geocoder, airportProvider);
 	}
 
 	public OverpassStayAdapter(RestClient restClient, OverpassProperties properties) {
-		this(restClient, properties, null);
+		this(restClient, properties, null, null);
 	}
 
 	public OverpassStayAdapter(
 			RestClient restClient,
 			OverpassProperties properties,
-			com.tripmint.multimodal.transitous.TransitousGeocoderService geocoder) {
+			com.tripmint.multimodal.transitous.TransitousGeocoderService geocoder,
+			com.tripmint.search.AirportProvider airportProvider) {
 		this.restClient = restClient;
 		this.properties = properties;
 		this.geocoder = geocoder;
+		this.airportProvider = airportProvider;
 	}
 
 	@Override
@@ -190,13 +194,7 @@ public class OverpassStayAdapter implements StayProvider {
 					.multiply(BigDecimal.valueOf((long) nights * base.rooms()))
 					.setScale(2, RoundingMode.HALF_UP);
 			String osmCity = el.tags().get("addr:city");
-			String resolvedCity = (osmCity != null && !osmCity.isBlank())
-					? osmCity.trim()
-					: (geocoder != null
-							? geocoder.resolvePlace(request.destination())
-									.map(com.tripmint.multimodal.transitous.TransitousGeocoderService.GeoPlace::name)
-									.orElse("")
-							: "");
+			String resolvedCity = resolveCityName(osmCity, request.destination());
 			String bookingQuery = resolvedCity.isBlank()
 					? name
 					: (name.toLowerCase().contains(resolvedCity.toLowerCase()) ? name : name + ", " + resolvedCity);
@@ -224,6 +222,32 @@ public class OverpassStayAdapter implements StayProvider {
 			idx++;
 		}
 		return options.isEmpty() ? fallback.listOptions(request, nights) : List.copyOf(options);
+	}
+
+	private String resolveCityName(String osmCity, String destinationCode) {
+		if (osmCity != null && !osmCity.isBlank()) {
+			return osmCity.trim();
+		}
+		if (airportProvider != null && destinationCode != null && !destinationCode.isBlank()) {
+			String fromAirport = airportProvider.searchAirports(destinationCode).stream()
+					.filter(a -> destinationCode.equalsIgnoreCase(a.iataCode()))
+					.map(com.tripmint.search.AirportSuggestion::cityName)
+					.filter(c -> c != null && !c.isBlank())
+					.findFirst()
+					.orElse("");
+			if (!fromAirport.isBlank()) {
+				return fromAirport.trim();
+			}
+		}
+		if (geocoder != null) {
+			String fromGeo = geocoder.resolvePlace(destinationCode)
+					.map(com.tripmint.multimodal.transitous.TransitousGeocoderService.GeoPlace::name)
+					.orElse("");
+			if (!fromGeo.isBlank() && !fromGeo.equalsIgnoreCase(destinationCode)) {
+				return fromGeo.trim();
+			}
+		}
+		return "";
 	}
 
 	private static RestClient buildRestClient(OverpassProperties properties) {
