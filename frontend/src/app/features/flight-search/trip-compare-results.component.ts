@@ -143,6 +143,16 @@ export class TripCompareResultsComponent {
     }
   }
 
+  protected resolveBookingUrl(link: { readonly partner: string; readonly url: string }): string {
+    if (link.partner.toLowerCase().includes('booking')) {
+      const stay = this.selectedStay();
+      if (stay?.bookingUrl) {
+        return stay.bookingUrl;
+      }
+    }
+    return link.url;
+  }
+
   protected selectStay(stay: StayOption): void {
     this.selectedStayId.set(stay.id);
   }

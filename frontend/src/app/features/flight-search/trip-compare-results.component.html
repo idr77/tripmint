@@ -221,7 +221,7 @@
                 @for (link of detail.bookingLinks; track link.url) {
                   <a
                     class="tm-btn tm-btn-primary"
-                    [href]="link.url"
+                    [href]="resolveBookingUrl(link)"
                     target="_blank"
                     rel="noopener noreferrer"
                   >
