@@ -507,7 +507,7 @@ describe('FlightSearchPageComponent', () => {
     await fixture.whenStable();
     host.querySelector<HTMLButtonElement>('.city-chip')!.click();
     await fixture.whenStable();
-    expect(host.querySelector<HTMLInputElement>('#origin')!.value).toBe('PAR');
+    expect(host.querySelector<HTMLInputElement>('#origin')!.value).toBe('Paris (PAR)');
 
     host.querySelector<HTMLButtonElement>('button[type="submit"]')!.click();
     const req = httpMock.expectOne('/api/v1/trips/compare');
@@ -625,8 +625,8 @@ describe('FlightSearchPageComponent query param prefill', () => {
 
     expect(component.searchMode()).toBe('fixed');
     const values = component.form.getRawValue();
-    expect(values.origin).toBe('PAR');
-    expect(values.destination).toBe('LIS');
+    expect(values.origin).toBe('Paris (PAR)');
+    expect(values.destination).toBe('Lisbonne (LIS)');
     expect(values.departureDate).toBe('2027-03-12');
     expect(values.returnDate).toBe('2027-03-17');
     expect(values.passengers).toBe(2);
@@ -655,8 +655,8 @@ describe('FlightSearchPageComponent query param prefill', () => {
 
     expect(component.searchMode()).toBe('flexible');
     const values = component.flexibleForm.getRawValue();
-    expect(values.origin).toBe('PAR');
-    expect(values.destination).toBe('LIS');
+    expect(values.origin).toBe('Paris (PAR)');
+    expect(values.destination).toBe('Lisbonne (LIS)');
     expect(values.windowStartDate).toBe('2027-03-10');
     expect(values.windowEndDate).toBe('2027-03-20');
     expect(values.stayDurationDays).toBe(5);
@@ -722,8 +722,8 @@ describe('FlightSearchPageComponent query param prefill', () => {
     );
     expect(component.searchMode()).toBe('flexible');
     const flexibleValues = component.flexibleForm.getRawValue();
-    expect(flexibleValues.origin).toBe('LON');
-    expect(flexibleValues.destination).toBe('NYC');
+    expect(flexibleValues.origin).toBe('Londres (LON)');
+    expect(flexibleValues.destination).toBe('New York (NYC)');
     expect(flexibleValues.maxBudget).toBe(450);
   });
 });

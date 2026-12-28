@@ -62,12 +62,6 @@
     background: var(--tm-surface);
     color: var(--tm-text);
   }
-
-  input[maxlength='3'] {
-    text-transform: uppercase;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-  }
 }
 
 .swap-cell {

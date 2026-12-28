@@ -125,6 +125,23 @@ export function formatPlaceLabel(code: string | null | undefined): string {
   return name ? `${name} (${normalized})` : normalized;
 }
 
+export function extractPlaceCode(value: string | null | undefined): string {
+  if (!value) {
+    return '';
+  }
+  const trimmed = value.trim();
+  const parenMatch = /\(([A-Za-z]{3})\)\s*$/.exec(trimmed);
+  if (parenMatch) {
+    return parenMatch[1].toUpperCase();
+  }
+  if (/^[A-Za-z]{3}$/.test(trimmed)) {
+    return trimmed.toUpperCase();
+  }
+  const lower = trimmed.toLowerCase();
+  const entry = Object.entries(PLACE_NAMES).find(([, name]) => name.toLowerCase() === lower);
+  return entry ? entry[0] : trimmed.toUpperCase();
+}
+
 export function formatSegmentSchedule(
   departureAt: string | null | undefined,
   arrivalAt: string | null | undefined,
