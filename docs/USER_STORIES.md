@@ -55,7 +55,7 @@ Aucune fonctionnalité n'est codée « par la technique ». Chaque livraison sui
 | **EPIC-F5** | **V3.1 / V4** | P4+ | Détails multi-modaux, redirection réservation, vérification manuelle des alertes & transparence des sources | `P1` | `L` | [PRD-F5.md](prd/PRD-F5.md) | 🟡 Implémenté (`feature/epic-f5-details-booking-check`) |
 | **EPIC-F6** | **V3.1 / V4** | Transverse | Refonte UX/UI « Esprit Vacances » & navigation épurée | `P1` | `M` | [PRD-F6.md](prd/PRD-F6.md) | 🟡 Implémenté (`feature/epic-f6-vacation-ui` — `US-F19`, `US-F20` livrées) |
 | **EPIC-F7** | **V4** | P4++ | Vue de recherche unifiée (Avion, Train, Bus & options d'hébergement) | `P1` | `L` | [PRD-F7.md](prd/PRD-F7.md) | 🟡 Implémenté (`feature/epic-f7-unified-search`) |
-| **EPIC-F8** | **V5** | Partenariats | Connecteurs APIs réelles (Trains Navitia/SNCF, Bus, Hébergements multi-offres) & impacts UI | `P2` | `L` | [PRD-F8.md](prd/PRD-F8.md) | 🟡 Spécifié (`feature/epic-f7-prd-unified-search` — cadrage préparatoire) |
+| **EPIC-F8** | **V5** | Partenariats | Connecteurs APIs réelles (Trains Navitia/SNCF, Bus, Hébergements multi-offres) & impacts UI | `P2` | `L` | [PRD-F8.md](prd/PRD-F8.md) | 🟡 Implémenté (`feature/epic-f8-real-api-adapters`) |
 
 ---
 
@@ -143,9 +143,9 @@ Aucune fonctionnalité n'est codée « par la technique ». Chaque livraison sui
 
 | ID | User Story fonctionnelle | Priorité | Charge | Statut |
 | :--- | :--- | :---: | :---: | :--- |
-| **US-F24** | **En tant que** voyageur, **je veux** voir des **horaires et gares train réels** (via SNCF/Navitia Open Data), avec mention claire si le prix est estimé. | `P2` | `M` | ⚪ Spécifié (`PRD-F8.md`) |
-| **US-F25** | **En tant que** produit évolutif, **je veux** disposer d'un point d'extension `Adapter` bus activable par configuration dès qu'un partenariat est ouvert. | `P2` | `S` | ⚪ Spécifié (`PRD-F8.md`) |
-| **US-F26** | **En tant que** voyageur, **je veux** choisir parmi plusieurs **vraies offres d'hébergement** (photo, note, annulation gratuite, prix/nuit) et voir le budget total se recalculer. | `P2` | `L` | ⚪ Spécifié (`PRD-F8.md`) |
+| **US-F24** | **En tant que** voyageur, **je veux** voir des **horaires et gares train réels** (via SNCF/Navitia Open Data), avec mention claire si le prix est estimé. | `P2` | `M` | 🟡 Implémenté (`feature/epic-f8-real-api-adapters`) |
+| **US-F25** | **En tant que** produit évolutif, **je veux** disposer d'un point d'extension `Adapter` bus activable par configuration dès qu'un partenariat est ouvert. | `P2` | `S` | 🟡 Implémenté (`feature/epic-f8-real-api-adapters`) |
+| **US-F26** | **En tant que** voyageur, **je veux** choisir parmi plusieurs **vraies offres d'hébergement** (photo, note, annulation gratuite, prix/nuit) et voir le budget total se recalculer. | `P2` | `L` | 🟡 Implémenté (`feature/epic-f8-real-api-adapters`) |
 
 ---
 
@@ -164,7 +164,7 @@ Aucune fonctionnalité n'est codée « par la technique ». Chaque livraison sui
 | **EPIC-T7** | **V3.1 / V4** | `EPIC-F5` | Segments détaillés `/compare`, `BookingLinkBuilder`, check manuel favori `POST /{id}/check` + cooldown `429`, badge source données | `P1` | `M` | 🟡 Implémenté (`feature/epic-f5-details-booking-check`) |
 | **EPIC-T8** | **V3.1 / V4** | `EPIC-F6` | Tokens CSS « Esprit Vacances » dans `styles.scss`, épuration des pages & refonte header avec menu `Mon compte` | `P1` | `M` | 🟡 Implémenté (`feature/epic-f6-vacation-ui`) |
 | **EPIC-T9** | **V4** | `EPIC-F7` | Mode `BUS` (`StubBusProvider`), options d'hébergement (`StayType`/`StayTier`), unification UI `/search` + redirect `/compare` | `P1` | `M` | 🟡 Implémenté (`feature/epic-f7-unified-search`) |
-| **EPIC-T10** | **V5** | `EPIC-F8` | `NavitiaTrainAdapter`, config `BUS_PROVIDER_TYPE`, `StayProvider` multi-offres, `PlaceSuggestion` & badges `priceType` | `P2` | `L` | ⚪ Spécifié (`PRD-F8.md`) |
+| **EPIC-T10** | **V5** | `EPIC-F8` | `NavitiaTrainAdapter`, config `BUS_PROVIDER_TYPE`, `StayProvider` multi-offres, `PlaceSuggestion` & badges `priceType` | `P2` | `L` | 🟡 Implémenté (`feature/epic-f8-real-api-adapters`) |
 
 ---
 
@@ -271,6 +271,6 @@ Aucune fonctionnalité n'est codée « par la technique ». Chaque livraison sui
 
 | ID | User Story technique | Sert | Charge | Statut |
 | :--- | :--- | :---: | :---: | :--- |
-| **US-T31** | `NavitiaTrainAdapter` (`RestClient`, `MockRestServiceServer`), flag `TRAIN_PROVIDER_TYPE` et `priceType` (`LIVE`/`ESTIMATED`/`SANDBOX`/`DEMO`) | `US-F24` | `M` | ⚪ Planifié |
-| **US-T32** | Configuration `BUS_PROVIDER_TYPE`, contrat d'adaptateur prêt + résilience par fournisseur | `US-F25` | `S` | ⚪ Planifié |
-| **US-T33** | `StayProvider` → `List<StayOption>`, sélecteur hébergement UI & autocomplétion `PlaceSuggestion` | `US-F26` | `L` | ⚪ Planifié |
+| **US-T31** | `NavitiaTrainAdapter` (`RestClient`, `MockRestServiceServer`), flag `TRAIN_PROVIDER_TYPE` et `priceType` (`LIVE`/`ESTIMATED`/`SANDBOX`/`DEMO`) | `US-F24` | `M` | 🟡 Implémenté (`feature/epic-f8-real-api-adapters`) |
+| **US-T32** | Configuration `BUS_PROVIDER_TYPE`, contrat d'adaptateur prêt + résilience par fournisseur | `US-F25` | `S` | 🟡 Implémenté (`feature/epic-f8-real-api-adapters`) |
+| **US-T33** | `StayProvider` → `List<StayOption>`, sélecteur hébergement UI & autocomplétion `PlaceSuggestion` | `US-F26` | `L` | 🟡 Implémenté partiellement (`feature/epic-f8-real-api-adapters` — `StayOption` & sélecteur livrés ; `PlaceSuggestion` à brancher avec API gares) |

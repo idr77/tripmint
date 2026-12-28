@@ -28,4 +28,8 @@ public sealed interface TransportOption permits FlightTransportOption, TrainTran
 	default List<TransportSegment> segments() {
 		return List.of();
 	}
+
+	default PriceType priceType() {
+		return PriceType.DEMO;
+	}
 }

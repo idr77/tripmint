@@ -15,6 +15,17 @@ server:
 tripmint:
   flight-provider:
     type: ${FLIGHT_PROVIDER_TYPE:stub}
+  train-provider:
+    type: ${TRAIN_PROVIDER_TYPE:stub}
+  bus-provider:
+    type: ${BUS_PROVIDER_TYPE:stub}
+  stay-provider:
+    type: ${STAY_PROVIDER_TYPE:stub}
+  navitia:
+    base-url: ${NAVITIA_BASE_URL:https://api.sncf.com/v1}
+    api-key: ${NAVITIA_API_KEY:}
+    connect-timeout: 3s
+    read-timeout: 8s
   flexible-search:
     max-slots: 7
     time-budget: 25s

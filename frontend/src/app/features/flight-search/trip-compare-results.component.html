@@ -11,6 +11,9 @@
       </div>
       <div class="summary-badges">
         <span class="source-pill">{{ dataSourceLabel() }}</span>
+        @if (freshnessLabel(); as time) {
+          <span class="freshness-pill">Mis à jour à {{ time }}</span>
+        }
         @if (res.meta.degradedProviders.length > 0) {
           <span class="degraded-pill">
             Mode dégradé : {{ res.meta.degradedProviders.join(', ') }}
@@ -44,6 +47,13 @@
                   </span>
                   <strong class="carrier-name">{{ option.carrierName }}</strong>
                   <span class="score-pill">Score {{ option.score.toFixed(1) }} / 100</span>
+                  <span
+                    class="price-type-badge"
+                    [class.estimated]="option.priceType === 'ESTIMATED'"
+                    [class.live]="option.priceType === 'LIVE' || option.priceType === 'SANDBOX'"
+                  >
+                    {{ priceTypeLabel(option.priceType) }}
+                  </span>
                 </div>
                 <p class="option-meta">
                   Durée : {{ formatDuration(option.totalDurationMinutes) }}
@@ -95,7 +105,8 @@
               </h3>
               <p class="option-meta">
                 Score {{ detail.score.toFixed(1) }} / 100 ·
-                {{ formatPrice(detail.totalTripPrice, detail.currency) }} total
+                {{ formatPrice(detailTotalPrice() ?? detail.totalTripPrice, detail.currency) }} total
+                · {{ priceTypeLabel(detail.priceType) }}
               </p>
             </div>
             <button type="button" class="tm-btn tm-btn-secondary" (click)="closeDetail()">
@@ -120,7 +131,43 @@
             </div>
           }
 
-          @if (detail.stayDetails; as stay) {
+          @if (stayOptions().length > 0) {
+            <div class="detail-section">
+              <h4>Choisir votre hébergement ({{ stayOptions().length }} propositions)</h4>
+              <div class="stay-selector" role="radiogroup" aria-label="Propositions d'hébergement">
+                @for (stay of stayOptions(); track stay.id) {
+                  <button
+                    type="button"
+                    class="stay-option-card"
+                    [class.selected]="selectedStay()?.id === stay.id"
+                    (click)="selectStay(stay)"
+                  >
+                    <div class="stay-option-main">
+                      <strong>{{ stay.propertyName }}</strong>
+                      <span class="option-meta">
+                        {{ stay.category }} · {{ stay.neighborhood }} · ★ {{ stay.rating.toFixed(1) }}/10 ({{ stay.reviewCount }} avis)
+                      </span>
+                      @if (stay.freeCancellation) {
+                        <span class="cancel-badge">Annulation gratuite</span>
+                      }
+                    </div>
+                    <div class="stay-option-price">
+                      <strong>{{ formatPrice(stay.totalPrice, stay.currency) }}</strong>
+                      <small>{{ formatPrice(stay.nightlyPrice, stay.currency) }} / nuit</small>
+                    </div>
+                  </button>
+                }
+              </div>
+              @if (selectedStay(); as chosen) {
+                <p class="stay-total-hint">
+                  Budget total recalculé :
+                  <strong>{{ formatPrice(detailTotalPrice() ?? detail.totalTripPrice, detail.currency) }}</strong>
+                  (Transport {{ formatPrice(detail.transportPrice, detail.currency) }} + {{ chosen.propertyName }}
+                  {{ formatPrice(chosen.totalPrice, chosen.currency) }})
+                </p>
+              }
+            </div>
+          } @else if (detail.stayDetails; as stay) {
             <div class="detail-section">
               <h4>Hébergement inclus</h4>
               <p class="stay-info">

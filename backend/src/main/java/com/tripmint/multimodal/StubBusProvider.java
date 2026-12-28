@@ -3,12 +3,15 @@ package com.tripmint.multimodal;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.List;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 
 /**
  * Deterministic stub bus provider proving Strategy/OCP extensibility (US-F21 / US-T28).
+ * Ready to be swapped via {@code tripmint.bus-provider.type=<partner>} without touching orchestrators (US-T32).
  */
 @Component
+@ConditionalOnProperty(name = "tripmint.bus-provider.type", havingValue = "stub", matchIfMissing = true)
 public class StubBusProvider implements TransportProvider {
 
 	private static final String PROVIDER_NAME = "stub-bus";

@@ -3,6 +3,7 @@ package com.tripmint.multimodal;
 import com.tripmint.common.ExternalProviderException;
 import com.tripmint.common.ProviderTimeoutException;
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.EnumSet;
@@ -82,6 +83,7 @@ public class TripCompareService {
 		int timeoutFailures = 0;
 		ProviderTimeoutException lastTimeout = null;
 		ExternalProviderException lastProviderError = null;
+		List<StayOption> stayOptions = List.of();
 		Optional<StayEstimate> stayEstimate = Optional.empty();
 
 		Semaphore concurrencyLimit = new Semaphore(properties.maxConcurrency());
@@ -94,8 +96,8 @@ public class TripCompareService {
 							executor.submit(() -> runBounded(concurrencyLimit, () -> provider.search(request)))))
 					.toList();
 
-			Future<Optional<StayEstimate>> stayFuture = (request.includeStay() && nights > 0)
-					? executor.submit(() -> runBounded(concurrencyLimit, () -> stayProvider.estimate(request, nights)))
+			Future<List<StayOption>> stayFuture = (request.includeStay() && nights > 0)
+					? executor.submit(() -> runBounded(concurrencyLimit, () -> stayProvider.listOptions(request, nights)))
 					: null;
 
 			for (ProviderCall call : transportCalls) {
@@ -133,7 +135,25 @@ public class TripCompareService {
 
 			if (stayFuture != null) {
 				try {
-					stayEstimate = stayFuture.get(timeoutMillis, TimeUnit.MILLISECONDS);
+					stayOptions = stayFuture.get(timeoutMillis, TimeUnit.MILLISECONDS);
+					if (stayOptions != null && !stayOptions.isEmpty()) {
+						StayOption defaultStay = stayOptions.size() > 1 ? stayOptions.get(1) : stayOptions.getFirst();
+						String label = defaultStay.nights() == 1
+								? defaultStay.category() + " (1 nuit)"
+								: defaultStay.category() + " (" + defaultStay.nights() + " nuits)";
+						stayEstimate = Optional.of(new StayEstimate(
+								label,
+								defaultStay.propertyName(),
+								defaultStay.category(),
+								defaultStay.neighborhood(),
+								defaultStay.nightlyPrice(),
+								defaultStay.rooms(),
+								defaultStay.nights(),
+								defaultStay.totalPrice(),
+								defaultStay.currency()));
+					} else {
+						stayOptions = List.of();
+					}
 				} catch (TimeoutException ex) {
 					stayFuture.cancel(true);
 					degradedProviders.add(stayProvider.providerName());
@@ -193,17 +213,26 @@ public class TripCompareService {
 				ranked.size(),
 				filteredOutByBudget,
 				List.copyOf(degradedProviders),
-				dataSource);
-		return new TripCompareResponse(meta, ranked);
+				dataSource,
+				Instant.now());
+		return new TripCompareResponse(meta, ranked, List.copyOf(stayOptions));
 	}
 
 	private String resolveDataSource(List<TransportProvider> activeProviders) {
 		boolean hasDuffel = activeProviders.stream()
 				.anyMatch(p -> p.providerName().toLowerCase().contains("duffel"));
+		boolean hasNavitia = activeProviders.stream()
+				.anyMatch(p -> p.providerName().toLowerCase().contains("navitia"));
 		boolean hasStub = activeProviders.stream()
 				.anyMatch(p -> p.providerName().toLowerCase().contains("stub"));
+		if (hasNavitia && (hasDuffel || hasStub)) {
+			return "HYBRID_NAVITIA";
+		}
 		if (hasDuffel && hasStub) {
 			return "HYBRID_DEMO";
+		}
+		if (hasNavitia) {
+			return "NAVITIA_OPEN_DATA";
 		}
 		if (hasDuffel) {
 			return "DUFFEL_SANDBOX";
