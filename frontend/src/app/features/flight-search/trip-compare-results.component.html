@@ -179,7 +179,7 @@
                     <div class="stay-option-main">
                       <strong>{{ stay.propertyName }}</strong>
                       <span class="option-meta">
-                        {{ stay.category }} · {{ stay.neighborhood }} · ★ {{ stay.rating.toFixed(1) }}/10 ({{ stay.reviewCount }} avis)
+                        {{ stay.category }} · {{ stay.neighborhood }} · ★ {{ stay.rating.toFixed(1) }}/10 ({{ stay.reviewCount }} avis) · {{ priceTypeLabel(stay.priceType) }}
                       </span>
                       @if (stay.freeCancellation) {
                         <span class="cancel-badge">Annulation gratuite</span>
@@ -225,7 +225,7 @@
                     target="_blank"
                     rel="noopener noreferrer"
                   >
-                    {{ link.label }} ({{ link.partner }})
+                    {{ link.label }} ({{ resolveBookingPartner(link) }})
                   </a>
                 }
               </div>

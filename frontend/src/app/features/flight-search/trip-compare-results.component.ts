@@ -153,6 +153,19 @@ export class TripCompareResultsComponent {
     return link.url;
   }
 
+  protected resolveBookingPartner(link: { readonly partner: string; readonly url: string }): string {
+    if (link.partner.toLowerCase().includes('booking')) {
+      const stayUrl = this.selectedStay()?.bookingUrl ?? '';
+      if (stayUrl.includes('google.com')) {
+        return 'Google Hotels';
+      }
+      if (stayUrl && !stayUrl.includes('booking.com')) {
+        return 'Site hôtel';
+      }
+    }
+    return link.partner;
+  }
+
   protected selectStay(stay: StayOption): void {
     this.selectedStayId.set(stay.id);
   }
