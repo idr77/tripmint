@@ -1,8 +1,8 @@
 <section class="compare-header">
-  <h2>Comparateur Avion / Train & Hébergement</h2>
+  <h2>Recherche unifiée — Avion, Train, Bus & Hébergement</h2>
   <p class="page-subtitle">
-    Comparez vos trajets selon un budget global (transport + hébergement) et un score pondéré prix /
-    durée / escales.
+    Comparez vos modes de transport selon un budget global et un score pondéré prix / durée /
+    correspondances.
   </p>
 </section>
 
@@ -50,8 +50,23 @@
       <input type="checkbox" formControlName="includeTrain" /> Train
     </label>
     <label class="checkbox-label">
+      <input type="checkbox" formControlName="includeBus" /> Bus
+    </label>
+    <label class="checkbox-label">
       <input type="checkbox" formControlName="includeStay" /> Inclure l'hébergement
     </label>
+    @if (form.controls.includeStay.value) {
+      <select id="compare-stay-type" formControlName="stayType" aria-label="Type d'hébergement">
+        <option value="HOTEL">Hôtel</option>
+        <option value="APARTMENT">Appartement</option>
+        <option value="HOSTEL">Auberge</option>
+      </select>
+      <select id="compare-stay-tier" formControlName="stayTier" aria-label="Gamme d'hébergement">
+        <option value="BUDGET">Économique</option>
+        <option value="STANDARD">Confort</option>
+        <option value="COMFORT">Supérieur</option>
+      </select>
+    }
     <button type="submit" class="tm-btn tm-btn-primary">Comparer</button>
   </div>
 </form>
@@ -98,8 +113,12 @@
               <article class="option-card" [class.selected]="selectedOptionId() === option.id">
                 <div class="option-main">
                   <div class="option-header">
-                    <span class="mode-badge" [class.train]="option.mode === 'TRAIN'">
-                      {{ option.mode === 'TRAIN' ? 'Train' : 'Avion' }}
+                    <span
+                      class="mode-badge"
+                      [class.train]="option.mode === 'TRAIN'"
+                      [class.bus]="option.mode === 'BUS'"
+                    >
+                      {{ option.mode === 'TRAIN' ? 'Train' : option.mode === 'BUS' ? 'Bus' : 'Avion' }}
                     </span>
                     <strong>{{ option.carrierName }}</strong>
                     <span class="score-pill">Score {{ option.score.toFixed(1) }} / 100</span>
@@ -147,7 +166,10 @@
           <aside class="detail-panel" (click)="$event.stopPropagation()">
           <div class="detail-header">
             <div>
-              <h3>{{ detail.carrierName }} · {{ detail.mode === 'TRAIN' ? 'Train' : 'Avion' }}</h3>
+              <h3>
+                {{ detail.carrierName }} ·
+                {{ detail.mode === 'TRAIN' ? 'Train' : detail.mode === 'BUS' ? 'Bus' : 'Avion' }}
+              </h3>
               <p class="option-meta">Score {{ detail.score.toFixed(1) }} / 100 · {{ formatPrice(detail.totalTripPrice, detail.currency) }} total</p>
             </div>
             <button type="button" class="tm-btn tm-btn-secondary" (click)="closeDetail()">

@@ -54,7 +54,7 @@ Aucune fonctionnalité n'est codée « par la technique ». Chaque livraison sui
 | **EPIC-F4** | **V3** | P4 | Comparer plusieurs modes de transport (train/avion) et l'hébergement | `P2` | `L` | [PRD-F4.md](prd/PRD-F4.md) | 🟡 Implémenté & E2E validé (`92e7710` / `cfae5da` / `feature/epic-f4-e2e-and-traceability` — `US-F10`, `US-F11`, `US-F12` bouclées) |
 | **EPIC-F5** | **V3.1 / V4** | P4+ | Détails multi-modaux, redirection réservation, vérification manuelle des alertes & transparence des sources | `P1` | `L` | [PRD-F5.md](prd/PRD-F5.md) | 🟡 Implémenté (`feature/epic-f5-details-booking-check`) |
 | **EPIC-F6** | **V3.1 / V4** | Transverse | Refonte UX/UI « Esprit Vacances » & navigation épurée | `P1` | `M` | [PRD-F6.md](prd/PRD-F6.md) | 🟡 Implémenté (`feature/epic-f6-vacation-ui` — `US-F19`, `US-F20` livrées) |
-| **EPIC-F7** | **V4** | P4++ | Vue de recherche unifiée (Avion, Train, Bus & options d'hébergement) | `P1` | `L` | [PRD-F7.md](prd/PRD-F7.md) | 🟡 Spécifié (`feature/epic-f7-prd-unified-search` — en attente de validation avant code) |
+| **EPIC-F7** | **V4** | P4++ | Vue de recherche unifiée (Avion, Train, Bus & options d'hébergement) | `P1` | `L` | [PRD-F7.md](prd/PRD-F7.md) | 🟡 Implémenté (`feature/epic-f7-unified-search`) |
 | **EPIC-F8** | **V5** | Partenariats | Connecteurs APIs réelles (Trains Navitia/SNCF, Bus, Hébergements multi-offres) & impacts UI | `P2` | `L` | [PRD-F8.md](prd/PRD-F8.md) | 🟡 Spécifié (`feature/epic-f7-prd-unified-search` — cadrage préparatoire) |
 
 ---
@@ -133,9 +133,9 @@ Aucune fonctionnalité n'est codée « par la technique ». Chaque livraison sui
 
 | ID | User Story fonctionnelle | Priorité | Charge | Statut |
 | :--- | :--- | :---: | :---: | :--- |
-| **US-F21** | **En tant que** voyageur budget, **je veux** inclure le **bus longue distance** dans ma recherche, **afin de** comparer l'option la moins chère face au train et à l'avion. | `P1` | `S` | ⚪ Spécifié (`PRD-F7.md`) |
-| **US-F22** | **En tant que** voyageur, **je veux** activer/désactiver l'hébergement et choisir son type (`Hôtel`, `Appartement`, `Auberge`) et sa gamme, **afin de** piloter précisément mon budget global. | `P1` | `S` | ⚪ Spécifié (`PRD-F7.md`) |
-| **US-F23** | **En tant que** voyageur, **je veux** rechercher avion, train, bus et hébergement depuis **une seule vue**, **afin de** ne plus choisir entre deux écrans redondants. | `P1` | `M` | ⚪ Spécifié (`PRD-F7.md`) |
+| **US-F21** | **En tant que** voyageur budget, **je veux** inclure le **bus longue distance** dans ma recherche, **afin de** comparer l'option la moins chère face au train et à l'avion. | `P1` | `S` | 🟡 Implémenté (`feature/epic-f7-unified-search`) |
+| **US-F22** | **En tant que** voyageur, **je veux** activer/désactiver l'hébergement et choisir son type (`Hôtel`, `Appartement`, `Auberge`) et sa gamme, **afin de** piloter précisément mon budget global. | `P1` | `S` | 🟡 Implémenté (`feature/epic-f7-unified-search`) |
+| **US-F23** | **En tant que** voyageur, **je veux** rechercher avion, train, bus et hébergement depuis **une seule vue**, **afin de** ne plus choisir entre deux écrans redondants. | `P1` | `M` | 🟡 Implémenté (`feature/epic-f7-unified-search`) |
 
 ---
 
@@ -163,7 +163,7 @@ Aucune fonctionnalité n'est codée « par la technique ». Chaque livraison sui
 | **EPIC-T6** | **V3 / Ph. 3–4** | `EPIC-F4` & Ops | Strategy multi-fournisseurs, Virtual Threads bornés, **Kubernetes** & étude NoSQL | `P2` | `L` | 🟡 Implémenté (`US-T18`→`US-T20` livrées sur branches empilées) |
 | **EPIC-T7** | **V3.1 / V4** | `EPIC-F5` | Segments détaillés `/compare`, `BookingLinkBuilder`, check manuel favori `POST /{id}/check` + cooldown `429`, badge source données | `P1` | `M` | 🟡 Implémenté (`feature/epic-f5-details-booking-check`) |
 | **EPIC-T8** | **V3.1 / V4** | `EPIC-F6` | Tokens CSS « Esprit Vacances » dans `styles.scss`, épuration des pages & refonte header avec menu `Mon compte` | `P1` | `M` | 🟡 Implémenté (`feature/epic-f6-vacation-ui`) |
-| **EPIC-T9** | **V4** | `EPIC-F7` | Mode `BUS` (`StubBusProvider`), options d'hébergement (`StayType`/`StayTier`), unification UI `/search` + redirect `/compare` | `P1` | `M` | ⚪ Spécifié (`PRD-F7.md`) |
+| **EPIC-T9** | **V4** | `EPIC-F7` | Mode `BUS` (`StubBusProvider`), options d'hébergement (`StayType`/`StayTier`), unification UI `/search` + redirect `/compare` | `P1` | `M` | 🟡 Implémenté (`feature/epic-f7-unified-search`) |
 | **EPIC-T10** | **V5** | `EPIC-F8` | `NavitiaTrainAdapter`, config `BUS_PROVIDER_TYPE`, `StayProvider` multi-offres, `PlaceSuggestion` & badges `priceType` | `P2` | `L` | ⚪ Spécifié (`PRD-F8.md`) |
 
 ---
@@ -261,9 +261,9 @@ Aucune fonctionnalité n'est codée « par la technique ». Chaque livraison sui
 
 | ID | User Story technique | Sert | Charge | Statut |
 | :--- | :--- | :---: | :---: | :--- |
-| **US-T28** | Ajouter `TransportMode.BUS`, `BusTransportOption`, `StubBusProvider`, lien FlixBus/Omio + tests | `US-F21` | `S` | ⚪ Planifié |
-| **US-T29** | Ajouter `StayType`/`StayTier` dans `TripCompareRequest` et `StubStayProvider` + tests | `US-F22` | `S` | ⚪ Planifié |
-| **US-T30** | Unifier `FlightSearchPageComponent` (pills `Avion`/`Train`/`Bus`/`+ Hébergement`), supprimer l'onglet doublon, redirect `/compare` → `/search` + tests | `US-F23` | `M` | ⚪ Planifié |
+| **US-T28** | Ajouter `TransportMode.BUS`, `BusTransportOption`, `StubBusProvider`, lien FlixBus/Omio + tests | `US-F21` | `S` | 🟡 Implémenté (`feature/epic-f7-unified-search`) |
+| **US-T29** | Ajouter `StayType`/`StayTier` dans `TripCompareRequest` et `StubStayProvider` + tests | `US-F22` | `S` | 🟡 Implémenté (`feature/epic-f7-unified-search`) |
+| **US-T30** | Unifier `FlightSearchPageComponent` (onglet `Avion · Train · Bus · Séjour`), supprimer l'onglet doublon, redirect `/compare` → `/search` + tests | `US-F23` | `M` | 🟡 Implémenté (`feature/epic-f7-unified-search`) |
 
 ---
 

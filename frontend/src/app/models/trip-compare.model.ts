@@ -1,5 +1,7 @@
-export type TransportMode = 'FLIGHT' | 'TRAIN';
+export type TransportMode = 'FLIGHT' | 'TRAIN' | 'BUS';
 export type TripSortMode = 'BALANCED' | 'CHEAPEST' | 'FASTEST';
+export type StayType = 'HOTEL' | 'APARTMENT' | 'HOSTEL';
+export type StayTier = 'BUDGET' | 'STANDARD' | 'COMFORT';
 
 export interface TransportSegment {
   readonly originCode: string;
@@ -37,6 +39,8 @@ export interface TripCompareRequest {
   readonly passengers: number;
   readonly includeModes: readonly TransportMode[];
   readonly includeStay: boolean;
+  readonly stayType?: StayType;
+  readonly stayTier?: StayTier;
   readonly maxBudget: number | null;
   readonly sortBy: TripSortMode;
 }

@@ -6,7 +6,7 @@ import java.util.Optional;
 import org.springframework.stereotype.Component;
 
 /**
- * Deterministic stub stay estimator for global trip budgeting (US-F11 / US-T18 / US-T22).
+ * Deterministic stub stay estimator supporting stay type and tier options (US-F11 / US-F22 / US-T29).
  */
 @Component
 public class StubStayProvider implements StayProvider {
@@ -21,17 +21,62 @@ public class StubStayProvider implements StayProvider {
 		if (!request.includeStay() || nights <= 0) {
 			return Optional.empty();
 		}
-		BigDecimal nightlyBase = switch (request.destination()) {
+		BigDecimal baseNightly = switch (request.destination()) {
 			case "LON", "LHR", "LGW", "STN", "NYC", "JFK" -> new BigDecimal("95.00");
 			case "LIS", "OPO", "MAD", "BCN" -> new BigDecimal("68.00");
 			case "ROM", "FCO", "MIL", "MXP" -> new BigDecimal("82.00");
 			default -> new BigDecimal("75.00");
 		};
-		String propertyName = switch (request.destination()) {
-			case "LON", "LHR", "LGW", "STN" -> "The Mint Bloomsbury";
-			case "LIS", "OPO" -> "Casa Sol Lisboa";
-			case "ROM", "FCO" -> "Palazzo Navona Suite";
-			default -> "Hôtel Lagon Centre";
+		BigDecimal typeMultiplier = switch (request.stayType()) {
+			case HOTEL -> BigDecimal.ONE;
+			case APARTMENT -> new BigDecimal("1.15");
+			case HOSTEL -> new BigDecimal("0.48");
+		};
+		BigDecimal tierMultiplier = switch (request.stayTier()) {
+			case BUDGET -> new BigDecimal("0.78");
+			case STANDARD -> BigDecimal.ONE;
+			case COMFORT -> new BigDecimal("1.45");
+		};
+		BigDecimal nightly = baseNightly
+				.multiply(typeMultiplier)
+				.multiply(tierMultiplier)
+				.setScale(2, RoundingMode.HALF_UP);
+
+		int units = switch (request.stayType()) {
+			case APARTMENT -> (int) Math.ceil(request.passengers() / 4.0);
+			case HOSTEL -> request.passengers();
+			case HOTEL -> (int) Math.ceil(request.passengers() / 2.0);
+		};
+		BigDecimal total = nightly
+				.multiply(BigDecimal.valueOf((long) nights * units))
+				.setScale(2, RoundingMode.HALF_UP);
+
+		String category = switch (request.stayType()) {
+			case HOTEL -> switch (request.stayTier()) {
+				case BUDGET -> "Hôtel 2*";
+				case STANDARD -> "Hôtel 3*";
+				case COMFORT -> "Hôtel 4*";
+			};
+			case APARTMENT -> switch (request.stayTier()) {
+				case BUDGET -> "Studio éco";
+				case STANDARD -> "Appartement centre";
+				case COMFORT -> "Appartement standing";
+			};
+			case HOSTEL -> switch (request.stayTier()) {
+				case BUDGET -> "Auberge dortoir";
+				case STANDARD -> "Auberge confort";
+				case COMFORT -> "Auberge chambre privée";
+			};
+		};
+		String propertyName = switch (request.stayType()) {
+			case HOTEL -> switch (request.destination()) {
+				case "LON", "LHR", "LGW", "STN" -> "The Mint Bloomsbury";
+				case "LIS", "OPO" -> "Casa Sol Lisboa";
+				case "ROM", "FCO" -> "Palazzo Navona Suite";
+				default -> "Hôtel Lagon Centre";
+			};
+			case APARTMENT -> "Appart' Soleil " + request.destination();
+			case HOSTEL -> "Sunny Hostel " + request.destination();
 		};
 		String neighborhood = switch (request.destination()) {
 			case "LON", "LHR", "LGW", "STN" -> "Bloomsbury / Soho";
@@ -39,20 +84,17 @@ public class StubStayProvider implements StayProvider {
 			case "ROM", "FCO" -> "Centro Storico";
 			default -> "Centre-ville";
 		};
-		int rooms = (int) Math.ceil(request.passengers() / 2.0);
-		BigDecimal total = nightlyBase
-				.multiply(BigDecimal.valueOf((long) nights * rooms))
-				.setScale(2, RoundingMode.HALF_UP);
 		String label = nights == 1
-				? "Hôtel centre (1 nuit)"
-				: "Hôtel centre (" + nights + " nuits)";
+				? category + " (1 nuit)"
+				: category + " (" + nights + " nuits)";
+
 		return Optional.of(new StayEstimate(
 				label,
 				propertyName,
-				"Hôtel 3*",
+				category,
 				neighborhood,
-				nightlyBase,
-				rooms,
+				nightly,
+				units,
 				nights,
 				total,
 				"EUR"));

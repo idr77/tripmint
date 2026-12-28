@@ -4,6 +4,8 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { ApiError } from '../../models/flight-search.model';
 import {
+  StayTier,
+  StayType,
   TransportMode,
   TripCompareOption,
   TripCompareResponse,
@@ -50,7 +52,10 @@ export class ComparePageComponent implements OnInit {
     passengers: this.fb.nonNullable.control(1, [Validators.required, Validators.min(1), Validators.max(9)]),
     includeFlight: this.fb.nonNullable.control(true),
     includeTrain: this.fb.nonNullable.control(true),
+    includeBus: this.fb.nonNullable.control(true),
     includeStay: this.fb.nonNullable.control(true),
+    stayType: this.fb.nonNullable.control<StayType>('HOTEL'),
+    stayTier: this.fb.nonNullable.control<StayTier>('STANDARD'),
     maxBudget: this.fb.control<number | null>(null, [Validators.min(0.01)]),
     sortBy: this.fb.nonNullable.control<TripSortMode>('BALANCED'),
   });
@@ -125,6 +130,9 @@ export class ComparePageComponent implements OnInit {
     if (raw.includeTrain) {
       includeModes.push('TRAIN');
     }
+    if (raw.includeBus) {
+      includeModes.push('BUS');
+    }
     if (this.form.invalid || includeModes.length === 0) {
       this.form.markAllAsTouched();
       this.errorMessage.set('Sélectionnez au moins un mode de transport et vérifiez les champs.');
@@ -144,6 +152,8 @@ export class ComparePageComponent implements OnInit {
         passengers: raw.passengers,
         includeModes,
         includeStay: raw.includeStay,
+        stayType: raw.stayType,
+        stayTier: raw.stayTier,
         maxBudget: raw.maxBudget,
         sortBy: raw.sortBy,
       })

@@ -8,8 +8,9 @@ test.describe('Parcours P4 (EPIC-F4) — Comparateur Avion / Train, Hébergement
     const departureDate = isoDateInDays(25);
     const returnDate = isoDateInDays(29);
 
-    await page.goto('/compare');
-    await expect(page.getByRole('heading', { name: /Comparateur Avion \/ Train/ })).toBeVisible();
+    await page.goto('/search');
+    await page.getByRole('tab', { name: /Avion · Train · Bus · Séjour/ }).click();
+    await expect(page.getByRole('heading', { name: /Recherche unifiée/ })).toBeVisible();
 
     await page.locator('#compare-origin').fill('PAR');
     await page.locator('#compare-destination').fill('LON');

@@ -36,6 +36,7 @@ import {
   formatTime,
   stopsLabel,
 } from './flight-format.utils';
+import { ComparePageComponent } from '../compare/compare-page.component';
 import { FlightOfferDetailComponent } from './flight-offer-detail.component';
 import { FollowSearchPanelComponent } from './follow-search-panel.component';
 import { PriceTrendBadgeComponent } from './price-trend-badge.component';
@@ -68,6 +69,7 @@ interface CityCodeSuggestion {
   selector: 'app-flight-search-page',
   imports: [
     ReactiveFormsModule,
+    ComparePageComponent,
     FlightOfferDetailComponent,
     FollowSearchPanelComponent,
     PriceTrendBadgeComponent,
@@ -162,6 +164,7 @@ export class FlightSearchPageComponent {
   );
 
   protected readonly searchMode = signal<SearchMode>('fixed');
+  protected readonly multimodalActive = signal(false);
   protected readonly status = signal<SearchStatus>('idle');
   protected readonly response = signal<FlightSearchResponse | null>(null);
   protected readonly flexibleResponse = signal<FlexibleFlightSearchResponse | null>(null);
@@ -298,6 +301,7 @@ export class FlightSearchPageComponent {
   }
 
   protected switchMode(mode: SearchMode): void {
+    this.multimodalActive.set(false);
     if (this.searchMode() === mode) {
       return;
     }
@@ -340,6 +344,15 @@ export class FlightSearchPageComponent {
     }
     this.form.controls.origin.setValue(code);
     this.form.controls.origin.markAsTouched();
+  }
+
+  protected enableMultimodal(): void {
+    this.activeSubscription?.unsubscribe();
+    this.trendSubscription?.unsubscribe();
+    this.multimodalActive.set(true);
+    this.status.set('idle');
+    this.priceTrend.set(null);
+    this.errorMessage.set(null);
   }
 
   protected applyPreset(preset: QuickRoutePreset): void {

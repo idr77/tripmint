@@ -106,6 +106,7 @@ describe('ComparePageComponent', () => {
     ) as NodeListOf<HTMLInputElement>;
     checkboxes[0].click(); // FLIGHT off
     checkboxes[1].click(); // TRAIN off
+    checkboxes[2].click(); // BUS off
     fixture.detectChanges();
 
     const form = fixture.nativeElement.querySelector('form') as HTMLFormElement;

@@ -7,7 +7,7 @@ import java.util.List;
  * Sealed hierarchy representing transport options compared in EPIC-F4 / EPIC-F5.
  * Enables exhaustive pattern-matching switch expressions across modes.
  */
-public sealed interface TransportOption permits FlightTransportOption, TrainTransportOption {
+public sealed interface TransportOption permits FlightTransportOption, TrainTransportOption, BusTransportOption {
 
 	String id();
 

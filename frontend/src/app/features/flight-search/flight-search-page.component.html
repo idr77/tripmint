@@ -6,22 +6,33 @@
         role="tab"
         id="tab-fixed"
         class="mode-tab"
-        [class.active]="searchMode() === 'fixed'"
-        [attr.aria-selected]="searchMode() === 'fixed'"
+        [class.active]="!multimodalActive() && searchMode() === 'fixed'"
+        [attr.aria-selected]="!multimodalActive() && searchMode() === 'fixed'"
         (click)="switchMode('fixed')"
       >
-        Dates fixes
+        Vols (fixes)
       </button>
       <button
         type="button"
         role="tab"
         id="tab-flexible"
         class="mode-tab"
-        [class.active]="searchMode() === 'flexible'"
-        [attr.aria-selected]="searchMode() === 'flexible'"
+        [class.active]="!multimodalActive() && searchMode() === 'flexible'"
+        [attr.aria-selected]="!multimodalActive() && searchMode() === 'flexible'"
         (click)="switchMode('flexible')"
       >
-        Dates flexibles
+        Vols (flexibles)
+      </button>
+      <button
+        type="button"
+        role="tab"
+        id="tab-multimodal"
+        class="mode-tab"
+        [class.active]="multimodalActive()"
+        [attr.aria-selected]="multimodalActive()"
+        (click)="enableMultimodal()"
+      >
+        Avion · Train · Bus · Séjour
       </button>
     </div>
 
@@ -40,7 +51,9 @@
     </div>
   </div>
 
-  @if (searchMode() === 'fixed') {
+  @if (multimodalActive()) {
+    <app-compare-page />
+  } @else if (searchMode() === 'fixed') {
     <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
       <div class="form-grid">
         <div class="field">
@@ -455,7 +468,9 @@
       />
     }
 
-    @if (searchMode() === 'fixed') {
+    @if (multimodalActive()) {
+    <app-compare-page />
+  } @else if (searchMode() === 'fixed') {
       @if (response(); as res) {
         @if (res.offers.length === 0) {
           @if (isFilteredOutByBudget()) {

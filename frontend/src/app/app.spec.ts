@@ -82,8 +82,7 @@ describe('App', () => {
     fixture.detectChanges();
     const compiled = fixture.nativeElement as HTMLElement;
     const navText = compiled.querySelector('nav')?.textContent ?? '';
-    expect(navText).toContain('Vols');
-    expect(navText).toContain('Avion + Train');
+    expect(navText).toContain('Rechercher');
     expect(navText).toContain('Découvrir');
     expect(navText).toContain('Connexion');
     expect(navText).toContain('Inscription');
