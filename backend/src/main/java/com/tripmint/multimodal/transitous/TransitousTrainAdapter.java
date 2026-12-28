@@ -37,7 +37,7 @@ public class TransitousTrainAdapter implements TransportProvider {
 	private static final String PROVIDER_NAME = "transitous";
 	private static final DateTimeFormatter ISO_MINUTE = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm");
 
-	private static final Map<String, String> CITY_COORDS = Map.ofEntries(
+	static final Map<String, String> CITY_COORDS = Map.ofEntries(
 			Map.entry("PAR", "48.8443,2.3744"),
 			Map.entry("CDG", "49.0047,2.5711"),
 			Map.entry("ORY", "48.7262,2.3652"),

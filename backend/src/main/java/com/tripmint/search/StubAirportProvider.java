@@ -3,14 +3,15 @@ package com.tripmint.search;
 import com.tripmint.search.AirportSuggestion;
 import java.util.List;
 import java.util.Locale;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
 import org.springframework.stereotype.Component;
 
 /**
- * Local stub implementation of {@link AirportProvider} for development and tests.
+ * Local stub implementation of {@link AirportProvider} for development, tests,
+ * and flight providers that do not supply their own airport autocomplete (e.g. Travelpayouts).
  */
 @Component
-@ConditionalOnProperty(name = "tripmint.flight-provider.type", havingValue = "stub", matchIfMissing = true)
+@ConditionalOnExpression("!'duffel'.equalsIgnoreCase('${tripmint.flight-provider.type:stub}')")
 public class StubAirportProvider implements AirportProvider {
 
 	private static final List<AirportSuggestion> AIRPORTS = List.of(

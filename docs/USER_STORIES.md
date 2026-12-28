@@ -273,7 +273,7 @@ Aucune fonctionnalité n'est codée « par la technique ». Chaque livraison sui
 | ID | User Story technique | Sert | Charge | Statut |
 | :--- | :--- | :---: | :---: | :--- |
 | **US-T31** | `NavitiaTrainAdapter` (`RestClient`, `MockRestServiceServer`), flag `TRAIN_PROVIDER_TYPE` et `priceType` (`LIVE`/`ESTIMATED`/`SANDBOX`/`DEMO`) | `US-F24` | `M` | 🟡 Implémenté (`feature/epic-f8-real-api-adapters`) |
-| **US-T32** | Configuration `BUS_PROVIDER_TYPE`, contrat d'adaptateur prêt + résilience par fournisseur | `US-F25` | `S` | 🟡 Implémenté (`feature/epic-f8-real-api-adapters`) |
+| **US-T32** | Configuration `BUS_PROVIDER_TYPE` + `TransitousBusAdapter` (`api.transitous.org/api/v1/plan` mode `COACH,BUS`, sans clé API, `PriceType.ESTIMATED`, `MockRestServiceServer`) | `US-F25` | `S` | 🟡 Implémenté (`feature/epic-f8-places-multi-origin`) |
 | **US-T33** | `StayProvider` → `List<StayOption>`, sélecteur hébergement UI & autocomplétion `PlaceSuggestion` + multi-aéroports/gares inter-villes | `US-F26` | `L` | 🟡 Implémenté (`feature/epic-f8-places-multi-origin` — `StayOption`, `GET /api/v1/places`, autocomplétion unifiée & `alternativeOrigins`) |
 | **US-T36** | `TransitousTrainAdapter` (`api.transitous.org/api/v1/plan`, sans clé API, DTOs confinés, `PriceType.ESTIMATED`, `MockRestServiceServer`) + flag `TRAIN_PROVIDER_TYPE=transitous` | `US-F24` | `M` | 🟡 Implémenté (`5c560a6`) |
 | **US-T37** | `OverpassStayAdapter` (`overpass-api.de`, vrais hôtels OSM, fallback `StubStayProvider`, `MockRestServiceServer`) + flag `STAY_PROVIDER_TYPE=overpass` | `US-F26` | `M` | 🟡 Implémenté (`5c560a6`) |
