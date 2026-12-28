@@ -9,6 +9,7 @@ import { AuthService } from '../../services/auth.service';
 import { SavedSearchService } from '../../services/saved-search.service';
 import {
   formatDateTime,
+  formatPlaceLabel,
   formatPrice,
   formatShortDate,
 } from '../flight-search/flight-format.utils';
@@ -51,6 +52,7 @@ export class SavedSearchesPageComponent implements OnInit {
   );
 
   protected readonly formatPrice = formatPrice;
+  protected readonly formatPlaceLabel = formatPlaceLabel;
   protected readonly formatShortDate = formatShortDate;
   protected readonly formatDateTime = formatDateTime;
 

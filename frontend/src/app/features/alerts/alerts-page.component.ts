@@ -7,6 +7,7 @@ import { AlertService } from '../../services/alert.service';
 import { AuthService } from '../../services/auth.service';
 import {
   formatDateTime,
+  formatPlaceLabel,
   formatPrice,
   formatShortDate,
 } from '../flight-search/flight-format.utils';
@@ -40,6 +41,7 @@ export class AlertsPageComponent implements OnInit {
   );
 
   protected readonly formatPrice = formatPrice;
+  protected readonly formatPlaceLabel = formatPlaceLabel;
   protected readonly formatShortDate = formatShortDate;
   protected readonly formatDateTime = formatDateTime;
 

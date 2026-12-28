@@ -45,6 +45,7 @@ import {
   formatPrice,
   formatShortDate,
   formatTime,
+  registerPlaceName,
   stopsLabel,
 } from './flight-format.utils';
 import { FlightOfferDetailComponent } from './flight-offer-detail.component';
@@ -447,15 +448,18 @@ export class FlightSearchPageComponent {
   }
 
   protected selectPlace(field: PlaceField, place: PlaceSuggestion): void {
+    registerPlaceName(place.code, place.cityName || place.name);
     if (field === 'altOrigin') {
-      const existing = this.form.controls.alternativeOrigins.value
+      const existingCodes = this.form.controls.alternativeOrigins.value
         .split(',')
-        .map((c) => c.trim().toUpperCase())
+        .map((c) => extractPlaceCode(c))
         .filter((c) => /^[A-Z]{3}$/.test(c));
-      if (!existing.includes(place.code)) {
-        existing.push(place.code);
+      if (!existingCodes.includes(place.code)) {
+        existingCodes.push(place.code);
       }
-      this.form.controls.alternativeOrigins.setValue(existing.slice(0, 3).join(', '));
+      this.form.controls.alternativeOrigins.setValue(
+        existingCodes.slice(0, 3).map((code) => formatPlaceLabel(code)).join(', '),
+      );
     } else if (field === 'origin') {
       this.form.controls.origin.setValue(formatPlaceLabel(place.code));
       this.form.controls.origin.markAsTouched();
@@ -735,7 +739,7 @@ export class FlightSearchPageComponent {
     const raw = this.form.getRawValue();
     const alternativeOrigins = raw.alternativeOrigins
       .split(',')
-      .map((c) => c.trim().toUpperCase())
+      .map((c) => extractPlaceCode(c))
       .filter((c) => /^[A-Z]{3}$/.test(c));
     this.closeSuggestions();
     this.prepareLoadingState();

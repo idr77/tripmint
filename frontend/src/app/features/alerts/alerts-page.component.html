@@ -70,7 +70,7 @@
 
                 @if (alert.origin && alert.destination) {
                   <p class="alert-route">
-                    <strong>{{ alert.origin }} → {{ alert.destination }}</strong>
+                    <strong>{{ formatPlaceLabel(alert.origin) }} → {{ formatPlaceLabel(alert.destination) }}</strong>
                     @if (alert.departureDate) {
                       · {{ formatShortDate(alert.departureDate) }}
                       @if (alert.returnDate) {

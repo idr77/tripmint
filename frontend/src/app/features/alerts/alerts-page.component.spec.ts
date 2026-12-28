@@ -79,7 +79,7 @@ describe('AlertsPageComponent', () => {
 
     expect(host.querySelectorAll('.alert-card').length).toBe(2);
     expect(text).toContain('Lisbonne printemps');
-    expect(text).toContain('PAR → LIS');
+    expect(text).toContain('Paris (PAR) → Lisbonne (LIS)');
     expect(text).toContain('148,50');
     expect(text).toContain('155,00');
     expect(text).toContain('160,00');

@@ -94,7 +94,7 @@ describe('SavedSearchesPageComponent', () => {
     expect(host.querySelectorAll('.saved-card').length).toBe(2);
     expect(text).toContain('Paris-Lisbonne mars');
     expect(text).toContain('Lisbonne printemps');
-    expect(text).toContain('CDG → LIS');
+    expect(text).toContain('Paris-CDG (CDG) → Lisbonne (LIS)');
     expect(text).toContain('Dates fixes');
     expect(text).toContain('Dates flexibles');
     expect(text).toContain('Actif');

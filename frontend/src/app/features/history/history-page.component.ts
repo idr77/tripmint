@@ -7,6 +7,7 @@ import { AuthService } from '../../services/auth.service';
 import { SearchHistoryService } from '../../services/search-history.service';
 import {
   formatDateTime,
+  formatPlaceLabel,
   formatPrice,
   formatShortDate,
 } from '../flight-search/flight-format.utils';
@@ -39,6 +40,7 @@ export class HistoryPageComponent implements OnInit {
   );
 
   protected readonly formatPrice = formatPrice;
+  protected readonly formatPlaceLabel = formatPlaceLabel;
   protected readonly formatShortDate = formatShortDate;
   protected readonly formatDateTime = formatDateTime;
 

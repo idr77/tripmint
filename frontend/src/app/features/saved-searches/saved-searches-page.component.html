@@ -68,7 +68,7 @@
                 </div>
 
                 <p class="saved-route">
-                  <strong>{{ search.origin }} → {{ search.destination }}</strong>
+                  <strong>{{ formatPlaceLabel(search.origin) }} → {{ formatPlaceLabel(search.destination) }}</strong>
                   · {{ search.passengers }} passager{{ search.passengers > 1 ? 's' : '' }}
                   · {{ search.cabinClass }}
                   @if (search.maxStops !== null) {

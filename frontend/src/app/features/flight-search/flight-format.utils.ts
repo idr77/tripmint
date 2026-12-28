@@ -116,12 +116,24 @@ const PLACE_NAMES: Readonly<Record<string, string>> = {
   RAI: 'Praia',
 };
 
+const dynamicPlaceNames = new Map<string, string>();
+
+export function registerPlaceName(code: string | null | undefined, name: string | null | undefined): void {
+  if (!code || !name) {
+    return;
+  }
+  const normalized = code.trim().toUpperCase();
+  if (/^[A-Z]{3}$/.test(normalized) && !PLACE_NAMES[normalized]) {
+    dynamicPlaceNames.set(normalized, name.trim());
+  }
+}
+
 export function formatPlaceLabel(code: string | null | undefined): string {
   if (!code) {
     return '';
   }
   const normalized = code.trim().toUpperCase();
-  const name = PLACE_NAMES[normalized];
+  const name = PLACE_NAMES[normalized] ?? dynamicPlaceNames.get(normalized);
   return name ? `${name} (${normalized})` : normalized;
 }
 
@@ -139,7 +151,15 @@ export function extractPlaceCode(value: string | null | undefined): string {
   }
   const lower = trimmed.toLowerCase();
   const entry = Object.entries(PLACE_NAMES).find(([, name]) => name.toLowerCase() === lower);
-  return entry ? entry[0] : trimmed.toUpperCase();
+  if (entry) {
+    return entry[0];
+  }
+  for (const [code, name] of dynamicPlaceNames.entries()) {
+    if (name.toLowerCase() === lower) {
+      return code;
+    }
+  }
+  return trimmed.toUpperCase();
 }
 
 export function formatSegmentSchedule(

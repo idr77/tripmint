@@ -39,6 +39,9 @@ tripmint:
     connect-timeout: 3s
     read-timeout: 12s
     supplier-timeout-ms: 10000
+  multimodal:
+    max-concurrency: ${MULTIMODAL_MAX_CONCURRENCY:4}
+    provider-timeout: ${MULTIMODAL_PROVIDER_TIMEOUT:15s}
   jwt:
     secret: ${JWT_SECRET:}
     expiration-seconds: ${JWT_EXPIRATION_SECONDS:86400}
