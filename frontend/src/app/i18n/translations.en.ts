@@ -170,6 +170,17 @@ export const EN_TRANSLATIONS: Readonly<Record<TranslationKey, string>> = {
   'chart.adviceInsufficientLabel': 'Collecting data',
   'chart.adviceInsufficientDesc': 'At least 3 snapshots are needed for a recommendation.',
 
+  // Realistic budget / hidden costs (US-F40)
+  'hiddenCosts.aria': 'Optional hidden costs',
+  'hiddenCosts.title': 'Realistic budget:',
+  'hiddenCosts.cabinBag': '🧳 Cabin bag (+€{price})',
+  'hiddenCosts.checkedBag': '🎒 Checked bag (+€{price})',
+  'hiddenCosts.transfer': '🚕 Airport transfer (+€{price})',
+  'hiddenCosts.trainIncludedHint': '✓ Included on trains (€0)',
+  'hiddenCosts.extraBadge': '+{price} extra fees',
+  'hiddenCosts.extraDetail': 'Includes {price} estimated extra fees (baggage / transfer).',
+  'hiddenCosts.filteredByRealistic': '({count} filtered out with realistic fees)',
+
   // Flight search page
   'search.formAria': 'Unified search form',
   'search.dateTypeAria': 'Date mode',

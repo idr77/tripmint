@@ -628,9 +628,19 @@
                 @if (res.meta.filteredOutByBudget > 0) {
                   <span class="muted">{{ i18n.t('search.hiddenOverBudget', { count: res.meta.filteredOutByBudget }) }}</span>
                 }
+                @if (filteredFixedOffers().filteredByRealisticBudget > 0) {
+                  <span class="muted">{{ i18n.t('hiddenCosts.filteredByRealistic', { count: filteredFixedOffers().filteredByRealisticBudget }) }}</span>
+                }
               </div>
               <span class="provider-badge">{{ i18n.t('common.source') }} {{ res.meta.provider }}</span>
             </div>
+
+            <app-hidden-costs-bar
+              [config]="flightHiddenCosts()"
+              [passengers]="res.meta.passengers"
+              [isRoundTrip]="flightIsRoundTrip()"
+              (configChange)="onFlightHiddenCostsChange($event)"
+            />
 
             @if (priceTrend(); as trend) {
               <app-price-trend-badge [trend]="trend" />
@@ -670,7 +680,10 @@
                     </div>
 
                     <div class="offer-price-col">
-                      <strong class="price">{{ formatPrice(offer.totalAmount, offer.currency, i18n.locale()) }}</strong>
+                      <strong class="price">{{ formatPrice(offer.totalAmount + flightHiddenExtra(), offer.currency, i18n.locale()) }}</strong>
+                      @if (flightHiddenExtra() > 0) {
+                        <small class="muted">{{ i18n.t('hiddenCosts.extraBadge', { price: formatPrice(flightHiddenExtra(), offer.currency, i18n.locale()) }) }}</small>
+                      }
                       <button
                         type="button"
                         class="tm-btn tm-btn-secondary detail-btn"
@@ -695,7 +708,7 @@
                   {{ i18n.t('common.previous') }}
                 </button>
                 <span class="tm-pagination-info">
-                  {{ i18n.t('common.pageOf', { page: currentPage(), total: totalPages(), count: res.offers.length, unit: i18n.t('common.offers') }) }}
+                  {{ i18n.t('common.pageOf', { page: currentPage(), total: totalPages(), count: filteredFixedOffers().offers.length, unit: i18n.t('common.offers') }) }}
                 </span>
                 <button
                   type="button"

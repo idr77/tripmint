@@ -15,11 +15,18 @@ import {
   formatPrice,
   formatSegmentSchedule,
 } from './flight-format.utils';
+import {
+  applyHiddenCostsToCompare,
+  computeHiddenCosts,
+  DEFAULT_HIDDEN_COSTS,
+  HiddenCostsConfig,
+} from './hidden-costs.utils';
+import { HiddenCostsBarComponent } from './hidden-costs-bar.component';
 import { PriceTrendChartComponent } from './price-trend-chart.component';
 
 @Component({
   selector: 'app-trip-compare-results',
-  imports: [PriceTrendChartComponent],
+  imports: [HiddenCostsBarComponent, PriceTrendChartComponent],
   templateUrl: './trip-compare-results.component.html',
   styleUrl: './trip-compare-results.component.scss',
 })
@@ -35,16 +42,31 @@ export class TripCompareResultsComponent {
   protected readonly selectedOptionId = signal<string | null>(null);
   protected readonly selectedStayId = signal<string | null>(null);
   protected readonly selectedOptionTrend = signal<PriceTrendResponse | null>(null);
+  protected readonly hiddenCosts = signal<HiddenCostsConfig>(DEFAULT_HIDDEN_COSTS);
 
-  protected readonly isEmpty = computed(() => this.response().options.length === 0);
+  protected readonly isRoundTrip = computed(() => this.response().meta.returnDate !== null);
+
+  protected readonly adjustedResult = computed(() => {
+    const res = this.response();
+    return applyHiddenCostsToCompare(
+      res.options,
+      this.hiddenCosts(),
+      res.meta.passengers,
+      this.isRoundTrip(),
+      res.meta.maxBudget,
+      res.meta.sortBy,
+    );
+  });
+
+  protected readonly isEmpty = computed(() => this.adjustedResult().items.length === 0);
 
   protected readonly totalPages = computed(() =>
-    Math.max(1, Math.ceil(this.response().options.length / this.pageSize)),
+    Math.max(1, Math.ceil(this.adjustedResult().items.length / this.pageSize)),
   );
 
-  protected readonly pagedOptions = computed(() => {
+  protected readonly pagedItems = computed(() => {
     const start = (this.currentPage() - 1) * this.pageSize;
-    return this.response().options.slice(start, start + this.pageSize);
+    return this.adjustedResult().items.slice(start, start + this.pageSize);
   });
 
   protected readonly selectedOption = computed<TripCompareOption | null>(() => {
@@ -53,6 +75,19 @@ export class TripCompareResultsComponent {
       return null;
     }
     return this.response().options.find((opt) => opt.id === id) ?? null;
+  });
+
+  protected readonly selectedHiddenBreakdown = computed(() => {
+    const option = this.selectedOption();
+    if (!option) {
+      return null;
+    }
+    return computeHiddenCosts(
+      option.mode,
+      this.response().meta.passengers,
+      this.isRoundTrip(),
+      this.hiddenCosts(),
+    );
   });
 
   protected readonly stayOptions = computed<readonly StayOption[]>(
@@ -74,7 +109,8 @@ export class TripCompareResultsComponent {
       return null;
     }
     const stay = this.selectedStay();
-    return stay ? option.transportPrice + stay.totalPrice : option.totalTripPrice;
+    const extra = this.selectedHiddenBreakdown()?.totalExtra ?? 0;
+    return (stay ? option.transportPrice + stay.totalPrice : option.totalTripPrice) + extra;
   });
 
   protected readonly dataSourceLabel = computed(() => {
@@ -156,6 +192,11 @@ export class TripCompareResultsComponent {
 
   protected formatOriginList(codes: readonly string[] | undefined): string {
     return (codes ?? []).map((code) => formatPlaceLabel(code)).join(', ');
+  }
+
+  protected onHiddenCostsChange(next: HiddenCostsConfig): void {
+    this.hiddenCosts.set(next);
+    this.currentPage.set(1);
   }
 
   protected goToPage(page: number): void {

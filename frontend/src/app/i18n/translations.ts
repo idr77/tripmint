@@ -171,6 +171,17 @@ export const FR_TRANSLATIONS = {
   'chart.adviceInsufficientLabel': 'Historique en cours',
   'chart.adviceInsufficientDesc': 'Minimum 3 relevés requis pour émettre une recommandation.',
 
+  // Realistic budget / hidden costs (US-F40)
+  'hiddenCosts.aria': 'Coûts cachés optionnels',
+  'hiddenCosts.title': 'Budget réaliste :',
+  'hiddenCosts.cabinBag': '🧳 Bagage cabine (+{price} €)',
+  'hiddenCosts.checkedBag': '🎒 Bagage soute (+{price} €)',
+  'hiddenCosts.transfer': '🚕 Transfert aéroport (+{price} €)',
+  'hiddenCosts.trainIncludedHint': '✓ Inclus en train (0 €)',
+  'hiddenCosts.extraBadge': '+{price} frais annexes',
+  'hiddenCosts.extraDetail': 'Inclut {price} de frais annexes estimés (bagages / transfert).',
+  'hiddenCosts.filteredByRealistic': '({count} écartée(s) avec frais réalistes)',
+
   // Flight search page
   'search.formAria': 'Formulaire de recherche unifié',
   'search.dateTypeAria': 'Type de dates',

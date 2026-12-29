@@ -12,6 +12,9 @@
         @if (res.meta.filteredOutByBudget > 0) {
           <span class="muted">{{ i18n.t('compare.filteredByBudget', { count: res.meta.filteredOutByBudget }) }}</span>
         }
+        @if (adjustedResult().filteredOutByRealisticBudget > 0) {
+          <span class="muted">{{ i18n.t('hiddenCosts.filteredByRealistic', { count: adjustedResult().filteredOutByRealisticBudget }) }}</span>
+        }
       </div>
       <div class="summary-badges">
         <span class="source-pill">{{ dataSourceLabel() }}</span>
@@ -26,6 +29,13 @@
       </div>
     </div>
 
+    <app-hidden-costs-bar
+      [config]="hiddenCosts()"
+      [passengers]="res.meta.passengers"
+      [isRoundTrip]="isRoundTrip()"
+      (configChange)="onHiddenCostsChange($event)"
+    />
+
     @if (isEmpty()) {
       <section class="tm-state-card state-empty">
         <h2>{{ i18n.t('compare.emptyTitle') }}</h2>
@@ -33,7 +43,8 @@
       </section>
     } @else {
       <ul class="option-list">
-        @for (option of pagedOptions(); track option.id) {
+        @for (item of pagedItems(); track item.option.id) {
+          @let option = item.option;
           <li>
             <article
               class="option-card"
@@ -84,12 +95,15 @@
 
               <div class="option-pricing">
                 <strong class="total-price">
-                  {{ formatPrice(option.totalTripPrice, option.currency, i18n.locale()) }}
+                  {{ formatPrice(item.adjustedTotalTripPrice, option.currency, i18n.locale()) }}
                 </strong>
                 <small class="breakdown">
                   {{ i18n.t('compare.transportPrice', { price: formatPrice(option.transportPrice, option.currency, i18n.locale()) }) }}
                   @if (option.stayPrice !== null) {
                     {{ i18n.t('compare.stayPrice', { price: formatPrice(option.stayPrice, option.currency, i18n.locale()) }) }}
+                  }
+                  @if (item.breakdown.totalExtra > 0) {
+                    · {{ i18n.t('hiddenCosts.extraBadge', { price: formatPrice(item.breakdown.totalExtra, option.currency, i18n.locale()) }) }}
                   }
                 </small>
                 <button
@@ -116,7 +130,7 @@
             {{ i18n.t('common.previous') }}
           </button>
           <span class="tm-pagination-info">
-            {{ i18n.t('common.pageOf', { page: currentPage(), total: totalPages(), count: res.options.length, unit: i18n.t('common.results') }) }}
+            {{ i18n.t('common.pageOf', { page: currentPage(), total: totalPages(), count: adjustedResult().items.length, unit: i18n.t('common.results') }) }}
           </span>
           <button
             type="button"
@@ -153,6 +167,13 @@
                   · {{ i18n.t('compare.co2Badge', { co2: formatCo2(detail.estimatedCo2Kg) }) }}
                 }
               </p>
+              @if (selectedHiddenBreakdown(); as hc) {
+                @if (hc.totalExtra > 0) {
+                  <p class="option-meta">
+                    {{ i18n.t('hiddenCosts.extraDetail', { price: formatPrice(hc.totalExtra, detail.currency, i18n.locale()) }) }}
+                  </p>
+                }
+              }
               @if (detail.doorToDoorMinutes !== undefined && detail.doorToDoorMinutes > detail.totalDurationMinutes) {
                 <p class="option-meta">
                   {{ i18n.t('compare.doorToDoor', { duration: formatDuration(detail.doorToDoorMinutes) }) }}

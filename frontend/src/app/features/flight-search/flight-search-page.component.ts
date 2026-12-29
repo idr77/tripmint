@@ -60,6 +60,13 @@ import {
   todayUtcIso,
 } from './flight-search.validators';
 import { FollowSearchPanelComponent } from './follow-search-panel.component';
+import {
+  computeHiddenCosts,
+  DEFAULT_HIDDEN_COSTS,
+  hasAnyHiddenCost,
+  HiddenCostsConfig,
+} from './hidden-costs.utils';
+import { HiddenCostsBarComponent } from './hidden-costs-bar.component';
 import { PriceTrendBadgeComponent } from './price-trend-badge.component';
 import { buildSearchQueryParams } from './search-query-params';
 import { TripCompareResultsComponent } from './trip-compare-results.component';
@@ -86,6 +93,7 @@ interface CityCodeSuggestion {
     ReactiveFormsModule,
     FlightOfferDetailComponent,
     FollowSearchPanelComponent,
+    HiddenCostsBarComponent,
     PriceTrendBadgeComponent,
     TripCompareResultsComponent,
   ],
@@ -206,6 +214,43 @@ export class FlightSearchPageComponent {
   protected readonly errorMessage = signal<string | null>(null);
   protected readonly modeSelectionError = signal(false);
   protected readonly apiFieldErrors = signal<Record<string, string>>({});
+  protected readonly flightHiddenCosts = signal<HiddenCostsConfig>(DEFAULT_HIDDEN_COSTS);
+
+  protected readonly flightIsRoundTrip = computed(() => {
+    const res = this.response();
+    return Boolean(res?.meta.returnDate);
+  });
+
+  protected readonly flightHiddenExtra = computed(() => {
+    const res = this.response();
+    if (!res) {
+      return 0;
+    }
+    return computeHiddenCosts(
+      'FLIGHT',
+      res.meta.passengers,
+      this.flightIsRoundTrip(),
+      this.flightHiddenCosts(),
+    ).totalExtra;
+  });
+
+  protected readonly filteredFixedOffers = computed(() => {
+    const res = this.response();
+    if (!res) {
+      return { offers: [] as readonly FlightOffer[], filteredByRealisticBudget: 0 };
+    }
+    const extra = this.flightHiddenExtra();
+    const budget = res.meta.maxBudget;
+    const anyActive = hasAnyHiddenCost(this.flightHiddenCosts());
+    const kept =
+      anyActive && budget !== null
+        ? res.offers.filter((offer) => offer.totalAmount + extra <= budget)
+        : res.offers;
+    return {
+      offers: kept,
+      filteredByRealisticBudget: res.offers.length - kept.length,
+    };
+  });
 
   protected readonly selectedTransportModes = computed<readonly TransportMode[]>(() => {
     const val = this.fixedFormValues();
@@ -323,14 +368,19 @@ export class FlightSearchPageComponent {
   });
 
   protected readonly totalPages = computed(() =>
-    Math.max(1, Math.ceil((this.response()?.offers.length ?? 0) / this.pageSize)),
+    Math.max(1, Math.ceil(this.filteredFixedOffers().offers.length / this.pageSize)),
   );
 
   protected readonly pagedOffers = computed(() => {
-    const offers = this.response()?.offers ?? [];
+    const offers = this.filteredFixedOffers().offers;
     const start = (this.currentPage() - 1) * this.pageSize;
     return offers.slice(start, start + this.pageSize);
   });
+
+  protected onFlightHiddenCostsChange(next: HiddenCostsConfig): void {
+    this.flightHiddenCosts.set(next);
+    this.currentPage.set(1);
+  }
 
   protected readonly formatDuration = formatDuration;
   protected readonly formatPlaceLabel = formatPlaceLabel;
