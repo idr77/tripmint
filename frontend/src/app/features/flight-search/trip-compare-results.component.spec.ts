@@ -17,33 +17,25 @@ function sampleCompareResponse(): TripCompareResponse {
       totalResults: 1,
       filteredOutByBudget: 0,
       degradedProviders: ['stub-stay'],
-      dataSource: 'STUB_DEMO',
+      dataSource: 'HYBRID_NAVITIA',
+      checkedAt: '2027-05-01T10:15:00Z',
     },
     options: [
       {
         id: 'train-par-lon-direct',
         mode: 'TRAIN',
-        provider: 'stub-train',
+        provider: 'navitia-sncf',
         carrierName: 'Eurostar',
         transportPrice: 118,
         stayPrice: 200,
         stayLabel: 'Hôtel 3* (2 nuits)',
-        stayDetails: {
-          label: 'Hôtel 3* (2 nuits)',
-          propertyName: 'Mint Bloomsbury',
-          category: 'Hôtel 3*',
-          neighborhood: 'Bloomsbury',
-          nightlyPrice: 100,
-          rooms: 1,
-          nights: 2,
-          totalPrice: 200,
-          currency: 'EUR',
-        },
+        stayDetails: null,
         totalTripPrice: 318,
         currency: 'EUR',
         totalDurationMinutes: 280,
         stops: 0,
         score: 92.4,
+        priceType: 'ESTIMATED',
         segments: [
           {
             originCode: 'PAR',
@@ -64,11 +56,45 @@ function sampleCompareResponse(): TripCompareResponse {
         ],
       },
     ],
+    stayOptions: [
+      {
+        id: 'stay-lon-value',
+        propertyName: 'Mint Express',
+        category: 'Hôtel 3*',
+        neighborhood: 'Bloomsbury',
+        nightlyPrice: 80,
+        rooms: 1,
+        nights: 2,
+        totalPrice: 160,
+        currency: 'EUR',
+        rating: 8.1,
+        reviewCount: 220,
+        freeCancellation: false,
+        bookingUrl: 'https://www.booking.com/searchresults.html?ss=LON',
+        priceType: 'DEMO',
+      },
+      {
+        id: 'stay-lon-standard',
+        propertyName: 'Mint Bloomsbury',
+        category: 'Hôtel 3*',
+        neighborhood: 'Bloomsbury',
+        nightlyPrice: 100,
+        rooms: 1,
+        nights: 2,
+        totalPrice: 200,
+        currency: 'EUR',
+        rating: 8.8,
+        reviewCount: 510,
+        freeCancellation: true,
+        bookingUrl: 'https://www.booking.com/searchresults.html?ss=LON',
+        priceType: 'DEMO',
+      },
+    ],
   };
 }
 
 describe('TripCompareResultsComponent', () => {
-  it('renders multimodal options and opens the slide-over detail drawer with segments, stay and booking link', async () => {
+  it('renders priceType, Navitia source, and recalculates total price when switching stay options', async () => {
     await TestBed.configureTestingModule({
       imports: [TripCompareResultsComponent],
     }).compileComponents();
@@ -82,6 +108,8 @@ describe('TripCompareResultsComponent', () => {
     const el = fixture.nativeElement as HTMLElement;
     expect(el.textContent).toContain('Eurostar');
     expect(el.textContent).toContain('Score 92.4 / 100');
+    expect(el.textContent).toContain('Prix estimé');
+    expect(el.textContent).toContain('Open Data SNCF / Navitia');
     expect(el.textContent).toContain('Mode dégradé : stub-stay');
 
     el.querySelector<HTMLButtonElement>('.detail-btn')?.click();
@@ -89,7 +117,13 @@ describe('TripCompareResultsComponent', () => {
 
     expect(el.querySelector('.detail-panel')).toBeTruthy();
     expect(el.textContent).toContain('ES 9009');
-    expect(el.textContent).toContain('Mint Bloomsbury');
     expect(el.textContent).toContain('Voir & réserver le train');
+    expect(el.textContent).toContain('Annulation gratuite');
+
+    const stayCards = el.querySelectorAll<HTMLButtonElement>('.stay-option-card');
+    expect(stayCards.length).toBe(2);
+    stayCards[0].click(); // switch to 160 € stay
+    fixture.detectChanges();
+    expect(el.textContent).toContain('278'); // 118 + 160
   });
 });

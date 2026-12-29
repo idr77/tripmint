@@ -90,7 +90,8 @@ public class TripScoringService {
 				option.stops(),
 				score,
 				option.segments(),
-				candidate.bookingLinks());
+				candidate.bookingLinks(),
+				option.priceType());
 	}
 
 	public record ScoredCandidate(

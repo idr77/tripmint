@@ -3,12 +3,15 @@ package com.tripmint.multimodal;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.List;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 
 /**
  * Deterministic stub train provider for V3/V4 multimodal comparison (US-T18 / US-T22).
+ * Replaced automatically when {@code tripmint.train-provider.type=navitia} (US-T31).
  */
 @Component
+@ConditionalOnProperty(name = "tripmint.train-provider.type", havingValue = "stub", matchIfMissing = true)
 public class StubTrainProvider implements TransportProvider {
 
 	private static final String PROVIDER_NAME = "stub-train";

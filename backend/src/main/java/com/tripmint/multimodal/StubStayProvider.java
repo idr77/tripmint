@@ -2,13 +2,19 @@ package com.tripmint.multimodal;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
+import java.util.List;
 import java.util.Optional;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 
 /**
- * Deterministic stub stay estimator supporting stay type and tier options (US-F11 / US-F22 / US-T29).
+ * Deterministic stub stay estimator supporting stay type/tier options and multi-offer selection
+ * (US-F11 / US-F22 / US-F26 / US-T29 / US-T33).
  */
 @Component
+@ConditionalOnProperty(name = "tripmint.stay-provider.type", havingValue = "stub", matchIfMissing = true)
 public class StubStayProvider implements StayProvider {
 
 	@Override
@@ -98,5 +104,77 @@ public class StubStayProvider implements StayProvider {
 				nights,
 				total,
 				"EUR"));
+	}
+
+	@Override
+	public List<StayOption> listOptions(TripCompareRequest request, int nights) {
+		Optional<StayEstimate> baseOpt = estimate(request, nights);
+		if (baseOpt.isEmpty()) {
+			return List.of();
+		}
+		StayEstimate base = baseOpt.get();
+		String destKey = request.destination().toLowerCase();
+		String checkin = request.departureDate().toString();
+		String checkout = request.returnDate() != null
+				? request.returnDate().toString()
+				: request.departureDate().plusDays(nights).toString();
+		String bookingUrl = "https://www.booking.com/searchresults.html?ss="
+				+ URLEncoder.encode(request.destination(), StandardCharsets.UTF_8)
+				+ "&checkin=" + checkin
+				+ "&checkout=" + checkout
+				+ "&group_adults=" + request.passengers();
+
+		BigDecimal valueNightly = base.nightlyPrice().multiply(new BigDecimal("0.88")).setScale(2, RoundingMode.HALF_UP);
+		BigDecimal valueTotal = valueNightly.multiply(BigDecimal.valueOf((long) nights * base.rooms())).setScale(2, RoundingMode.HALF_UP);
+
+		BigDecimal boutiqueNightly = base.nightlyPrice().multiply(new BigDecimal("1.24")).setScale(2, RoundingMode.HALF_UP);
+		BigDecimal boutiqueTotal = boutiqueNightly.multiply(BigDecimal.valueOf((long) nights * base.rooms())).setScale(2, RoundingMode.HALF_UP);
+
+		return List.of(
+				new StayOption(
+						"stay-" + destKey + "-value",
+						base.propertyName() + " Express",
+						base.category(),
+						base.neighborhood(),
+						valueNightly,
+						base.rooms(),
+						nights,
+						valueTotal,
+						base.currency(),
+						8.1,
+						340,
+						false,
+						bookingUrl,
+						PriceType.DEMO),
+				new StayOption(
+						"stay-" + destKey + "-standard",
+						base.propertyName(),
+						base.category(),
+						base.neighborhood(),
+						base.nightlyPrice(),
+						base.rooms(),
+						nights,
+						base.totalPrice(),
+						base.currency(),
+						8.7,
+						612,
+						true,
+						bookingUrl,
+						PriceType.DEMO),
+				new StayOption(
+						"stay-" + destKey + "-boutique",
+						base.propertyName() + " Boutique",
+						base.category() + " Supérieur",
+						base.neighborhood(),
+						boutiqueNightly,
+						base.rooms(),
+						nights,
+						boutiqueTotal,
+						base.currency(),
+						9.2,
+						218,
+						true,
+						bookingUrl,
+						PriceType.DEMO));
 	}
 }

@@ -1,5 +1,10 @@
 import { Component, computed, HostListener, input, signal } from '@angular/core';
-import { TripCompareOption, TripCompareResponse } from '../../models/trip-compare.model';
+import {
+  PriceType,
+  StayOption,
+  TripCompareOption,
+  TripCompareResponse,
+} from '../../models/trip-compare.model';
 import { formatDuration, formatPrice } from './flight-format.utils';
 
 @Component({
@@ -11,6 +16,7 @@ export class TripCompareResultsComponent {
   readonly response = input.required<TripCompareResponse>();
 
   protected readonly selectedOptionId = signal<string | null>(null);
+  protected readonly selectedStayId = signal<string | null>(null);
 
   protected readonly isEmpty = computed(() => this.response().options.length === 0);
 
@@ -22,19 +28,74 @@ export class TripCompareResultsComponent {
     return this.response().options.find((opt) => opt.id === id) ?? null;
   });
 
+  protected readonly stayOptions = computed<readonly StayOption[]>(
+    () => this.response().stayOptions ?? [],
+  );
+
+  protected readonly selectedStay = computed<StayOption | null>(() => {
+    const options = this.stayOptions();
+    if (options.length === 0) {
+      return null;
+    }
+    const id = this.selectedStayId();
+    return options.find((opt) => opt.id === id) ?? (options.length > 1 ? options[1] : options[0]);
+  });
+
+  protected readonly detailTotalPrice = computed<number | null>(() => {
+    const option = this.selectedOption();
+    if (!option) {
+      return null;
+    }
+    const stay = this.selectedStay();
+    return stay ? option.transportPrice + stay.totalPrice : option.totalTripPrice;
+  });
+
   protected readonly dataSourceLabel = computed(() => {
     switch (this.response().meta.dataSource) {
       case 'DUFFEL_SANDBOX':
         return 'Duffel Sandbox (vols réels test)';
       case 'HYBRID_DEMO':
         return 'Hybride : Duffel Sandbox + stubs train/séjour';
+      case 'NAVITIA_OPEN_DATA':
+        return 'Open Data SNCF / Navitia (horaires réels, prix estimé)';
+      case 'HYBRID_NAVITIA':
+        return 'Hybride : Open Data SNCF / Navitia + autres modes';
       default:
         return 'Mode démo simulé (données indicatives)';
     }
   });
 
+  protected readonly freshnessLabel = computed(() => {
+    const raw = this.response().meta.checkedAt;
+    if (!raw) {
+      return null;
+    }
+    const date = new Date(raw);
+    if (Number.isNaN(date.getTime())) {
+      return null;
+    }
+    return date.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+  });
+
   protected readonly formatPrice = formatPrice;
   protected readonly formatDuration = formatDuration;
+
+  protected priceTypeLabel(priceType?: PriceType): string {
+    switch (priceType) {
+      case 'LIVE':
+        return 'Tarif live';
+      case 'SANDBOX':
+        return 'Sandbox';
+      case 'ESTIMATED':
+        return 'Prix estimé';
+      default:
+        return 'Démo';
+    }
+  }
+
+  protected selectStay(stay: StayOption): void {
+    this.selectedStayId.set(stay.id);
+  }
 
   @HostListener('document:keydown.escape')
   protected closeDetail(): void {

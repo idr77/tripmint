@@ -2,6 +2,7 @@ export type TransportMode = 'FLIGHT' | 'TRAIN' | 'BUS';
 export type TripSortMode = 'BALANCED' | 'CHEAPEST' | 'FASTEST';
 export type StayType = 'HOTEL' | 'APARTMENT' | 'HOSTEL';
 export type StayTier = 'BUDGET' | 'STANDARD' | 'COMFORT';
+export type PriceType = 'LIVE' | 'SANDBOX' | 'ESTIMATED' | 'DEMO';
 
 export interface TransportSegment {
   readonly originCode: string;
@@ -45,6 +46,23 @@ export interface TripCompareRequest {
   readonly sortBy: TripSortMode;
 }
 
+export interface StayOption {
+  readonly id: string;
+  readonly propertyName: string;
+  readonly category: string;
+  readonly neighborhood: string;
+  readonly nightlyPrice: number;
+  readonly rooms: number;
+  readonly nights: number;
+  readonly totalPrice: number;
+  readonly currency: string;
+  readonly rating: number;
+  readonly reviewCount: number;
+  readonly freeCancellation: boolean;
+  readonly bookingUrl: string;
+  readonly priceType: PriceType;
+}
+
 export interface TripCompareMeta {
   readonly origin: string;
   readonly destination: string;
@@ -58,6 +76,7 @@ export interface TripCompareMeta {
   readonly filteredOutByBudget: number;
   readonly degradedProviders: readonly string[];
   readonly dataSource: string;
+  readonly checkedAt?: string;
 }
 
 export interface TripCompareOption {
@@ -76,9 +95,11 @@ export interface TripCompareOption {
   readonly score: number;
   readonly segments: readonly TransportSegment[];
   readonly bookingLinks: readonly BookingLink[];
+  readonly priceType?: PriceType;
 }
 
 export interface TripCompareResponse {
   readonly meta: TripCompareMeta;
   readonly options: readonly TripCompareOption[];
+  readonly stayOptions?: readonly StayOption[];
 }
