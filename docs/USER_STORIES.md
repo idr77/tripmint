@@ -52,7 +52,7 @@ Aucune fonctionnalité n'est codée « par la technique ». Chaque livraison sui
 | **EPIC-F2** | **V1** | P2 | Explorer les meilleurs créneaux sur dates flexibles selon un budget | `P1` | `L` | [PRD-F2.md](prd/PRD-F2.md) | ✅ **Mergé dans `develop` / `main` (`v1.0.0`)** |
 | **EPIC-F3** | **V2** | P3 | Suivre l'évolution des prix, gérer son compte et recevoir des alertes | `P1` | `L` | [PRD-F3.md](prd/PRD-F3.md) | 🟡 Implémenté (`feature/epic-f3-p2` — **PR `#12` ouverte vers `feature/epic-f3-prd-pricing-alerts`** après PR `#11` → `develop` ; `US-F07`, `US-F08`, `US-F09`, `US-F13` livrées ; **`US-F14` planifiée V2.1** post-`v2.0.0` ; PR de jalon `develop` → `main` `v2.0.0` à ouvrir après merge) |
 | **EPIC-F4** | **V3** | P4 | Comparer plusieurs modes de transport (train/avion) et l'hébergement | `P2` | `L` | [PRD-F4.md](prd/PRD-F4.md) | 🟡 Implémenté & E2E validé (`92e7710` / `cfae5da` / `feature/epic-f4-e2e-and-traceability` — `US-F10`, `US-F11`, `US-F12` bouclées) |
-| **EPIC-F5** | **V3.1 / V4** | P4+ | Détails multi-modaux, redirection réservation, vérification manuelle des alertes & transparence des sources | `P1` | `L` | [PRD-F5.md](prd/PRD-F5.md) | 🟡 Spécifié (`feature/epic-f5-f6-prd` — en attente de validation avant code) |
+| **EPIC-F5** | **V3.1 / V4** | P4+ | Détails multi-modaux, redirection réservation, vérification manuelle des alertes & transparence des sources | `P1` | `L` | [PRD-F5.md](prd/PRD-F5.md) | 🟡 Implémenté (`feature/epic-f5-details-booking-check`) |
 | **EPIC-F6** | **V3.1 / V4** | Transverse | Refonte UX/UI « Esprit Vacances » & navigation épurée | `P1` | `M` | [PRD-F6.md](prd/PRD-F6.md) | 🟡 Implémenté (`feature/epic-f6-vacation-ui` — `US-F19`, `US-F20` livrées) |
 
 ---
@@ -111,10 +111,10 @@ Aucune fonctionnalité n'est codée « par la technique ». Chaque livraison sui
 
 | ID | User Story fonctionnelle | Priorité | Charge | Statut |
 | :--- | :--- | :---: | :---: | :--- |
-| **US-F15** | **En tant que** voyageur, **je veux** ouvrir le détail complet d'une option dans `/compare` (horaires, segments, gares/aéroports, détail hébergement) et basculer depuis `/search` vers `/compare` avec mes critères, **afin de** décider sans ressaisir ma recherche. | `P1` | `M` | ⚪ Spécifié (`PRD-F5.md`) |
-| **US-F16** | **En tant que** voyageur, **je veux** cliquer sur un lien « Voir & réserver » vers le site partenaire (avion, train, hébergement), **afin de** finaliser ma réservation avec mes critères pré-remplis. | `P1` | `S` | ⚪ Spécifié (`PRD-F5.md`) |
-| **US-F17** | **En tant qu'** utilisateur connecté, **je veux** cliquer sur « Vérifier maintenant » sur un favori, **afin de** rafraîchir son prix et tester le déclenchement d'une alerte sans attendre le cron 6 h. | `P1` | `S` | ⚪ Spécifié (`PRD-F5.md`) |
-| **US-F18** | **En tant que** voyageur, **je veux** savoir si les prix affichés proviennent de `Duffel Sandbox` ou d'un `stub démo`, **afin de** situer clairement la fiabilité des données. | `P2` | `S` | ⚪ Spécifié (`PRD-F5.md`) |
+| **US-F15** | **En tant que** voyageur, **je veux** ouvrir le détail complet d'une option dans `/compare` (horaires, segments, gares/aéroports, détail hébergement) et basculer depuis `/search` vers `/compare` avec mes critères, **afin de** décider sans ressaisir ma recherche. | `P1` | `M` | 🟡 Implémenté (`feature/epic-f5-details-booking-check`) |
+| **US-F16** | **En tant que** voyageur, **je veux** cliquer sur un lien « Voir & réserver » vers le site partenaire (avion, train, hébergement), **afin de** finaliser ma réservation avec mes critères pré-remplis. | `P1` | `S` | 🟡 Implémenté (`feature/epic-f5-details-booking-check`) |
+| **US-F17** | **En tant qu'** utilisateur connecté, **je veux** cliquer sur « Vérifier maintenant » sur un favori, **afin de** rafraîchir son prix et tester le déclenchement d'une alerte sans attendre le cron 6 h. | `P1` | `S` | 🟡 Implémenté (`feature/epic-f5-details-booking-check`) |
+| **US-F18** | **En tant que** voyageur, **je veux** savoir si les prix affichés proviennent de `Duffel Sandbox` ou d'un `stub démo`, **afin de** situer clairement la fiabilité des données. | `P2` | `S` | 🟡 Implémenté (`feature/epic-f5-details-booking-check`) |
 
 ---
 
@@ -139,7 +139,7 @@ Aucune fonctionnalité n'est codée « par la technique ». Chaque livraison sui
 | **EPIC-T4** | **V2** | Audit Qualité & CI | Tests E2E **Playwright**, analyse **SonarQube**, **Testcontainers** PostgreSQL 18 | `P1` | `M` | 🟡 Implémenté (US-T11, US-T12, US-T13 livrées sur `feature/epic-f3-p2` — **PR `#12` ouverte** ; analyse Sonar CI conditionnée au secret `SONAR_TOKEN`) |
 | **EPIC-T5** | **V2 / V2.1** | `EPIC-F3` | Historisation SQL (Window Functions), Auth JWT, alertes & CD PostgreSQL `prod`, historique personnel (`US-T21`) | `P1` | `L` | 🟡 Implémenté en V2 (US-T14/T15 sur `feature/epic-f3-prd-pricing-alerts` — **PR `#11`** ; US-T16/T17 sur `feature/epic-f3-p2` — **PR `#12`** ; PR `develop` → `main` `v2.0.0` à ouvrir après merge) ; `US-T21` planifiée V2.1 |
 | **EPIC-T6** | **V3 / Ph. 3–4** | `EPIC-F4` & Ops | Strategy multi-fournisseurs, Virtual Threads bornés, **Kubernetes** & étude NoSQL | `P2` | `L` | 🟡 Implémenté (`US-T18`→`US-T20` livrées sur branches empilées) |
-| **EPIC-T7** | **V3.1 / V4** | `EPIC-F5` | Segments détaillés `/compare`, `BookingLinkBuilder`, check manuel favori `POST /{id}/check` + cooldown `429`, badge source données | `P1` | `M` | ⚪ Spécifié (`PRD-F5.md`) |
+| **EPIC-T7** | **V3.1 / V4** | `EPIC-F5` | Segments détaillés `/compare`, `BookingLinkBuilder`, check manuel favori `POST /{id}/check` + cooldown `429`, badge source données | `P1` | `M` | 🟡 Implémenté (`feature/epic-f5-details-booking-check`) |
 | **EPIC-T8** | **V3.1 / V4** | `EPIC-F6` | Tokens CSS « Esprit Vacances » dans `styles.scss`, épuration des pages & refonte header avec menu `Mon compte` | `P1` | `M` | 🟡 Implémenté (`feature/epic-f6-vacation-ui`) |
 
 ---
@@ -217,10 +217,10 @@ Aucune fonctionnalité n'est codée « par la technique ». Chaque livraison sui
 
 | ID | User Story technique | Sert | Charge | Statut |
 | :--- | :--- | :---: | :---: | :--- |
-| **US-T22** | Enrichir `TransportOption`/`StayEstimate` (segments, horaires, détail hôtel), tiroir détail Angular `/compare` et passerelle query params `/search` → `/compare` | `US-F15` | `M` | ⚪ Planifié |
-| **US-T23** | Interface `BookingLinkBuilder` (deep-links encodés avion/train/hébergement) + boutons `Voir & réserver` | `US-F16` | `S` | ⚪ Planifié |
-| **US-T24** | Endpoint `POST /api/v1/saved-searches/{id}/check` (hors transaction HTTP, cooldown `429`) + bouton « Vérifier maintenant » sur `/saved-searches` | `US-F17` | `S` | ⚪ Planifié |
-| **US-T25** | Badge source de données (`DUFFEL_SANDBOX` / `STUB_DEMO`) + doc d'activation `DUFFEL_ACCESS_TOKEN` sur VM | `US-F18` | `S` | ⚪ Planifié |
+| **US-T22** | Enrichir `TransportOption`/`StayEstimate` (segments, horaires, détail hôtel), tiroir détail Angular `/compare` et passerelle query params `/search` → `/compare` | `US-F15` | `M` | 🟡 Implémenté (`feature/epic-f5-details-booking-check`) |
+| **US-T23** | Interface `BookingLinkBuilder` (deep-links encodés avion/train/hébergement) + boutons `Voir & réserver` | `US-F16` | `S` | 🟡 Implémenté (`feature/epic-f5-details-booking-check`) |
+| **US-T24** | Endpoint `POST /api/v1/saved-searches/{id}/check` (hors transaction HTTP, cooldown `429`) + bouton « Vérifier maintenant » sur `/saved-searches` | `US-F17` | `S` | 🟡 Implémenté (`feature/epic-f5-details-booking-check`) |
+| **US-T25** | Badge source de données (`DUFFEL_SANDBOX` / `STUB_DEMO`) + doc d'activation `DUFFEL_ACCESS_TOKEN` sur VM | `US-F18` | `S` | 🟡 Implémenté (`feature/epic-f5-details-booking-check`) |
 
 ---
 

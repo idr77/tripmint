@@ -1,6 +1,7 @@
 package com.tripmint.multimodal;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 public record TripCompareOptionResponse(
 		String id,
@@ -10,9 +11,12 @@ public record TripCompareOptionResponse(
 		BigDecimal transportPrice,
 		BigDecimal stayPrice,
 		String stayLabel,
+		StayEstimate stayDetails,
 		BigDecimal totalTripPrice,
 		String currency,
 		int totalDurationMinutes,
 		int stops,
-		double score) {
+		double score,
+		List<TransportSegment> segments,
+		List<BookingLink> bookingLinks) {
 }

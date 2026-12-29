@@ -150,3 +150,16 @@
   color: var(--tm-accent);
   font-weight: 600;
 }
+
+.detail-booking {
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--tm-border);
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.booking-cta {
+  width: 100%;
+}

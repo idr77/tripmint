@@ -3,6 +3,7 @@ import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import {
   SavedSearch,
+  SavedSearchCheckResponse,
   SavedSearchPatchRequest,
   SavedSearchRequest,
 } from '../models/saved-search.model';
@@ -26,5 +27,9 @@ export class SavedSearchService {
 
   delete(id: number): Observable<void> {
     return this.http.delete<void>(`${this.endpoint}/${id}`);
+  }
+
+  checkNow(id: number): Observable<SavedSearchCheckResponse> {
+    return this.http.post<SavedSearchCheckResponse>(`${this.endpoint}/${id}/check`, {});
   }
 }

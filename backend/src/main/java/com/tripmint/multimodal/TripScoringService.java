@@ -82,17 +82,30 @@ public class TripScoringService {
 				option.price(),
 				candidate.stayPrice(),
 				candidate.stayLabel(),
+				candidate.stayDetails(),
 				candidate.totalTripPrice(),
 				option.currency(),
 				option.durationMinutes(),
 				option.stops(),
-				score);
+				score,
+				option.segments(),
+				candidate.bookingLinks());
 	}
 
 	public record ScoredCandidate(
 			TransportOption option,
 			BigDecimal stayPrice,
 			String stayLabel,
-			BigDecimal totalTripPrice) {
+			StayEstimate stayDetails,
+			BigDecimal totalTripPrice,
+			List<BookingLink> bookingLinks) {
+
+		public ScoredCandidate(
+				TransportOption option,
+				BigDecimal stayPrice,
+				String stayLabel,
+				BigDecimal totalTripPrice) {
+			this(option, stayPrice, stayLabel, null, totalTripPrice, List.of());
+		}
 	}
 }

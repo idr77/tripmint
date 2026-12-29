@@ -4,6 +4,7 @@ import com.tripmint.common.CabinClass;
 import com.tripmint.search.FlightOffer;
 import com.tripmint.search.FlightProvider;
 import com.tripmint.search.FlightSearchRequest;
+import com.tripmint.search.FlightSegment;
 import java.util.List;
 import org.springframework.stereotype.Component;
 
@@ -49,6 +50,10 @@ public class FlightTransportProvider implements TransportProvider {
 		String carrier = offer.airlineName() != null && !offer.airlineName().isBlank()
 				? offer.airlineName()
 				: "Compagnie aérienne";
+		List<TransportSegment> segments = offer.slices().stream()
+				.flatMap(slice -> slice.segments().stream())
+				.map(this::toSegment)
+				.toList();
 		return new FlightTransportOption(
 				"flight-" + offer.id(),
 				flightProvider.providerName(),
@@ -56,6 +61,20 @@ public class FlightTransportProvider implements TransportProvider {
 				offer.totalAmount(),
 				offer.currency(),
 				offer.totalDurationMinutes(),
-				offer.maxStopsAcrossSlices());
+				offer.maxStopsAcrossSlices(),
+				segments);
+	}
+
+	private TransportSegment toSegment(FlightSegment segment) {
+		String carrier = segment.marketingCarrierName() != null ? segment.marketingCarrierName() : "";
+		String number = segment.flightNumber() != null ? segment.flightNumber() : "";
+		return new TransportSegment(
+				segment.origin(),
+				segment.destination(),
+				segment.departureAt() != null ? segment.departureAt().toString() : "",
+				segment.arrivalAt() != null ? segment.arrivalAt().toString() : "",
+				segment.durationMinutes(),
+				carrier,
+				number);
 	}
 }

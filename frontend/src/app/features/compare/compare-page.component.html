@@ -78,6 +78,7 @@
         @if (res.meta.filteredOutByBudget > 0) {
           <span>· {{ res.meta.filteredOutByBudget }} écartée(s) par le budget</span>
         }
+        <span class="source-pill">{{ dataSourceLabel() }}</span>
         @if (res.meta.degradedProviders.length > 0) {
           <span class="degraded-pill">
             Mode dégradé : {{ res.meta.degradedProviders.join(', ') }}
@@ -94,7 +95,7 @@
         <ul class="option-list">
           @for (option of res.options; track option.id) {
             <li>
-              <article class="option-card">
+              <article class="option-card" [class.selected]="selectedOptionId() === option.id">
                 <div class="option-main">
                   <div class="option-header">
                     <span class="mode-badge" [class.train]="option.mode === 'TRAIN'">
@@ -121,11 +122,88 @@
                       + Séjour {{ formatPrice(option.stayPrice, option.currency) }}
                     }
                   </small>
+                  <button
+                    type="button"
+                    class="tm-btn tm-btn-secondary detail-btn"
+                    (click)="openDetail(option)"
+                  >
+                    Voir le détail
+                  </button>
                 </div>
               </article>
             </li>
           }
         </ul>
+      }
+
+      @if (selectedOption(); as detail) {
+        <div
+          class="detail-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Détail de l'option sélectionnée"
+          (click)="closeDetail()"
+        >
+          <aside class="detail-panel" (click)="$event.stopPropagation()">
+          <div class="detail-header">
+            <div>
+              <h3>{{ detail.carrierName }} · {{ detail.mode === 'TRAIN' ? 'Train' : 'Avion' }}</h3>
+              <p class="option-meta">Score {{ detail.score.toFixed(1) }} / 100 · {{ formatPrice(detail.totalTripPrice, detail.currency) }} total</p>
+            </div>
+            <button type="button" class="tm-btn tm-btn-secondary" (click)="closeDetail()">
+              Fermer
+            </button>
+          </div>
+
+          @if (detail.segments.length > 0) {
+            <div class="detail-section">
+              <h4>Itinéraire détaillé</h4>
+              <ul class="segment-list">
+                @for (seg of detail.segments; track $index) {
+                  <li>
+                    <strong>{{ seg.originCode }} → {{ seg.destinationCode }}</strong>
+                    <span>{{ seg.departureAt }} → {{ seg.arrivalAt }}</span>
+                    <span class="option-meta">
+                      {{ seg.carrierName }} {{ seg.serviceNumber }} · {{ formatDuration(seg.durationMinutes) }}
+                    </span>
+                  </li>
+                }
+              </ul>
+            </div>
+          }
+
+          @if (detail.stayDetails; as stay) {
+            <div class="detail-section">
+              <h4>Hébergement inclus</h4>
+              <p class="stay-info">
+                <strong>{{ stay.propertyName }}</strong> ({{ stay.category }} · {{ stay.neighborhood }})<br />
+                {{ stay.nights }} nuit(s) × {{ stay.rooms }} chambre(s) ·
+                {{ formatPrice(stay.nightlyPrice, stay.currency) }} / nuit —
+                Total : <strong>{{ formatPrice(stay.totalPrice, stay.currency) }}</strong>
+              </p>
+            </div>
+          }
+
+          @if (detail.bookingLinks.length > 0) {
+            <div class="detail-section">
+              <h4>Réserver chez nos partenaires</h4>
+              <p class="option-meta">Redirection vers le site partenaire — prix indicatifs.</p>
+              <div class="booking-links">
+                @for (link of detail.bookingLinks; track link.url) {
+                  <a
+                    class="tm-btn tm-btn-primary"
+                    [href]="link.url"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {{ link.label }} ({{ link.partner }})
+                  </a>
+                }
+              </div>
+            </div>
+          }
+          </aside>
+        </div>
       }
     }
   }

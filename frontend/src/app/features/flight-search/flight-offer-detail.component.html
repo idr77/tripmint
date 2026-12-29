@@ -53,5 +53,19 @@
         </section>
       }
     </div>
+
+    @if (bookingUrl(); as url) {
+      <footer class="detail-booking">
+        <p class="expiry">Redirection vers le site partenaire — prix indicatifs.</p>
+        <a
+          class="tm-btn tm-btn-primary booking-cta"
+          [href]="url"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Voir & réserver sur Google Flights
+        </a>
+      </footer>
+    }
   </div>
 </div>
