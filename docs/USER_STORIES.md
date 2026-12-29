@@ -56,7 +56,7 @@ Aucune fonctionnalité n'est codée « par la technique ». Chaque livraison sui
 | **EPIC-F6** | **V3.1 / V4** | Transverse | Refonte UX/UI « Esprit Vacances » & navigation épurée | `P1` | `M` | [PRD-F6.md](prd/PRD-F6.md) | 🟡 Implémenté (`feature/epic-f6-vacation-ui` — `US-F19`, `US-F20` livrées) |
 | **EPIC-F7** | **V4** | P4++ | Vue de recherche unifiée (Avion, Train, Bus & options d'hébergement) | `P1` | `L` | [PRD-F7.md](prd/PRD-F7.md) | 🟡 Implémenté (`feature/epic-f7-unified-search`) |
 | **EPIC-F8** | **V5** | Partenariats | Connecteurs APIs réelles (Trains Navitia/SNCF, Bus, Hébergements multi-offres) & impacts UI | `P2` | `L` | [PRD-F8.md](prd/PRD-F8.md) | 🟡 Implémenté (`feature/epic-f8-real-api-adapters`) |
-| **EPIC-F10** | **V6+** | Idées produit | Évolutions fonctionnelles & aide à la décision (backlog à prioriser) | `À définir` | `L` | — | ⚪ Backlog (issues `#36` → `#45`) |
+| **EPIC-F10** | **V6+** | Idées produit | Évolutions fonctionnelles & aide à la décision (backlog à prioriser) | `À définir` | `L` | [PRD-F10.md](prd/PRD-F10.md) | 🟡 En cours (`feature/epic-f10-decision-aid` — `US-F34`/`F39`/`F40`/`F41`/`F42`) |
 
 ---
 
@@ -302,6 +302,20 @@ Aucune fonctionnalité n'est codée « par la technique ». Chaque livraison sui
 | :--- | :--- | :---: | :---: | :--- |
 | **US-T34** | Mettre en place l'infrastructure i18n Angular (`@angular/localize` ou dictionnaire Signals léger) + persistance locale `localStorage` | `US-F27` | `M` | 🟡 Implémenté (`feature/epic-f9-i18n-fr-en` — `I18nService` Signals + `localStorage` + `<html lang>` + bouton `FR / EN`) |
 | **US-T35** | Externaliser les libellés FR/EN et adapter `flight-format.utils.ts` (`Intl.DateTimeFormat` / `Intl.NumberFormat` pilotés par la locale active) + tests Vitest | `US-F28` | `M` | 🟡 Implémenté (`feature/epic-f9-i18n-fr-en` — lazy-loading `translations.en.ts` 14,7 kB, 105/105 Vitest ; `initial` 538 kB vs budget 500 kB) |
+
+---
+
+### EPIC-T12 — Implémentation Technique d'`EPIC-F10` (Aide à la décision) *(V6+)*
+
+> **Prérequis strict :** [docs/prd/PRD-F10.md](prd/PRD-F10.md).
+
+| ID | User Story technique | Sert | Charge | Statut |
+| :--- | :--- | :---: | :---: | :--- |
+| **US-T43** | `TripSortMode.GREEN`, `TripMetricsEstimator` (CO₂ ADEME & porte-à-porte), enrichissement `TripCompareOptionResponse`/`TripScoringService`, sélecteur & badges UI + tests | `US-F34` | `M` | ⚪ À faire |
+| **US-T44** | `price-advice.utils.ts`, `PriceTrendChartComponent` (SVG pur sans dépendance), intégration badge + tiroirs détail avion/multi-modal (cache mémoire) + tests | `US-F39` | `M` | ⚪ À faire |
+| **US-T45** | `hidden-costs.utils.ts`, `HiddenCostsBarComponent`, recalcul prix réaliste + re-tri + filtrage `maxBudget` (multi-modal & vols fixes) + tests | `US-F40` | `M` | ⚪ À faire |
+| **US-T46** | `multimodal-filters.utils.ts`, `MultimodalFiltersBarComponent`, chaînage filtres + coûts cachés + état vide dédié + tests | `US-F41` | `M` | ⚪ À faire |
+| **US-T47** | `ics-export.utils.ts` (RFC 5545), `TripExportChecklistComponent` (export `.ics` + checklist `localStorage`), intégration tiroirs détail + tests | `US-F42` | `M` | ⚪ À faire |
 
 ---
 
