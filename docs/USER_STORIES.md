@@ -56,6 +56,7 @@ Aucune fonctionnalité n'est codée « par la technique ». Chaque livraison sui
 | **EPIC-F6** | **V3.1 / V4** | Transverse | Refonte UX/UI « Esprit Vacances » & navigation épurée | `P1` | `M` | [PRD-F6.md](prd/PRD-F6.md) | 🟡 Implémenté (`feature/epic-f6-vacation-ui` — `US-F19`, `US-F20` livrées) |
 | **EPIC-F7** | **V4** | P4++ | Vue de recherche unifiée (Avion, Train, Bus & options d'hébergement) | `P1` | `L` | [PRD-F7.md](prd/PRD-F7.md) | 🟡 Implémenté (`feature/epic-f7-unified-search`) |
 | **EPIC-F8** | **V5** | Partenariats | Connecteurs APIs réelles (Trains Navitia/SNCF, Bus, Hébergements multi-offres) & impacts UI | `P2` | `L` | [PRD-F8.md](prd/PRD-F8.md) | 🟡 Implémenté (`feature/epic-f8-real-api-adapters`) |
+| **EPIC-F10** | **V6+** | Idées produit | Évolutions fonctionnelles & aide à la décision (backlog à prioriser) | `À définir` | `L` | — | ⚪ Backlog (issues `#36` → `#45`) |
 
 ---
 
@@ -301,3 +302,22 @@ Aucune fonctionnalité n'est codée « par la technique ». Chaque livraison sui
 | :--- | :--- | :---: | :---: | :--- |
 | **US-T34** | Mettre en place l'infrastructure i18n Angular (`@angular/localize` ou dictionnaire Signals léger) + persistance locale `localStorage` | `US-F27` | `M` | 🟡 Implémenté (`feature/epic-f9-i18n-fr-en` — `I18nService` Signals + `localStorage` + `<html lang>` + bouton `FR / EN`) |
 | **US-T35** | Externaliser les libellés FR/EN et adapter `flight-format.utils.ts` (`Intl.DateTimeFormat` / `Intl.NumberFormat` pilotés par la locale active) + tests Vitest | `US-F28` | `M` | 🟡 Implémenté (`feature/epic-f9-i18n-fr-en` — lazy-loading `translations.en.ts` 14,7 kB, 105/105 Vitest ; `initial` 538 kB vs budget 500 kB) |
+
+---
+
+### EPIC-F10 — Idées Produit & Aide à la Décision *(V6+ / Backlog · Priorité à définir)*
+
+> **Note :** pistes fonctionnelles identifiées après lecture de `PRD-F1` → `PRD-F8`. **Priorités et PRD à définir** avant lancement de l'implémentation (workflow `EPIC → US → PRD → Code`).
+
+| ID | User Story fonctionnelle | Issue GitHub | Priorité | Statut |
+| :--- | :--- | :---: | :---: | :--- |
+| **US-F33** | **Mode Découverte (« Où partir avec mon budget ? ») :** saisir départ, période/durée et budget plafond (sans destination) afin de découvrir les destinations accessibles et le mode le plus avantageux. | `#36` | `À définir` | ⚪ Backlog |
+| **US-F34** | **Score éco-responsable `GREEN` (CO₂) & temps porte-à-porte :** trier selon l'empreinte CO₂ estimée et intégrer les marges aéroport vs gare centre-ville. | `#37` | `À définir` | ⚪ Backlog |
+| **US-F35** | **Dates flexibles multi-modales :** étendre la recherche par fenêtre de dates aux modes `TRAIN` et `BUS` (extension de `PRD-F7`). | `#38` | `À définir` | ⚪ Backlog |
+| **US-F36** | **Recherche multi-origines :** sélectionner 2–3 villes/aéroports de départ proches en une requête (ex. `LYS` + `GVA`, laissé hors périmètre dans `PRD-F3`). | `#39` | `À définir` | ⚪ Backlog |
+| **US-F37** | **Alertes hors application (Email / Web Push) :** nouvelle implémentation de `AlertNotifier` exécutée après commit (`AFTER_COMMIT`). | `#40` | `À définir` | ⚪ Backlog |
+| **US-F38** | **Partage & comparateur de scénarios (« Trip Board / Wishlist ») :** regrouper 2–3 options côte à côte avec lien public en lecture seule. | `#41` | `À définir` | ⚪ Backlog |
+| **US-F39** | **Graphique d'évolution des prix 30 j & conseil « Acheter ou attendre » :** courbe min/max/moyenne/rolling 7 j dans le détail exploitant `GET /api/v1/pricing/trends`. | `#42` | `À définir` | ⚪ Backlog |
+| **US-F40** | **Budget réaliste (« Coût total caché ») :** toggles optionnels bagage soute/cabine et transfert aéroport-centre recalculant total, tri et budget max. | `#43` | `À définir` | ⚪ Backlog |
+| **US-F41** | **Filtres avancés multi-modaux :** plages horaires départ/arrivée, escales max, correspondance min. et annulation gratuite hébergement. | `#44` | `À définir` | ⚪ Backlog |
+| **US-F42** | **Export calendrier (`.ics`) & checklist voyage :** export de l'itinéraire retenu avec lien partenaire et mini-checklist de préparation. | `#45` | `À définir` | ⚪ Backlog |
