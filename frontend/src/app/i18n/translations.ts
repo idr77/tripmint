@@ -153,6 +153,24 @@ export const FR_TRANSLATIONS = {
   'trend.historyInProgress': 'Historique en cours ({count}/3 relevés sur {days} j)',
   'trend.vsAverage': '{delta} vs moyenne {days} j',
 
+  // Price trend chart (US-F39)
+  'chart.showToggle': 'Courbe 30 j',
+  'chart.hideToggle': 'Masquer la courbe',
+  'chart.title': 'Évolution des prix (30 j)',
+  'chart.aria': 'Courbe d’évolution des prix sur {days} jours',
+  'chart.legendMin': 'Min / jour',
+  'chart.legendRolling': 'Moy. glissante 7 j',
+  'chart.legendAvg': 'Moyenne ({price})',
+  'chart.needMorePoints': 'Pas encore assez de relevés ({count}) pour tracer la courbe.',
+  'chart.adviceBuyLabel': 'Acheter maintenant',
+  'chart.adviceBuyDesc': 'Le tarif est avantageux par rapport à la tendance récente.',
+  'chart.adviceWaitLabel': 'Attendre & surveiller',
+  'chart.adviceWaitDesc': 'Le tarif est élevé : créez une alerte pour viser une baisse.',
+  'chart.adviceNeutralLabel': 'Prix dans la moyenne',
+  'chart.adviceNeutralDesc': 'Tarif cohérent avec les observations récentes.',
+  'chart.adviceInsufficientLabel': 'Historique en cours',
+  'chart.adviceInsufficientDesc': 'Minimum 3 relevés requis pour émettre une recommandation.',
+
   // Flight search page
   'search.formAria': 'Formulaire de recherche unifié',
   'search.dateTypeAria': 'Type de dates',

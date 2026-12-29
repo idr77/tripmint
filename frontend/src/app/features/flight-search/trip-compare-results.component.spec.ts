@@ -1,3 +1,5 @@
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
 import { TripCompareResponse } from '../../models/trip-compare.model';
@@ -101,6 +103,7 @@ describe('TripCompareResultsComponent', () => {
   it('renders priceType, Navitia source, and recalculates total price when switching stay options', async () => {
     await TestBed.configureTestingModule({
       imports: [TripCompareResultsComponent],
+      providers: [provideHttpClient(), provideHttpClientTesting()],
     }).compileComponents();
 
     const fixture: ComponentFixture<TripCompareResultsComponent> = TestBed.createComponent(

@@ -1,5 +1,6 @@
 import { Component, computed, inject, input, output } from '@angular/core';
 import { FlightOffer } from '../../models/flight-search.model';
+import { PriceTrendResponse } from '../../models/pricing.model';
 import { I18nService } from '../../i18n/i18n.service';
 import {
   formatDuration,
@@ -9,9 +10,11 @@ import {
   formatTime,
   stopsLabel,
 } from './flight-format.utils';
+import { PriceTrendChartComponent } from './price-trend-chart.component';
 
 @Component({
   selector: 'app-flight-offer-detail',
+  imports: [PriceTrendChartComponent],
   templateUrl: './flight-offer-detail.component.html',
   styleUrl: './flight-offer-detail.component.scss',
   host: {
@@ -21,6 +24,7 @@ import {
 export class FlightOfferDetailComponent {
   protected readonly i18n = inject(I18nService);
   readonly offer = input.required<FlightOffer>();
+  readonly priceTrend = input<PriceTrendResponse | null>(null);
   readonly closed = output<void>();
 
   protected readonly formatDuration = formatDuration;

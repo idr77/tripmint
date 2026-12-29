@@ -1,10 +1,12 @@
-import { Component, computed, inject, input } from '@angular/core';
+import { Component, computed, inject, input, signal } from '@angular/core';
 import { PriceTrendResponse } from '../../models/pricing.model';
 import { I18nService } from '../../i18n/i18n.service';
 import { formatPrice } from './flight-format.utils';
+import { PriceTrendChartComponent } from './price-trend-chart.component';
 
 @Component({
   selector: 'app-price-trend-badge',
+  imports: [PriceTrendChartComponent],
   template: `
     <div class="trend-banner" [class]="verdictClass()" role="status">
       <div class="trend-main">
@@ -20,13 +22,26 @@ import { formatPrice } from './flight-format.utils';
           </span>
         }
       </div>
-      @if (trend().minPrice !== null && trend().maxPrice !== null) {
-        <span class="trend-range">
-          Min {{ formatPrice(trend().minPrice ?? 0, trend().currency, i18n.locale()) }} · Max
-          {{ formatPrice(trend().maxPrice ?? 0, trend().currency, i18n.locale()) }}
-        </span>
-      }
+      <div class="trend-actions">
+        @if (trend().minPrice !== null && trend().maxPrice !== null) {
+          <span class="trend-range">
+            Min {{ formatPrice(trend().minPrice ?? 0, trend().currency, i18n.locale()) }} · Max
+            {{ formatPrice(trend().maxPrice ?? 0, trend().currency, i18n.locale()) }}
+          </span>
+        }
+        <button
+          type="button"
+          class="chart-toggle-btn"
+          [attr.aria-expanded]="chartOpen()"
+          (click)="chartOpen.set(!chartOpen())"
+        >
+          {{ chartOpen() ? i18n.t('chart.hideToggle') : i18n.t('chart.showToggle') }}
+        </button>
+      </div>
     </div>
+    @if (chartOpen()) {
+      <app-price-trend-chart [trend]="trend()" />
+    }
   `,
   styles: `
     .trend-banner {
@@ -81,15 +96,35 @@ import { formatPrice } from './flight-format.utils';
       color: #fff;
     }
 
+    .trend-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
     .trend-range {
       font-size: 0.8rem;
       opacity: 0.88;
+    }
+
+    .chart-toggle-btn {
+      padding: 0.22rem 0.6rem;
+      border-radius: 999px;
+      border: 1px solid currentColor;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
     }
   `,
 })
 export class PriceTrendBadgeComponent {
   protected readonly i18n = inject(I18nService);
   readonly trend = input.required<PriceTrendResponse>();
+  protected readonly chartOpen = signal(false);
 
   protected readonly formatPrice = formatPrice;
 

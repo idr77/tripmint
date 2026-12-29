@@ -230,6 +230,13 @@
             </div>
           }
 
+          @if (selectedOptionTrend(); as trend) {
+            <div class="detail-section">
+              <h4>{{ i18n.t('chart.title') }}</h4>
+              <app-price-trend-chart [trend]="trend" />
+            </div>
+          }
+
           @if (detail.bookingLinks.length > 0) {
             <div class="detail-section">
               <h4>{{ i18n.t('compare.bookTitle') }}</h4>

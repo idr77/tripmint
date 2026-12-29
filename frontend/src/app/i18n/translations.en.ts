@@ -152,6 +152,24 @@ export const EN_TRANSLATIONS: Readonly<Record<TranslationKey, string>> = {
   'trend.historyInProgress': 'Building history ({count}/3 snapshots over {days}d)',
   'trend.vsAverage': '{delta} vs {days}d average',
 
+  // Price trend chart (US-F39)
+  'chart.showToggle': '30d chart',
+  'chart.hideToggle': 'Hide chart',
+  'chart.title': 'Price history (30d)',
+  'chart.aria': 'Price evolution chart over {days} days',
+  'chart.legendMin': 'Daily min',
+  'chart.legendRolling': '7d rolling avg',
+  'chart.legendAvg': 'Average ({price})',
+  'chart.needMorePoints': 'Not enough snapshots yet ({count}) to draw the chart.',
+  'chart.adviceBuyLabel': 'Buy now',
+  'chart.adviceBuyDesc': 'This fare looks favorable compared to the recent trend.',
+  'chart.adviceWaitLabel': 'Wait & watch',
+  'chart.adviceWaitDesc': 'This fare is high: set an alert to catch a drop.',
+  'chart.adviceNeutralLabel': 'Fair price',
+  'chart.adviceNeutralDesc': 'Fare is in line with recent observations.',
+  'chart.adviceInsufficientLabel': 'Collecting data',
+  'chart.adviceInsufficientDesc': 'At least 3 snapshots are needed for a recommendation.',
+
   // Flight search page
   'search.formAria': 'Unified search form',
   'search.dateTypeAria': 'Date mode',

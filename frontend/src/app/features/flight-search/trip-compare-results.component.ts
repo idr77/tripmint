@@ -1,31 +1,40 @@
 import { Component, computed, effect, HostListener, inject, input, signal } from '@angular/core';
+import { catchError, of } from 'rxjs';
 import { I18nService } from '../../i18n/i18n.service';
+import { PriceTrendResponse } from '../../models/pricing.model';
 import {
   PriceType,
   StayOption,
   TripCompareOption,
   TripCompareResponse,
 } from '../../models/trip-compare.model';
+import { PricingService } from '../../services/pricing.service';
 import {
   formatDuration,
   formatPlaceLabel,
   formatPrice,
   formatSegmentSchedule,
 } from './flight-format.utils';
+import { PriceTrendChartComponent } from './price-trend-chart.component';
 
 @Component({
   selector: 'app-trip-compare-results',
+  imports: [PriceTrendChartComponent],
   templateUrl: './trip-compare-results.component.html',
   styleUrl: './trip-compare-results.component.scss',
 })
 export class TripCompareResultsComponent {
+  private readonly pricingService = inject(PricingService);
   protected readonly i18n = inject(I18nService);
   readonly response = input.required<TripCompareResponse>();
   protected readonly pageSize = 10;
 
+  private readonly trendCache = new Map<string, PriceTrendResponse>();
+
   protected readonly currentPage = signal(1);
   protected readonly selectedOptionId = signal<string | null>(null);
   protected readonly selectedStayId = signal<string | null>(null);
+  protected readonly selectedOptionTrend = signal<PriceTrendResponse | null>(null);
 
   protected readonly isEmpty = computed(() => this.response().options.length === 0);
 
@@ -206,9 +215,45 @@ export class TripCompareResultsComponent {
   @HostListener('document:keydown.escape')
   protected closeDetail(): void {
     this.selectedOptionId.set(null);
+    this.selectedOptionTrend.set(null);
   }
 
   protected openDetail(option: TripCompareOption): void {
     this.selectedOptionId.set(option.id);
+    this.loadTrendForOption(option);
+  }
+
+  private loadTrendForOption(option: TripCompareOption): void {
+    if (option.mode !== 'FLIGHT') {
+      this.selectedOptionTrend.set(null);
+      return;
+    }
+    const meta = this.response().meta;
+    const origin = (option.originCode || meta.origin).trim().toUpperCase();
+    const destination = meta.destination.trim().toUpperCase();
+    const cacheKey = `${origin}:${destination}:${Math.round(option.transportPrice)}`;
+    const cached = this.trendCache.get(cacheKey);
+    if (cached) {
+      this.selectedOptionTrend.set(cached);
+      return;
+    }
+    this.selectedOptionTrend.set(null);
+    this.pricingService
+      .getTrend({
+        origin,
+        destination,
+        cabinClass: 'ECONOMY',
+        currentPrice: option.transportPrice,
+        windowDays: 30,
+      })
+      .pipe(catchError(() => of(null)))
+      .subscribe((trend) => {
+        if (trend) {
+          this.trendCache.set(cacheKey, trend);
+        }
+        if (this.selectedOptionId() === option.id) {
+          this.selectedOptionTrend.set(trend);
+        }
+      });
   }
 }

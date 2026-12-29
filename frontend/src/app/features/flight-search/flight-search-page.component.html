@@ -843,5 +843,9 @@
 }
 
 @if (selectedOffer(); as activeOffer) {
-  <app-flight-offer-detail [offer]="activeOffer" (closed)="closeOfferDetail()" />
+  <app-flight-offer-detail
+    [offer]="activeOffer"
+    [priceTrend]="priceTrend()"
+    (closed)="closeOfferDetail()"
+  />
 }

@@ -54,6 +54,12 @@
       }
     </div>
 
+    @if (priceTrend(); as trend) {
+      <section class="detail-trend">
+        <app-price-trend-chart [trend]="trend" />
+      </section>
+    }
+
     @if (bookingUrl(); as url) {
       <footer class="detail-booking">
         <p class="expiry">{{ i18n.t('common.bookingDisclaimer') }}</p>
