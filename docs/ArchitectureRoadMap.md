@@ -33,7 +33,7 @@ tripmint/
 │       │       ├── application.yml        # Profil local actif par défaut
 │       │       ├── application-local.yml  # H2 (MODE=PostgreSQL) + /h2-console (profil local uniquement) + ddl-auto=validate
 │       │       ├── application-prod.yml   # PostgreSQL via DB_URL / DB_USERNAME / DB_PASSWORD
-│       │       └── db/migration/          # Flyway : V1__init → V5__create_users_saved_searches_and_alerts
+│       │       └── db/migration/          # Flyway : V1__init → V6__extend_search_logs_for_user_history
 │       └── test/
 │           ├── java/com/tripmint/         # Tests unitaires, MockMvc, @SpringBootTest, Postgres18IntegrationTest (Testcontainers PG 18)
 │           └── resources/                 # application.properties + application-test.yml
@@ -45,10 +45,12 @@ tripmint/
 │   └── src/app/
 │       ├── features/
 │       │   ├── landing/                   # Landing page publique (/, /landing) et HomePageComponent (anonyme vs connecté)
-│       │   ├── flight-search/             # Recherche fixes/flexibles (/search ou / connecté), détail, tendance, suivre ce trajet
+│       │   ├── flight-search/             # Recherche unifiée (fixes/flexibles/multi-modal), détail, tendance, suivre ce trajet
 │       │   ├── auth/                      # Pages /login et /register (+ returnUrl sûr)
-│       │   ├── saved-searches/            # Page /saved-searches (favoris)
-│       │   └── alerts/                    # Page /alerts (alertes in-app)
+│       │   ├── saved-searches/            # Page /saved-searches (favoris + check manuel)
+│       │   ├── alerts/                    # Page /alerts (alertes in-app)
+│       │   └── history/                   # Page /history (50 dernières recherches connectées)
+│       ├── i18n/                          # I18nService (Signals), FR + lazy chunk EN (translations.en.ts)
 │       ├── guards/                        # authGuard
 │       ├── services/                      # FlightSearch, Airport, Pricing, Auth, SavedSearch, Alert (+ authInterceptor)
 │       └── models/
@@ -60,9 +62,12 @@ tripmint/
 │   ├── ArchitectureRoadMap.md             # Ce document
 │   ├── DEPLOYMENT.md                      # Pipeline CD, secrets production, release & rollback
 │   ├── TECHNICAL_TARGETS.md               # Cibles techniques & compétences à travailler
-│   ├── prd/                               # PRD-F1, PRD-F2, PRD-F3
-│   ├── uml/                               # Diagrammes UML par EPIC
+│   ├── prd/                               # PRD-F1 → PRD-F8
+│   ├── uml/                               # Diagrammes UML par EPIC (F1 → F4)
 │   └── providers/DUFFEL.md                # Guide d'intégration Duffel API v2
+├── k8s/                                   # Manifests Kubernetes (ConfigMap, Secret example, Deployments)
+├── backend/Dockerfile                     # Image multi-stage JDK/JRE 25 non-root
+├── frontend/Dockerfile                    # Image multi-stage Node 24 / Nginx (+ nginx.conf)
 ├── AGENTS.md                              # Règles IA, principes code & stratégie de tests
 ├── sonar-project.properties               # Configuration SonarQube / SonarCloud monorepo
 ├── .env.example                           # Modèle des variables d'environnement
@@ -81,4 +86,14 @@ tripmint/
 | **Phase 3 (V3)** | `EPIC-F4` *(train + hébergement + scoring)* | Pattern **Strategy** (`TransportProvider`, `StayProvider`), moteur de scoring configurable | Évaluation d'un cache **Redis** si les quotas fournisseurs ou temps de réponse le justifient | Comparateur multi-modal & filtre budget global ; éventuel `frontend/docker-compose.yml` dédié |
 | **Phase 4 (Scale)** | Montée en charge réelle (`EPIC-T6`) | **Virtual Threads** bornés (`Semaphore`, timeouts) pour paralléliser les appels fournisseurs ; éventuelle extraction de service si goulot mesuré | Réévaluation NoSQL (**MongoDB** TTL pour offres brutes hétérogènes) ou **Kafka** (événements d'alertes asynchrones) uniquement sur métriques | Images `Dockerfile` multi-stage, déploiement **Kubernetes** (Helm/manifests, probes `/api/v1/health`) |
 
-> **État des branches (2026-12-27) :** `V1` (`EPIC-F1`/`EPIC-F2` & `EPIC-T1`→`EPIC-T3`) est mergée dans `develop` et `main` (`v1.0.0`). Pour la `V2`, deux PRs empilées restent ouvertes pour validation : **PR `#11`** (`feature/epic-f3-prd-pricing-alerts` → `develop` : `PRD-F3`, `US-T14`, `US-F13`, `US-T15`) et **PR `#12`** (`feature/epic-f3-p2` → `feature/epic-f3-prd-pricing-alerts` : `US-T16`, `US-T17`, `US-T11`, `US-T12`, `US-T13`, corrections de revue et landing page publique `/` / `/search` / `/landing`). La PR de jalon `develop` → `main` (`v2.0.0`) reste à ouvrir après merge (voir [DEPLOYMENT.md](DEPLOYMENT.md)). L'extension V2.1 `US-F14` (historique personnel des recherches, [PRD-F3.md §7](prd/PRD-F3.md#7-extension-v21--historique-des-recherches-utilisateur-us-f14)) est planifiée sur une branche empilée au-dessus de `feature/epic-f3-p2` pour conserver un historique linéaire.
+> **État de la stack de PRs empilées (2026-12-29) :** `V1` (`EPIC-F1`/`EPIC-F2` & `EPIC-T1`→`EPIC-T3`) est mergée dans `develop` et `main` (`v1.0.0`). Toutes les suites `V2` → `V5` sont ouvertes en **16 PRs empilées linéairement** (merge en *Rebase and merge* du bas vers le haut) :
+>
+> | Jalon | PRs empilées | Contenu |
+> | :--- | :--- | :--- |
+> | **V2 (`v2.0.0`)** | `#11` → `#12` | `EPIC-F3` (`PRD-F3`, tendances, autocomplétion, Auth JWT, favoris, alertes, `@Scheduled`), `EPIC-T4` (Testcontainers PG 18, E2E Playwright, SonarCloud), CD `v2.0.0` |
+> | **V2.1 (`v2.1.0`)** | `#17` | `US-F14` / `US-T21` — Historique personnel des recherches (Flyway `V6`, `/history`) |
+> | **V3 (`v3.0.0`)** | `#18` → `#19` → `#20` → `#21` → `#22` | `EPIC-F4` / `EPIC-T6` (`PRD-F4`, Strategy multi-modal, scoring, Virtual Threads bornés, Dockerfiles & K8s, E2E `/compare`) |
+> | **V3.1 / V4 (`v4.0.0`)** | `#23` → `#24` → `#25` → `#26` → `#27` | `EPIC-F5` (détails, deep-links, badge `dataSource`, check manuel `429`), `EPIC-F6` (UX « Esprit Vacances »), `EPIC-F7` (mode `BUS`, vue unifiée) |
+> | **V5 (`v5.0.0`)** | `#28` → `#29` → `#30` | `EPIC-F8` (Navitia, Transitous, Overpass, Travelpayouts, SerpAPI flights/hotels, `PlaceSuggestion`, multi-origines), `EPIC-F9` (i18n FR/EN Signals + lazy EN), SonarCloud `idr77_tripmint`, E2E **7/7** |
+>
+> Après chaque jalon mergé dans `develop`, ouvrir la PR de release `develop` → `main` (voir [DEPLOYMENT.md](DEPLOYMENT.md)).
