@@ -314,7 +314,7 @@ Aucune fonctionnalité n'est codée « par la technique ». Chaque livraison sui
 | **US-T43** | `TripSortMode.GREEN`, `TripMetricsEstimator` (CO₂ ADEME & porte-à-porte), enrichissement `TripCompareOptionResponse`/`TripScoringService`, sélecteur & badges UI + tests | `US-F34` | `M` | 🟡 Implémenté (`feature/epic-f10-decision-aid`) |
 | **US-T44** | `price-advice.utils.ts`, `PriceTrendChartComponent` (SVG pur sans dépendance), intégration badge + tiroirs détail avion/multi-modal (cache mémoire) + tests | `US-F39` | `M` | 🟡 Implémenté (`feature/epic-f10-decision-aid`) |
 | **US-T45** | `hidden-costs.utils.ts`, `HiddenCostsBarComponent`, recalcul prix réaliste + re-tri + filtrage `maxBudget` (multi-modal & vols fixes) + tests | `US-F40` | `M` | 🟡 Implémenté (`feature/epic-f10-decision-aid`) |
-| **US-T46** | `multimodal-filters.utils.ts`, `MultimodalFiltersBarComponent`, chaînage filtres + coûts cachés + état vide dédié + tests | `US-F41` | `M` | ⚪ À faire |
+| **US-T46** | `multimodal-filters.utils.ts`, `MultimodalFiltersBarComponent`, chaînage filtres + coûts cachés + état vide dédié + tests | `US-F41` | `M` | 🟡 Implémenté (`feature/epic-f10-decision-aid`) |
 | **US-T47** | `ics-export.utils.ts` (RFC 5545), `TripExportChecklistComponent` (export `.ics` + checklist `localStorage`), intégration tiroirs détail + tests | `US-F42` | `M` | ⚪ À faire |
 
 ---
@@ -333,5 +333,5 @@ Aucune fonctionnalité n'est codée « par la technique ». Chaque livraison sui
 | **US-F38** | **Partage & comparateur de scénarios (« Trip Board / Wishlist ») :** regrouper 2–3 options côte à côte avec lien public en lecture seule. | `#41` | `À définir` | ⚪ Backlog |
 | **US-F39** | **Graphique d'évolution des prix 30 j & conseil « Acheter ou attendre » :** courbe min/max/moyenne/rolling 7 j dans le détail exploitant `GET /api/v1/pricing/trends`. | `#42` | `À définir` | 🟡 Implémenté (`feature/epic-f10-decision-aid` — `US-T44`) |
 | **US-F40** | **Budget réaliste (« Coût total caché ») :** toggles optionnels bagage soute/cabine et transfert aéroport-centre recalculant total, tri et budget max. | `#43` | `À définir` | 🟡 Implémenté (`feature/epic-f10-decision-aid` — `US-T45`) |
-| **US-F41** | **Filtres avancés multi-modaux :** plages horaires départ/arrivée, escales max, correspondance min. et annulation gratuite hébergement. | `#44` | `À définir` | ⚪ Backlog |
+| **US-F41** | **Filtres avancés multi-modaux :** plages horaires départ/arrivée, escales max, correspondance min. et annulation gratuite hébergement. | `#44` | `À définir` | 🟡 Implémenté (`feature/epic-f10-decision-aid` — `US-T46`) |
 | **US-F42** | **Export calendrier (`.ics`) & checklist voyage :** export de l'itinéraire retenu avec lien partenaire et mini-checklist de préparation. | `#45` | `À définir` | ⚪ Backlog |

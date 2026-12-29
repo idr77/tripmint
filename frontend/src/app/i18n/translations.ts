@@ -182,6 +182,22 @@ export const FR_TRANSLATIONS = {
   'hiddenCosts.extraDetail': 'Inclut {price} de frais annexes estimés (bagages / transfert).',
   'hiddenCosts.filteredByRealistic': '({count} écartée(s) avec frais réalistes)',
 
+  // Advanced multimodal filters (US-F41)
+  'filters.toggleLabel': '⚙ Filtres avancés',
+  'filters.showingCount': '{shown} / {total} affichée(s)',
+  'filters.reset': 'Réinitialiser les filtres',
+  'filters.departureWindow': 'Plage départ',
+  'filters.arrivalWindow': 'Plage arrivée',
+  'filters.windowAll': 'Indifférent',
+  'filters.windowMorning': 'Matin (05h–12h)',
+  'filters.windowAfternoon': 'Après-midi (12h–18h)',
+  'filters.windowEvening': 'Soir / Nuit (18h–05h)',
+  'filters.maxStops': 'Escales max',
+  'filters.minConnection': 'Correspondance min.',
+  'filters.freeCancelStay': 'Annulation gratuite hébergement',
+  'filters.emptyTitle': 'Aucune option ne correspond à vos filtres',
+  'filters.emptyText': 'Assouplissez vos horaires, escales ou réinitialisez les filtres.',
+
   // Flight search page
   'search.formAria': 'Formulaire de recherche unifié',
   'search.dateTypeAria': 'Type de dates',

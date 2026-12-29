@@ -22,11 +22,19 @@ import {
   HiddenCostsConfig,
 } from './hidden-costs.utils';
 import { HiddenCostsBarComponent } from './hidden-costs-bar.component';
+import {
+  countActiveFilters,
+  DEFAULT_MULTIMODAL_FILTERS,
+  filterMultimodalOptions,
+  filterStayOptions,
+  MultimodalFilters,
+} from './multimodal-filters.utils';
+import { MultimodalFiltersBarComponent } from './multimodal-filters-bar.component';
 import { PriceTrendChartComponent } from './price-trend-chart.component';
 
 @Component({
   selector: 'app-trip-compare-results',
-  imports: [HiddenCostsBarComponent, PriceTrendChartComponent],
+  imports: [HiddenCostsBarComponent, MultimodalFiltersBarComponent, PriceTrendChartComponent],
   templateUrl: './trip-compare-results.component.html',
   styleUrl: './trip-compare-results.component.scss',
 })
@@ -43,13 +51,20 @@ export class TripCompareResultsComponent {
   protected readonly selectedStayId = signal<string | null>(null);
   protected readonly selectedOptionTrend = signal<PriceTrendResponse | null>(null);
   protected readonly hiddenCosts = signal<HiddenCostsConfig>(DEFAULT_HIDDEN_COSTS);
+  protected readonly filters = signal<MultimodalFilters>(DEFAULT_MULTIMODAL_FILTERS);
 
   protected readonly isRoundTrip = computed(() => this.response().meta.returnDate !== null);
+
+  protected readonly activeFilterCount = computed(() => countActiveFilters(this.filters()));
+
+  protected readonly filteredRawOptions = computed(() =>
+    filterMultimodalOptions(this.response().options, this.filters()),
+  );
 
   protected readonly adjustedResult = computed(() => {
     const res = this.response();
     return applyHiddenCostsToCompare(
-      res.options,
+      this.filteredRawOptions(),
       this.hiddenCosts(),
       res.meta.passengers,
       this.isRoundTrip(),
@@ -59,6 +74,13 @@ export class TripCompareResultsComponent {
   });
 
   protected readonly isEmpty = computed(() => this.adjustedResult().items.length === 0);
+
+  protected readonly isFilteredOutByUserFilters = computed(
+    () =>
+      this.response().options.length > 0 &&
+      this.filteredRawOptions().length === 0 &&
+      this.activeFilterCount() > 0,
+  );
 
   protected readonly totalPages = computed(() =>
     Math.max(1, Math.ceil(this.adjustedResult().items.length / this.pageSize)),
@@ -90,8 +112,12 @@ export class TripCompareResultsComponent {
     );
   });
 
-  protected readonly stayOptions = computed<readonly StayOption[]>(
+  protected readonly allStayOptions = computed<readonly StayOption[]>(
     () => this.response().stayOptions ?? [],
+  );
+
+  protected readonly stayOptions = computed<readonly StayOption[]>(() =>
+    filterStayOptions(this.allStayOptions(), this.filters().freeCancellationOnly),
   );
 
   protected readonly selectedStay = computed<StayOption | null>(() => {
@@ -196,6 +222,16 @@ export class TripCompareResultsComponent {
 
   protected onHiddenCostsChange(next: HiddenCostsConfig): void {
     this.hiddenCosts.set(next);
+    this.currentPage.set(1);
+  }
+
+  protected onFiltersChange(next: MultimodalFilters): void {
+    this.filters.set(next);
+    this.currentPage.set(1);
+  }
+
+  protected resetFilters(): void {
+    this.filters.set(DEFAULT_MULTIMODAL_FILTERS);
     this.currentPage.set(1);
   }
 

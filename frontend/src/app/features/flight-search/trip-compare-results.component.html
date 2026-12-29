@@ -29,6 +29,14 @@
       </div>
     </div>
 
+    <app-multimodal-filters-bar
+      [filters]="filters()"
+      [hasStayOptions]="allStayOptions().length > 0"
+      [totalBeforeFilter]="res.options.length"
+      [totalAfterFilter]="filteredRawOptions().length"
+      (filtersChange)="onFiltersChange($event)"
+    />
+
     <app-hidden-costs-bar
       [config]="hiddenCosts()"
       [passengers]="res.meta.passengers"
@@ -38,8 +46,16 @@
 
     @if (isEmpty()) {
       <section class="tm-state-card state-empty">
-        <h2>{{ i18n.t('compare.emptyTitle') }}</h2>
-        <p>{{ i18n.t('compare.emptyText') }}</p>
+        @if (isFilteredOutByUserFilters()) {
+          <h2>{{ i18n.t('filters.emptyTitle') }}</h2>
+          <p>{{ i18n.t('filters.emptyText') }}</p>
+          <button type="button" class="tm-btn tm-btn-secondary" (click)="resetFilters()">
+            {{ i18n.t('filters.reset') }}
+          </button>
+        } @else {
+          <h2>{{ i18n.t('compare.emptyTitle') }}</h2>
+          <p>{{ i18n.t('compare.emptyText') }}</p>
+        }
       </section>
     } @else {
       <ul class="option-list">

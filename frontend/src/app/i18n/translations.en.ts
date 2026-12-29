@@ -181,6 +181,22 @@ export const EN_TRANSLATIONS: Readonly<Record<TranslationKey, string>> = {
   'hiddenCosts.extraDetail': 'Includes {price} estimated extra fees (baggage / transfer).',
   'hiddenCosts.filteredByRealistic': '({count} filtered out with realistic fees)',
 
+  // Advanced multimodal filters (US-F41)
+  'filters.toggleLabel': '⚙ Advanced filters',
+  'filters.showingCount': '{shown} / {total} shown',
+  'filters.reset': 'Reset filters',
+  'filters.departureWindow': 'Departure window',
+  'filters.arrivalWindow': 'Arrival window',
+  'filters.windowAll': 'Any',
+  'filters.windowMorning': 'Morning (05:00–12:00)',
+  'filters.windowAfternoon': 'Afternoon (12:00–18:00)',
+  'filters.windowEvening': 'Evening / Night (18:00–05:00)',
+  'filters.maxStops': 'Max stops',
+  'filters.minConnection': 'Min. connection',
+  'filters.freeCancelStay': 'Free cancellation stay',
+  'filters.emptyTitle': 'No options match your filters',
+  'filters.emptyText': 'Relax your time windows or stops, or reset the filters.',
+
   // Flight search page
   'search.formAria': 'Unified search form',
   'search.dateTypeAria': 'Date mode',
