@@ -80,7 +80,6 @@ test.describe('Parcours P1 — Dates fixes', () => {
   }) => {
     await page.goto('/search?dev=1');
 
-    await page.getByRole('button', { name: /Outils de test/ }).click();
     await page.getByRole('button', { name: 'STN → LHR (Timeout 504)' }).click();
 
     const errorState = page.locator('section.state-error[role="alert"]');
