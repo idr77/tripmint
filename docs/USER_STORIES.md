@@ -91,7 +91,7 @@ Aucune fonctionnalité n'est codée « par la technique ». Chaque livraison sui
 | **US-F08** | **En tant que** voyageur régulier, **je veux** créer un compte personnel et sauvegarder mes recherches favorites, **afin de** les retrouver facilement sans les ressaisir. | `P1` | `M` | 🟡 Implémenté (`feature/epic-f3-p2` — **PR ouverte vers `develop`**) |
 | **US-F09** | **En tant qu'** utilisateur connecté, **je veux** définir un prix cible sur un trajet suivi et être alerté dès qu'une offre passe dessous, **afin de** ne rater aucune baisse tarifaire. | `P1` | `M` | 🟡 Implémenté (`feature/epic-f3-p2` — **PR ouverte vers `develop`**) |
 | **US-F13** | **En tant que** voyageur, **je veux** sélectionner mon aéroport de départ et d'arrivée depuis une liste récupérée via API (autocomplétion), **afin d'** éviter les erreurs de saisie de code IATA. | `P1` | `S` | 🟡 Implémenté (`feature/epic-f3-prd-pricing-alerts`, repris dans `feature/epic-f3-p2` — **PR ouverte vers `develop`**) |
-| **US-F14** | **En tant qu'** utilisateur connecté, **je veux** consulter l'historique de mes recherches récentes (dates fixes et flexibles) et relancer une recherche en un clic, **afin de** retrouver mes critères sans les ressaisir et suivre mes intentions de voyage. | `P1` | `M` | ⚪ Planifié (`V2.1` — post-`v2.0.0`, extension `EPIC-F3` / `US-T21`) |
+| **US-F14** | **En tant qu'** utilisateur connecté, **je veux** consulter l'historique de mes recherches récentes (dates fixes et flexibles) et relancer une recherche en un clic, **afin de** retrouver mes critères sans les ressaisir et suivre mes intentions de voyage. | `P1` | `M` | 🟡 Implémenté (`feature/us-t21-search-history`) |
 
 ---
 
@@ -175,7 +175,7 @@ Aucune fonctionnalité n'est codée « par la technique ». Chaque livraison sui
 | **US-T15** | Authentification Spring Security + JWT (hachage BCrypt, rôles) + intercepteur & route guard Angular | `US-F08` | `M` | 🟡 Implémenté (`feature/epic-f3-prd-pricing-alerts`, repris dans `feature/epic-f3-p2` — **PR ouverte vers `develop`**) |
 | **US-T16** | CRUD recherches favorites, tâche `@Scheduled` de surveillance & moteur de détection d'alertes sous budget (pivot *Package by Feature*) | `US-F08`, `US-F09` | `M` | 🟡 Implémenté (`feature/epic-f3-p2` — **PR ouverte vers `develop`**) |
 | **US-T17** | Pipeline CD `.github/workflows/cd.yml` sur PostgreSQL managé (`prod`) + **PR `develop` → `main` (`v2.0.0`)** | Déploiement V2 | `M` | 🟡 Implémenté (`feature/epic-f3-p2` — **PR ouverte vers `develop`**) — pipeline CD + `docs/DEPLOYMENT.md` livrés ; PR `develop` → `main` `v2.0.0` à ouvrir après merge |
-| **US-T21** | Historique de recherches personnel (`US-F14`) : migration Flyway `V6` (`search_logs.user_id` nullable + `cabin_class`/`max_stops` + index), capture conditionnelle sur recherche authentifiée, endpoints `GET/DELETE /api/v1/search-history`, page Angular `/history` protégée par `authGuard` + tests | `US-F14` | `M` | ⚪ Planifié (V2.1 — post-`v2.0.0`) |
+| **US-T21** | Historique de recherches personnel (`US-F14`) : migration Flyway `V6` (`search_logs.user_id` nullable + `cabin_class`/`max_stops` + index), capture conditionnelle sur recherche authentifiée, endpoints `GET/DELETE /api/v1/search-history`, page Angular `/history` protégée par `authGuard` + tests | `US-F14` | `M` | 🟡 Implémenté (`feature/us-t21-search-history`) |
 
 ---
 

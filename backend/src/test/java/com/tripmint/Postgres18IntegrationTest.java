@@ -144,7 +144,7 @@ class Postgres18IntegrationTest {
 		List<String> appliedVersions = jdbcTemplate.queryForList(
 				"SELECT version FROM flyway_schema_history WHERE success = true ORDER BY installed_rank",
 				String.class);
-		assertThat(appliedVersions).containsExactly("1", "2", "3", "4", "5");
+		assertThat(appliedVersions).containsExactly("1", "2", "3", "4", "5", "6");
 
 		List<String> tables = jdbcTemplate.queryForList(
 				"SELECT table_name FROM information_schema.tables WHERE table_schema = 'public'",
@@ -157,6 +157,7 @@ class Postgres18IntegrationTest {
 				String.class);
 		assertThat(indexes).contains(
 				"idx_search_logs_created_at",
+				"idx_search_logs_user_created",
 				"idx_price_snapshots_route_date",
 				"idx_saved_searches_user_active",
 				"idx_price_alerts_user_unread");

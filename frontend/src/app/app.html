@@ -15,6 +15,7 @@
       </a>
       <a routerLink="/landing" routerLinkActive="active">Découvrir</a>
       <a routerLink="/saved-searches" routerLinkActive="active">Mes favoris</a>
+      <a routerLink="/history" routerLinkActive="active">Historique</a>
       <a routerLink="/alerts" routerLinkActive="active" class="alerts-link">
         🔔 Alertes
         @if (authService.isAuthenticated() && alertService.unreadCount() > 0) {
