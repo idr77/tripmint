@@ -9,12 +9,21 @@ import java.util.EnumSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.Semaphore;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 /**
- * Orchestrates multimodal transport and stay strategies without holding any JDBC transaction.
+ * Orchestrates multimodal transport and stay strategies concurrently using bounded Virtual Threads
+ * (Java 25, US-T19) without holding any JDBC transaction.
  */
 @Service
 public class TripCompareService {
@@ -24,14 +33,25 @@ public class TripCompareService {
 	private final List<TransportProvider> transportProviders;
 	private final StayProvider stayProvider;
 	private final TripScoringService scoringService;
+	private final TripCompareProperties properties;
 
 	public TripCompareService(
 			List<TransportProvider> transportProviders,
 			StayProvider stayProvider,
 			TripScoringService scoringService) {
+		this(transportProviders, stayProvider, scoringService, TripCompareProperties.defaults());
+	}
+
+	@Autowired
+	public TripCompareService(
+			List<TransportProvider> transportProviders,
+			StayProvider stayProvider,
+			TripScoringService scoringService,
+			TripCompareProperties properties) {
 		this.transportProviders = List.copyOf(transportProviders);
 		this.stayProvider = stayProvider;
 		this.scoringService = scoringService;
+		this.properties = properties == null ? TripCompareProperties.defaults() : properties;
 	}
 
 	public TripCompareResponse compare(TripCompareRequest request) {
@@ -51,23 +71,71 @@ public class TripCompareService {
 		int timeoutFailures = 0;
 		ProviderTimeoutException lastTimeout = null;
 		ExternalProviderException lastProviderError = null;
+		Optional<StayEstimate> stayEstimate = Optional.empty();
 
-		for (TransportProvider provider : activeProviders) {
-			try {
-				allOptions.addAll(provider.search(request));
-			} catch (ProviderTimeoutException ex) {
-				failedProviders++;
-				timeoutFailures++;
-				lastTimeout = ex;
-				degradedProviders.add(provider.providerName());
-				log.warn("Transport provider '{}' timed out during compare: {}", provider.providerName(), ex.getMessage());
-			} catch (RuntimeException ex) {
-				failedProviders++;
-				lastProviderError = ex instanceof ExternalProviderException epe
-						? epe
-						: new ExternalProviderException("Provider failed: " + provider.providerName(), ex);
-				degradedProviders.add(provider.providerName());
-				log.warn("Transport provider '{}' failed during compare: {}", provider.providerName(), ex.getMessage());
+		Semaphore concurrencyLimit = new Semaphore(properties.maxConcurrency());
+		long timeoutMillis = properties.providerTimeout().toMillis();
+
+		try (ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor()) {
+			List<ProviderCall> transportCalls = activeProviders.stream()
+					.map(provider -> new ProviderCall(
+							provider.providerName(),
+							executor.submit(() -> runBounded(concurrencyLimit, () -> provider.search(request)))))
+					.toList();
+
+			Future<Optional<StayEstimate>> stayFuture = (request.includeStay() && nights > 0)
+					? executor.submit(() -> runBounded(concurrencyLimit, () -> stayProvider.estimate(request, nights)))
+					: null;
+
+			for (ProviderCall call : transportCalls) {
+				try {
+					allOptions.addAll(call.future().get(timeoutMillis, TimeUnit.MILLISECONDS));
+				} catch (TimeoutException ex) {
+					call.future().cancel(true);
+					failedProviders++;
+					timeoutFailures++;
+					lastTimeout = new ProviderTimeoutException("Transport provider timed out: " + call.providerName(), ex);
+					degradedProviders.add(call.providerName());
+					log.warn("Transport provider '{}' timed out after {} ms during compare", call.providerName(), timeoutMillis);
+				} catch (InterruptedException ex) {
+					Thread.currentThread().interrupt();
+					call.future().cancel(true);
+					failedProviders++;
+					timeoutFailures++;
+					lastTimeout = new ProviderTimeoutException("Interrupted while waiting on " + call.providerName(), ex);
+					degradedProviders.add(call.providerName());
+				} catch (ExecutionException ex) {
+					Throwable cause = ex.getCause() != null ? ex.getCause() : ex;
+					failedProviders++;
+					if (cause instanceof ProviderTimeoutException timeoutEx) {
+						timeoutFailures++;
+						lastTimeout = timeoutEx;
+					} else if (cause instanceof ExternalProviderException providerEx) {
+						lastProviderError = providerEx;
+					} else {
+						lastProviderError = new ExternalProviderException("Provider failed: " + call.providerName(), cause);
+					}
+					degradedProviders.add(call.providerName());
+					log.warn("Transport provider '{}' failed during compare: {}", call.providerName(), cause.getMessage());
+				}
+			}
+
+			if (stayFuture != null) {
+				try {
+					stayEstimate = stayFuture.get(timeoutMillis, TimeUnit.MILLISECONDS);
+				} catch (TimeoutException ex) {
+					stayFuture.cancel(true);
+					degradedProviders.add(stayProvider.providerName());
+					log.warn("Stay provider '{}' timed out after {} ms during compare", stayProvider.providerName(), timeoutMillis);
+				} catch (InterruptedException ex) {
+					Thread.currentThread().interrupt();
+					stayFuture.cancel(true);
+					degradedProviders.add(stayProvider.providerName());
+				} catch (ExecutionException ex) {
+					Throwable cause = ex.getCause() != null ? ex.getCause() : ex;
+					degradedProviders.add(stayProvider.providerName());
+					log.warn("Stay provider '{}' failed during compare: {}", stayProvider.providerName(), cause.getMessage());
+				}
 			}
 		}
 
@@ -78,16 +146,6 @@ public class TripCompareService {
 			throw lastProviderError != null
 					? lastProviderError
 					: new ExternalProviderException("All transport providers failed");
-		}
-
-		Optional<StayEstimate> stayEstimate = Optional.empty();
-		if (request.includeStay() && nights > 0) {
-			try {
-				stayEstimate = stayProvider.estimate(request, nights);
-			} catch (RuntimeException ex) {
-				degradedProviders.add(stayProvider.providerName());
-				log.warn("Stay provider '{}' failed during compare: {}", stayProvider.providerName(), ex.getMessage());
-			}
 		}
 
 		BigDecimal stayPrice = stayEstimate.map(StayEstimate::totalPrice).orElse(null);
@@ -123,6 +181,15 @@ public class TripCompareService {
 		return new TripCompareResponse(meta, ranked);
 	}
 
+	private <T> T runBounded(Semaphore semaphore, ThrowingSupplier<T> task) throws Exception {
+		semaphore.acquire();
+		try {
+			return task.get();
+		} finally {
+			semaphore.release();
+		}
+	}
+
 	private void validateDates(TripCompareRequest request) {
 		if (request.origin().equals(request.destination())) {
 			throw new IllegalArgumentException("origin and destination must be different");
@@ -130,5 +197,13 @@ public class TripCompareService {
 		if (request.returnDate() != null && request.returnDate().isBefore(request.departureDate())) {
 			throw new IllegalArgumentException("returnDate must be on or after departureDate");
 		}
+	}
+
+	@FunctionalInterface
+	private interface ThrowingSupplier<T> {
+		T get() throws Exception;
+	}
+
+	private record ProviderCall(String providerName, Future<List<TransportOption>> future) {
 	}
 }

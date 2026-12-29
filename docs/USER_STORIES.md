@@ -184,5 +184,5 @@ Aucune fonctionnalité n'est codée « par la technique ». Chaque livraison sui
 | ID | User Story technique | Sert | Charge | Statut |
 | :--- | :--- | :---: | :---: | :--- |
 | **US-T18** | Refactoring en pattern **Strategy** (`TransportProvider`, `StayProvider`), connecteurs train & hébergement, algorithme de scoring prix/durée | `US-F10`→`F12` | `L` | 🟡 Implémenté (`feature/us-t18-multimodal-strategy`) |
-| **US-T19** | Parallélisation multi-fournisseurs par **Virtual Threads** bornés (`Semaphore`, timeouts) + benchmark de charge | Perf. multi-fournisseurs | `M` | ⚪ Planifié |
+| **US-T19** | Parallélisation multi-fournisseurs par **Virtual Threads** bornés (`Semaphore`, timeouts) + benchmark de charge | Perf. multi-fournisseurs | `M` | 🟡 Implémenté (`feature/us-t19-virtual-threads`) |
 | **US-T20** | Conteneurisation complète (`Dockerfile` multi-stage), déploiement **Kubernetes** (manifests/Helm, probes `/api/v1/health`) + réévaluation NoSQL/Cache (Redis/MongoDB) sur métriques réelles | Scalabilité Ph. 3–4 | `L` | ⚪ Planifié |
