@@ -204,13 +204,16 @@ public class TripCompareService {
 		String stayLabel = stayEstimate.map(StayEstimate::label).orElse(null);
 		Optional<StayEstimate> resolvedStay = stayEstimate;
 
+		boolean isRoundTrip = request.returnDate() != null;
+		int passengers = request.passengers();
 		List<TripScoringService.ScoredCandidate> allCandidates = allOptions.stream()
 				.map(entry -> {
 					TransportOption option = entry.option();
 					BigDecimal total = stayPrice == null ? option.price() : option.price().add(stayPrice);
 					List<BookingLink> links = bookingLinkBuilder.buildLinks(entry.request(), option, resolvedStay);
 					return new TripScoringService.ScoredCandidate(
-							option, stayPrice, stayLabel, stayDetails, total, links, entry.originCode());
+							option, stayPrice, stayLabel, stayDetails, total, links, entry.originCode(),
+							passengers, isRoundTrip);
 				})
 				.toList();
 

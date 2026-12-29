@@ -52,4 +52,30 @@ class TripScoringServiceTest {
 		assertThat(fastest.get(0).id()).isEqualTo("fast");
 		assertThat(fastest.get(0).score()).isEqualTo(100.0);
 	}
+
+	@Test
+	void greenModeRanksTrainAheadOfFlightUsingCo2AndDoorToDoorTime() {
+		var train = new TripScoringService.ScoredCandidate(
+				new TrainTransportOption("train-eco", "stub-train", "Eurostar",
+						new BigDecimal("115.00"), "EUR", 140, 0),
+				null, null, null, new BigDecimal("115.00"), List.of(), "PAR", 1, false);
+		var flight = new TripScoringService.ScoredCandidate(
+				new FlightTransportOption("flight-fast", "stub", "Air Fast",
+						new BigDecimal("95.00"), "EUR", 75, 0),
+				null, null, null, new BigDecimal("95.00"), List.of(), "PAR", 1, false);
+
+		List<TripCompareOptionResponse> green = scoringService.scoreAndSort(
+				List.of(flight, train), TripSortMode.GREEN);
+
+		assertThat(green).hasSize(2);
+		assertThat(green.get(0).id()).isEqualTo("train-eco");
+		assertThat(green.get(0).estimatedCo2Kg()).isEqualTo(2.1);
+		assertThat(green.get(0).doorToDoorMinutes()).isEqualTo(180);
+		assertThat(green.get(0).score()).isEqualTo(80.0);
+
+		assertThat(green.get(1).id()).isEqualTo("flight-fast");
+		assertThat(green.get(1).estimatedCo2Kg()).isEqualTo(225.0);
+		assertThat(green.get(1).doorToDoorMinutes()).isEqualTo(225);
+		assertThat(green.get(1).score()).isEqualTo(30.0);
+	}
 }

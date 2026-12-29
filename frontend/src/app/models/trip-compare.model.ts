@@ -1,5 +1,5 @@
 export type TransportMode = 'FLIGHT' | 'TRAIN' | 'BUS';
-export type TripSortMode = 'BALANCED' | 'CHEAPEST' | 'FASTEST';
+export type TripSortMode = 'BALANCED' | 'CHEAPEST' | 'FASTEST' | 'GREEN';
 export type StayType = 'HOTEL' | 'APARTMENT' | 'HOSTEL';
 export type StayTier = 'BUDGET' | 'STANDARD' | 'COMFORT';
 export type PriceType = 'LIVE' | 'SANDBOX' | 'ESTIMATED' | 'DEMO';
@@ -99,6 +99,8 @@ export interface TripCompareOption {
   readonly bookingLinks: readonly BookingLink[];
   readonly priceType?: PriceType;
   readonly originCode?: string;
+  readonly estimatedCo2Kg?: number;
+  readonly doorToDoorMinutes?: number;
 }
 
 export interface TripCompareResponse {

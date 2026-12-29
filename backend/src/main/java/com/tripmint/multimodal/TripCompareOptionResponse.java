@@ -20,7 +20,49 @@ public record TripCompareOptionResponse(
 		List<TransportSegment> segments,
 		List<BookingLink> bookingLinks,
 		PriceType priceType,
-		String originCode) {
+		String originCode,
+		double estimatedCo2Kg,
+		int doorToDoorMinutes) {
+
+	public TripCompareOptionResponse(
+			String id,
+			TransportMode mode,
+			String provider,
+			String carrierName,
+			BigDecimal transportPrice,
+			BigDecimal stayPrice,
+			String stayLabel,
+			StayEstimate stayDetails,
+			BigDecimal totalTripPrice,
+			String currency,
+			int totalDurationMinutes,
+			int stops,
+			double score,
+			List<TransportSegment> segments,
+			List<BookingLink> bookingLinks,
+			PriceType priceType,
+			String originCode) {
+		this(
+				id,
+				mode,
+				provider,
+				carrierName,
+				transportPrice,
+				stayPrice,
+				stayLabel,
+				stayDetails,
+				totalTripPrice,
+				currency,
+				totalDurationMinutes,
+				stops,
+				score,
+				segments,
+				bookingLinks,
+				priceType,
+				originCode,
+				0.0,
+				totalDurationMinutes);
+	}
 
 	public TripCompareOptionResponse(
 			String id,
@@ -56,7 +98,9 @@ public record TripCompareOptionResponse(
 				segments,
 				bookingLinks,
 				priceType,
-				null);
+				null,
+				0.0,
+				totalDurationMinutes);
 	}
 
 	public TripCompareOptionResponse(
@@ -92,6 +136,8 @@ public record TripCompareOptionResponse(
 				segments,
 				bookingLinks,
 				PriceType.DEMO,
-				null);
+				null,
+				0.0,
+				totalDurationMinutes);
 	}
 }

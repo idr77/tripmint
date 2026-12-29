@@ -64,9 +64,17 @@
                   @if (isNearbyDate(option, res.meta.departureDate)) {
                     <span class="price-type-badge estimated">{{ i18n.t('common.nearbyDate') }}</span>
                   }
+                  @if (option.estimatedCo2Kg !== undefined && option.estimatedCo2Kg > 0) {
+                    <span class="eco-pill" [class.eco-low]="isLowCo2(option)">
+                      {{ i18n.t('compare.co2Badge', { co2: formatCo2(option.estimatedCo2Kg) }) }}
+                    </span>
+                  }
                 </div>
                 <p class="option-meta">
                   {{ i18n.t('detail.duration', { duration: formatDuration(option.totalDurationMinutes) }) }}
+                  @if (option.doorToDoorMinutes !== undefined && option.doorToDoorMinutes > option.totalDurationMinutes) {
+                    · {{ i18n.t('compare.doorToDoor', { duration: formatDuration(option.doorToDoorMinutes) }) }}
+                  }
                   · {{ option.stops === 0 ? i18n.t('common.direct') : i18n.t('compare.connections', { count: option.stops }) }}
                   @if (option.stayLabel) {
                     · {{ option.stayLabel }}
@@ -141,7 +149,16 @@
                 {{ i18n.t('compare.score', { score: detail.score.toFixed(1) }) }} ·
                 {{ formatPrice(detailTotalPrice() ?? detail.totalTripPrice, detail.currency, i18n.locale()) }} {{ i18n.t('compare.totalSuffix') }}
                 · {{ priceTypeLabel(detail.priceType) }}
+                @if (detail.estimatedCo2Kg !== undefined && detail.estimatedCo2Kg > 0) {
+                  · {{ i18n.t('compare.co2Badge', { co2: formatCo2(detail.estimatedCo2Kg) }) }}
+                }
               </p>
+              @if (detail.doorToDoorMinutes !== undefined && detail.doorToDoorMinutes > detail.totalDurationMinutes) {
+                <p class="option-meta">
+                  {{ i18n.t('compare.doorToDoor', { duration: formatDuration(detail.doorToDoorMinutes) }) }}
+                  ({{ i18n.t('compare.doorToDoorHint') }})
+                </p>
+              }
             </div>
             <button type="button" class="tm-btn tm-btn-secondary" (click)="closeDetail()">
               {{ i18n.t('common.close') }}

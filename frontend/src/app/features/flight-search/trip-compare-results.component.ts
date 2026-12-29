@@ -132,6 +132,19 @@ export class TripCompareResultsComponent {
     });
   }
 
+  protected formatCo2(co2Kg: number): string {
+    return this.i18n.isEnglish()
+      ? co2Kg.toFixed(1)
+      : co2Kg.toFixed(1).replace('.', ',');
+  }
+
+  protected isLowCo2(option: TripCompareOption): boolean {
+    if (option.mode === 'TRAIN') {
+      return true;
+    }
+    return option.estimatedCo2Kg !== undefined && option.estimatedCo2Kg <= 20;
+  }
+
   protected formatOriginList(codes: readonly string[] | undefined): string {
     return (codes ?? []).map((code) => formatPlaceLabel(code)).join(', ');
   }

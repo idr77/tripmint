@@ -311,7 +311,7 @@ Aucune fonctionnalité n'est codée « par la technique ». Chaque livraison sui
 
 | ID | User Story technique | Sert | Charge | Statut |
 | :--- | :--- | :---: | :---: | :--- |
-| **US-T43** | `TripSortMode.GREEN`, `TripMetricsEstimator` (CO₂ ADEME & porte-à-porte), enrichissement `TripCompareOptionResponse`/`TripScoringService`, sélecteur & badges UI + tests | `US-F34` | `M` | ⚪ À faire |
+| **US-T43** | `TripSortMode.GREEN`, `TripMetricsEstimator` (CO₂ ADEME & porte-à-porte), enrichissement `TripCompareOptionResponse`/`TripScoringService`, sélecteur & badges UI + tests | `US-F34` | `M` | 🟡 Implémenté (`feature/epic-f10-decision-aid`) |
 | **US-T44** | `price-advice.utils.ts`, `PriceTrendChartComponent` (SVG pur sans dépendance), intégration badge + tiroirs détail avion/multi-modal (cache mémoire) + tests | `US-F39` | `M` | ⚪ À faire |
 | **US-T45** | `hidden-costs.utils.ts`, `HiddenCostsBarComponent`, recalcul prix réaliste + re-tri + filtrage `maxBudget` (multi-modal & vols fixes) + tests | `US-F40` | `M` | ⚪ À faire |
 | **US-T46** | `multimodal-filters.utils.ts`, `MultimodalFiltersBarComponent`, chaînage filtres + coûts cachés + état vide dédié + tests | `US-F41` | `M` | ⚪ À faire |
@@ -326,7 +326,7 @@ Aucune fonctionnalité n'est codée « par la technique ». Chaque livraison sui
 | ID | User Story fonctionnelle | Issue GitHub | Priorité | Statut |
 | :--- | :--- | :---: | :---: | :--- |
 | **US-F33** | **Mode Découverte (« Où partir avec mon budget ? ») :** saisir départ, période/durée et budget plafond (sans destination) afin de découvrir les destinations accessibles et le mode le plus avantageux. | `#36` | `À définir` | ⚪ Backlog |
-| **US-F34** | **Score éco-responsable `GREEN` (CO₂) & temps porte-à-porte :** trier selon l'empreinte CO₂ estimée et intégrer les marges aéroport vs gare centre-ville. | `#37` | `À définir` | ⚪ Backlog |
+| **US-F34** | **Score éco-responsable `GREEN` (CO₂) & temps porte-à-porte :** trier selon l'empreinte CO₂ estimée et intégrer les marges aéroport vs gare centre-ville. | `#37` | `À définir` | 🟡 Implémenté (`feature/epic-f10-decision-aid` — `US-T43`) |
 | **US-F35** | **Dates flexibles multi-modales :** étendre la recherche par fenêtre de dates aux modes `TRAIN` et `BUS` (extension de `PRD-F7`). | `#38` | `À définir` | ⚪ Backlog |
 | **US-F36** | **Recherche multi-origines :** sélectionner 2–3 villes/aéroports de départ proches en une requête (ex. `LYS` + `GVA`, laissé hors périmètre dans `PRD-F3`). | `#39` | `À définir` | ⚪ Backlog |
 | **US-F37** | **Alertes hors application (Email / Web Push) :** nouvelle implémentation de `AlertNotifier` exécutée après commit (`AFTER_COMMIT`). | `#40` | `À définir` | ⚪ Backlog |

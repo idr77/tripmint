@@ -12,7 +12,8 @@
 .source-pill { background: var(--tm-accent-soft); color: var(--tm-accent); }
 .score-pill, .price-type-badge { background: var(--tm-surface-muted); color: var(--tm-text); }
 .price-type-badge.estimated { background: #fef3c7; color: #92400e; }
-.price-type-badge.live, .cancel-badge { background: #dcfce7; color: #166534; }
+.price-type-badge.live, .cancel-badge, .eco-pill.eco-low { background: #dcfce7; color: #166534; }
+.eco-pill { padding: 0.16rem 0.58rem; border-radius: 999px; font-size: 0.74rem; font-weight: 700; background: #fef3c7; color: #92400e; }
 .mode-badge {
   background: var(--tm-sky-soft); color: var(--tm-sky-text);
   &.train { background: var(--tm-sage-soft); color: var(--tm-sage-text); }

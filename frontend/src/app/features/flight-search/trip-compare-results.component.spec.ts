@@ -38,6 +38,8 @@ function sampleCompareResponse(): TripCompareResponse {
         stops: 0,
         score: 92.4,
         priceType: 'ESTIMATED',
+        estimatedCo2Kg: 4.2,
+        doorToDoorMinutes: 360,
         segments: [
           {
             originCode: 'PAR',
@@ -110,6 +112,8 @@ describe('TripCompareResultsComponent', () => {
     const el = fixture.nativeElement as HTMLElement;
     expect(el.textContent).toContain('Eurostar');
     expect(el.textContent).toContain('Score 92.4 / 100');
+    expect(el.textContent).toContain('4,2 kg CO₂');
+    expect(el.textContent).toContain('Porte-à-porte : 6h');
     expect(el.textContent).toContain('Prix estimé');
     expect(el.textContent).toContain('Open Data SNCF / Navitia');
     expect(el.textContent).toContain('Départs comparés : Paris (PAR), Genève (GVA)');
