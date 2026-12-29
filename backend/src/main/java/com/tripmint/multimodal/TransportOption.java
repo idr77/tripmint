@@ -1,0 +1,26 @@
+package com.tripmint.multimodal;
+
+import java.math.BigDecimal;
+
+/**
+ * Sealed hierarchy representing transport options compared in EPIC-F4 (US-T18).
+ * Enables exhaustive pattern-matching switch expressions across modes.
+ */
+public sealed interface TransportOption permits FlightTransportOption, TrainTransportOption {
+
+	String id();
+
+	TransportMode mode();
+
+	String provider();
+
+	String carrierName();
+
+	BigDecimal price();
+
+	String currency();
+
+	int durationMinutes();
+
+	int stops();
+}
