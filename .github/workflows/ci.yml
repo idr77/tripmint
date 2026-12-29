@@ -2,9 +2,6 @@ name: CI
 
 on:
   pull_request:
-    branches:
-      - develop
-      - main
   push:
     branches:
       - develop
@@ -184,6 +181,9 @@ jobs:
       - name: SonarQube / SonarCloud scan (Quality Gate)
         if: env.SONAR_TOKEN != ''
         uses: SonarSource/sonarqube-scan-action@v9
+        with:
+          args: >
+            -Dsonar.qualitygate.wait=${{ (github.ref_name == 'main' || github.event_name == 'pull_request') && 'true' || 'false' }}
         env:
           SONAR_TOKEN: ${{ env.SONAR_TOKEN }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

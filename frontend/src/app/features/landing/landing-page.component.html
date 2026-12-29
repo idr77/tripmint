@@ -2,28 +2,24 @@
   <!-- Hero -->
   <section class="lp-hero" aria-labelledby="lp-hero-title">
     <div class="lp-hero-copy">
-      <p class="lp-eyebrow">Optimiseur de vols · V2</p>
-      <h2 id="lp-hero-title">Le vol le moins cher, <span class="lp-accent">sous votre budget.</span></h2>
-      <p class="lp-lead">
-        TripMint compare les offres sur vos dates fixes ou flexibles, vous dit si le prix est une
-        bonne affaire et vous alerte dès qu’il baisse. Sans compte pour rechercher, sans carte
-        bancaire, sans commission.
-      </p>
+      <p class="lp-eyebrow">{{ i18n.t('lp.eyebrow') }}</p>
+      <h2 id="lp-hero-title">{{ i18n.t('lp.heroTitlePrefix') }} <span class="lp-accent">{{ i18n.t('lp.heroTitleAccent') }}</span></h2>
+      <p class="lp-lead">{{ i18n.t('lp.heroLead') }}</p>
 
       <div class="lp-cta-row">
-        <a class="tm-btn tm-btn-primary lp-btn-lg" routerLink="/register">Essai gratuit</a>
-        <a class="tm-btn tm-btn-secondary lp-btn-lg" routerLink="/search">Rechercher un vol</a>
+        <a class="tm-btn tm-btn-primary lp-btn-lg" routerLink="/register">{{ i18n.t('lp.ctaFreeTrial') }}</a>
+        <a class="tm-btn tm-btn-secondary lp-btn-lg" routerLink="/search">{{ i18n.t('lp.ctaSearch') }}</a>
       </div>
       <p class="lp-cta-note">
-        Déjà un compte ?
-        <a routerLink="/login">Se connecter</a>
+        {{ i18n.t('auth.haveAccount') }}
+        <a routerLink="/login">{{ i18n.t('auth.loginBtn') }}</a>
       </p>
 
-      <ul class="lp-hero-points" aria-label="Points clés">
-        <li>Dates fixes &amp; flexibles</li>
-        <li>Plafond budgétaire</li>
-        <li>Tendance tarifaire 30 j</li>
-        <li>Alertes de baisse</li>
+      <ul class="lp-hero-points">
+        <li>{{ i18n.t('lp.heroPoint1') }}</li>
+        <li>{{ i18n.t('lp.heroPoint2') }}</li>
+        <li>{{ i18n.t('lp.heroPoint3') }}</li>
+        <li>{{ i18n.t('lp.heroPoint4') }}</li>
       </ul>
     </div>
 
@@ -92,38 +88,35 @@
   </section>
 
   <!-- Bandeau de confiance -->
-  <ul class="lp-stats" aria-label="TripMint en chiffres">
+  <ul class="lp-stats" aria-label="TripMint">
     <li>
-      <strong>2 modes</strong>
-      <span>dates fixes et dates flexibles</span>
+      <strong>{{ i18n.t('lp.stat1Title') }}</strong>
+      <span>{{ i18n.t('lp.stat1Sub') }}</span>
     </li>
     <li>
-      <strong>7 créneaux</strong>
-      <span>explorés par recherche flexible</span>
+      <strong>{{ i18n.t('lp.stat2Title') }}</strong>
+      <span>{{ i18n.t('lp.stat2Sub') }}</span>
     </li>
     <li>
-      <strong>30 jours</strong>
-      <span>d’historique pour juger un prix</span>
+      <strong>{{ i18n.t('lp.stat3Title') }}</strong>
+      <span>{{ i18n.t('lp.stat3Sub') }}</span>
     </li>
     <li>
-      <strong>20 favoris</strong>
-      <span>suivis par compte gratuit</span>
+      <strong>{{ i18n.t('lp.stat4Title') }}</strong>
+      <span>{{ i18n.t('lp.stat4Sub') }}</span>
     </li>
   </ul>
 
   <!-- Fonctionnalités -->
   <section class="lp-section" id="fonctionnalites" aria-labelledby="lp-features-title">
     <header class="lp-section-head">
-      <p class="lp-eyebrow">Fonctionnalités</p>
-      <h2 id="lp-features-title">Tout ce qu’il faut pour choisir le bon départ</h2>
-      <p class="lp-section-lead">
-        Des fonctionnalités livrées dans TripMint V1 et V2, pensées pour un seul objectif : payer le
-        juste prix, sans y passer des heures.
-      </p>
+      <p class="lp-eyebrow">{{ i18n.t('lp.featuresEyebrow') }}</p>
+      <h2 id="lp-features-title">{{ i18n.t('lp.featuresTitle') }}</h2>
+      <p class="lp-section-lead">{{ i18n.t('lp.featuresLead') }}</p>
     </header>
 
     <ul class="lp-features">
-      @for (feature of features; track feature.title) {
+      @for (feature of features(); track feature.title) {
         <li class="lp-card lp-feature">
           <span class="lp-feature-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" focusable="false">
@@ -151,12 +144,9 @@
   <!-- Aperçu produit -->
   <section class="lp-section" id="apercu" aria-labelledby="lp-preview-title">
     <header class="lp-section-head">
-      <p class="lp-eyebrow">Aperçu</p>
-      <h2 id="lp-preview-title">Deux façons de trouver le bon prix</h2>
-      <p class="lp-section-lead">
-        Le même formulaire, deux modes : des dates précises ou une fenêtre de disponibilité. Voici
-        ce que vous voyez à l’écran.
-      </p>
+      <p class="lp-eyebrow">{{ i18n.t('lp.previewEyebrow') }}</p>
+      <h2 id="lp-preview-title">{{ i18n.t('lp.previewTitle') }}</h2>
+      <p class="lp-section-lead">{{ i18n.t('lp.previewLead') }}</p>
     </header>
 
     <div class="lp-showcase">
@@ -275,12 +265,12 @@
   <!-- Comment ça marche -->
   <section class="lp-section" id="fonctionnement" aria-labelledby="lp-steps-title">
     <header class="lp-section-head">
-      <p class="lp-eyebrow">Comment ça marche</p>
-      <h2 id="lp-steps-title">Trois étapes, aucun tableur</h2>
+      <p class="lp-eyebrow">{{ i18n.t('lp.stepsEyebrow') }}</p>
+      <h2 id="lp-steps-title">{{ i18n.t('lp.stepsTitle') }}</h2>
     </header>
 
     <ol class="lp-steps">
-      @for (step of steps; track step.title; let index = $index) {
+      @for (step of steps(); track step.title; let index = $index) {
         <li class="lp-card lp-step">
           <span class="lp-step-num" aria-hidden="true">{{ index + 1 }}</span>
           <h3>{{ step.title }}</h3>
@@ -293,16 +283,13 @@
   <!-- Tarifs -->
   <section class="lp-section" id="tarifs" aria-labelledby="lp-pricing-title">
     <header class="lp-section-head">
-      <p class="lp-eyebrow">Tarifs</p>
-      <h2 id="lp-pricing-title">Gratuit aujourd’hui, transparent demain</h2>
-      <p class="lp-section-lead">
-        Rechercher et suivre vos prix ne coûte rien. Le palier Plus présente à titre indicatif ce que
-        la V3 ajoutera.
-      </p>
+      <p class="lp-eyebrow">{{ i18n.t('lp.pricingEyebrow') }}</p>
+      <h2 id="lp-pricing-title">{{ i18n.t('lp.pricingTitle') }}</h2>
+      <p class="lp-section-lead">{{ i18n.t('lp.pricingLead') }}</p>
     </header>
 
     <ul class="lp-plans">
-      @for (plan of plans; track plan.name) {
+      @for (plan of plans(); track plan.name) {
         <li
           class="lp-card lp-plan"
           [class.lp-plan-featured]="plan.featured"
@@ -341,21 +328,21 @@
     </ul>
 
     <p class="lp-pricing-note">
-      TripMint V2 est utilisable gratuitement et sans carte bancaire : aucun paiement n’est intégré à
-      ce jour. Le palier <strong>Plus</strong> (4,99 € / mois, tarif indicatif) décrit des
-      fonctionnalités planifiées pour la V3 et n’est pas facturé.
+      {{ i18n.t('lp.pricingNotePrefix') }}
+      <strong>Plus</strong>
+      {{ i18n.t('lp.pricingNoteSuffix') }}
     </p>
   </section>
 
   <!-- FAQ -->
   <section class="lp-section" id="faq" aria-labelledby="lp-faq-title">
     <header class="lp-section-head">
-      <p class="lp-eyebrow">Questions fréquentes</p>
-      <h2 id="lp-faq-title">Ce que les voyageurs demandent</h2>
+      <p class="lp-eyebrow">{{ i18n.t('lp.faqEyebrow') }}</p>
+      <h2 id="lp-faq-title">{{ i18n.t('lp.faqTitle') }}</h2>
     </header>
 
     <div class="lp-faq">
-      @for (faq of faqs; track faq.question) {
+      @for (faq of faqs(); track faq.question) {
         <details class="lp-card lp-faq-item">
           <summary>{{ faq.question }}</summary>
           <p>{{ faq.answer }}</p>
@@ -367,22 +354,22 @@
   <!-- Appel à l'action final -->
   <section class="lp-final" aria-labelledby="lp-final-title">
     <div>
-      <h2 id="lp-final-title">Prêt à voyager au juste prix ?</h2>
-      <p>Lancez une recherche sans compte, ou créez le vôtre pour suivre vos trajets.</p>
+      <h2 id="lp-final-title">{{ i18n.t('lp.finalTitle') }}</h2>
+      <p>{{ i18n.t('lp.finalLead') }}</p>
     </div>
     <div class="lp-cta-row">
-      <a class="tm-btn tm-btn-primary lp-btn-lg" routerLink="/register">Créer un compte gratuit</a>
-      <a class="tm-btn tm-btn-secondary lp-btn-lg" routerLink="/login">Se connecter</a>
+      <a class="tm-btn tm-btn-primary lp-btn-lg" routerLink="/register">{{ i18n.t('lp.finalCta') }}</a>
+      <a class="tm-btn tm-btn-secondary lp-btn-lg" routerLink="/login">{{ i18n.t('auth.loginBtn') }}</a>
     </div>
   </section>
 
   <footer class="lp-footer">
-    <p><strong>TripMint</strong> · Optimiseur de voyages multi-critères à bas coût</p>
-    <nav aria-label="Liens de la page">
-      <a href="#fonctionnalites">Fonctionnalités</a>
-      <a href="#apercu">Aperçu</a>
-      <a href="#tarifs">Tarifs</a>
-      <a href="#faq">FAQ</a>
+    <p><strong>TripMint</strong> · {{ i18n.t('lp.footerTagline') }}</p>
+    <nav aria-label="Page links">
+      <a href="#fonctionnalites">{{ i18n.t('lp.navFeatures') }}</a>
+      <a href="#apercu">{{ i18n.t('lp.navPreview') }}</a>
+      <a href="#tarifs">{{ i18n.t('lp.navPricing') }}</a>
+      <a href="#faq">{{ i18n.t('lp.navFaq') }}</a>
     </nav>
   </footer>
 </div>

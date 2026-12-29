@@ -30,7 +30,9 @@ test.describe('Parcours P1 — Dates fixes', () => {
 
     const results = page.getByRole('region', { name: 'Résultats de recherche' });
     await expect(results).toBeVisible();
-    await expect(results.locator('.results-summary')).toContainText('CDG → LIS');
+    await expect(results.locator('.results-summary')).toContainText(
+      'Paris-CDG (CDG) → Lisbonne (LIS)',
+    );
     await expect(results.locator('.provider-badge')).toContainText('stub');
 
     const offers = results.locator('.offer-card');
@@ -56,7 +58,7 @@ test.describe('Parcours P1 — Dates fixes', () => {
 
     const outbound = dialog.locator('.slice-card').nth(0);
     await expect(outbound).toContainText('Aller');
-    await expect(outbound).toContainText('CDG → LIS');
+    await expect(outbound).toContainText('Paris-CDG (CDG) → Lisbonne (LIS)');
     await expect(outbound).toContainText('2h 25');
     await expect(outbound).toContainText('Direct');
     await expect(outbound).toContainText('Vol TM104');
@@ -66,7 +68,7 @@ test.describe('Parcours P1 — Dates fixes', () => {
 
     const inbound = dialog.locator('.slice-card').nth(1);
     await expect(inbound).toContainText('Retour');
-    await expect(inbound).toContainText('LIS → CDG');
+    await expect(inbound).toContainText('Lisbonne (LIS) → Paris-CDG (CDG)');
     await expect(inbound).toContainText('Vol TM104R');
 
     await page.getByRole('button', { name: 'Fermer le détail' }).click();
@@ -76,14 +78,14 @@ test.describe('Parcours P1 — Dates fixes', () => {
   test('affiche une erreur fournisseur 504 claire à l’écran (route sandbox timeout)', async ({
     page,
   }) => {
-    await page.goto('/search');
+    await page.goto('/search?dev=1');
 
     await page.getByRole('button', { name: 'STN → LHR (Timeout 504)' }).click();
 
     const errorState = page.locator('section.state-error[role="alert"]');
     await expect(errorState).toBeVisible();
     await expect(
-      errorState.getByRole('heading', { name: 'Impossible de récupérer les vols' }),
+      errorState.getByRole('heading', { name: 'Impossible de récupérer les offres' }),
     ).toBeVisible();
     await expect(errorState).toContainText(
       'Le fournisseur de vols a mis trop de temps à répondre (504). Veuillez réessayer.',

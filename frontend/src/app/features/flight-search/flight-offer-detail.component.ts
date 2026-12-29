@@ -1,5 +1,6 @@
-import { Component, computed, input, output } from '@angular/core';
+import { Component, computed, inject, input, output } from '@angular/core';
 import { FlightOffer } from '../../models/flight-search.model';
+import { I18nService } from '../../i18n/i18n.service';
 import {
   formatDuration,
   formatPlaceLabel,
@@ -18,6 +19,7 @@ import {
   },
 })
 export class FlightOfferDetailComponent {
+  protected readonly i18n = inject(I18nService);
   readonly offer = input.required<FlightOffer>();
   readonly closed = output<void>();
 
@@ -54,7 +56,7 @@ export class FlightOfferDetailComponent {
     if (Number.isNaN(parsed.getTime())) {
       return null;
     }
-    return new Intl.DateTimeFormat('fr-FR', {
+    return new Intl.DateTimeFormat(this.i18n.locale(), {
       hour: '2-digit',
       minute: '2-digit',
       day: 'numeric',

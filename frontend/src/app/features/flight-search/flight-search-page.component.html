@@ -1,6 +1,6 @@
-<section class="search-card" aria-label="Formulaire de recherche unifié">
+<section class="search-card" [attr.aria-label]="i18n.t('search.formAria')">
   <div class="mode-bar">
-    <div class="mode-tabs" role="tablist" aria-label="Type de dates">
+    <div class="mode-tabs" role="tablist" [attr.aria-label]="i18n.t('search.dateTypeAria')">
       <button
         type="button"
         role="tab"
@@ -10,7 +10,7 @@
         [attr.aria-selected]="searchMode() === 'fixed'"
         (click)="switchMode('fixed')"
       >
-        Dates fixes
+        {{ i18n.t('search.tabFixed') }}
       </button>
       <button
         type="button"
@@ -21,7 +21,7 @@
         [attr.aria-selected]="searchMode() === 'flexible'"
         (click)="switchMode('flexible')"
       >
-        Dates flexibles
+        {{ i18n.t('search.tabFlexible') }}
       </button>
     </div>
 
@@ -33,7 +33,7 @@
         [attr.aria-expanded]="testToolsOpen()"
         (click)="toggleTestTools()"
       >
-        ⚙ Outils de test
+        {{ i18n.t('search.testTools') }}
       </button>
     }
   </div>
@@ -41,7 +41,7 @@
   @if (testToolsOpen()) {
     <div class="test-tools-bar" aria-label="Raccourcis de test">
       <div class="city-hints" aria-label="Codes villes multi-aéroports">
-        <span class="presets-label">Multi-aéroports :</span>
+        <span class="presets-label">{{ i18n.t('search.multiAirports') }}</span>
         @for (city of cityCodeSuggestions; track city.code) {
           <button
             type="button"
@@ -54,7 +54,7 @@
         }
       </div>
       <div class="presets">
-        <span class="presets-label">Tester rapidement :</span>
+        <span class="presets-label">{{ i18n.t('search.quickTest') }}</span>
         @for (preset of presets; track preset.label) {
           <button
             type="button"
@@ -71,7 +71,7 @@
 
   @if (searchMode() === 'fixed') {
     <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
-      <div class="transport-bar" role="group" aria-label="Modes de transport et hébergement">
+      <div class="transport-bar" role="group" [attr.aria-label]="i18n.t('search.modesAria')">
         <button
           type="button"
           id="mode-flight"
@@ -80,7 +80,7 @@
           [attr.aria-pressed]="form.controls.includeFlight.value"
           (click)="toggleControl('includeFlight')"
         >
-          ✈ Avion
+          {{ i18n.t('search.modeFlight') }}
         </button>
         <button
           type="button"
@@ -90,7 +90,7 @@
           [attr.aria-pressed]="form.controls.includeTrain.value"
           (click)="toggleControl('includeTrain')"
         >
-          🚆 Train
+          {{ i18n.t('search.modeTrain') }}
         </button>
         <button
           type="button"
@@ -100,7 +100,7 @@
           [attr.aria-pressed]="form.controls.includeBus.value"
           (click)="toggleControl('includeBus')"
         >
-          🚌 Bus
+          {{ i18n.t('search.modeBus') }}
         </button>
         <button
           type="button"
@@ -110,20 +110,20 @@
           [attr.aria-pressed]="form.controls.includeStay.value"
           (click)="toggleControl('includeStay')"
         >
-          🏨 + Hébergement
+          {{ i18n.t('search.modeStay') }}
         </button>
 
         @if (form.controls.includeStay.value) {
           <div class="stay-inline">
-            <select id="stay-type" formControlName="stayType" aria-label="Type d'hébergement">
-              <option value="HOTEL">Hôtel</option>
-              <option value="APARTMENT">Appartement</option>
-              <option value="HOSTEL">Auberge</option>
+            <select id="stay-type" formControlName="stayType" [attr.aria-label]="i18n.t('search.stayTypeAria')">
+              <option value="HOTEL">{{ i18n.t('search.stayHotel') }}</option>
+              <option value="APARTMENT">{{ i18n.t('search.stayApartment') }}</option>
+              <option value="HOSTEL">{{ i18n.t('search.stayHostel') }}</option>
             </select>
-            <select id="stay-tier" formControlName="stayTier" aria-label="Gamme d'hébergement">
-              <option value="BUDGET">Économique</option>
-              <option value="STANDARD">Confort</option>
-              <option value="COMFORT">Supérieur</option>
+            <select id="stay-tier" formControlName="stayTier" [attr.aria-label]="i18n.t('search.stayTierAria')">
+              <option value="BUDGET">{{ i18n.t('search.tierBudget') }}</option>
+              <option value="STANDARD">{{ i18n.t('search.tierStandard') }}</option>
+              <option value="COMFORT">{{ i18n.t('search.tierComfort') }}</option>
             </select>
           </div>
         }
@@ -131,23 +131,23 @@
 
       @if (modeSelectionError()) {
         <p class="field-error mode-error" role="alert">
-          Sélectionnez au moins un mode de transport (Avion, Train ou Bus).
+          {{ i18n.t('search.modeError') }}
         </p>
       }
 
       <div class="route-row">
         <div class="field place-field">
-          <label for="origin">Départ</label>
+          <label for="origin">{{ i18n.t('search.origin') }}</label>
           <input
             id="origin"
             type="text"
             formControlName="origin"
-            placeholder="Paris, Lyon, gare ou code IATA"
+            [placeholder]="i18n.t('search.originPlaceholder')"
             autocomplete="off"
             (input)="onPlaceInput('origin', $any($event.target).value)"
           />
           @if (activePlaceField() === 'origin' && placeSuggestions().length > 0) {
-            <ul class="place-dropdown" role="listbox" aria-label="Suggestions de départ">
+            <ul class="place-dropdown" role="listbox" [attr.aria-label]="i18n.t('search.origin')">
               @for (place of placeSuggestions(); track place.type + place.code + place.name) {
                 <li>
                   <button type="button" (click)="selectPlace('origin', place)">
@@ -159,7 +159,7 @@
             </ul>
           }
           @if (form.controls.origin.touched && form.controls.origin.invalid && activePlaceField() !== 'origin') {
-            <small class="field-error">Sélectionnez un lieu dans la liste ou saisissez un code à 3 lettres.</small>
+            <small class="field-error">{{ i18n.t('search.placeError') }}</small>
           }
         </div>
 
@@ -168,25 +168,25 @@
             type="button"
             class="tm-btn tm-btn-secondary swap-btn"
             (click)="swapAirports()"
-            aria-label="Inverser départ et destination"
-            title="Inverser départ et destination"
+            [attr.aria-label]="i18n.t('search.swapAria')"
+            [title]="i18n.t('search.swapAria')"
           >
             ⇄
           </button>
         </div>
 
         <div class="field place-field">
-          <label for="destination">Destination</label>
+          <label for="destination">{{ i18n.t('search.destination') }}</label>
           <input
             id="destination"
             type="text"
             formControlName="destination"
-            placeholder="Lisbonne, Londres, Rome..."
+            [placeholder]="i18n.t('search.destPlaceholder')"
             autocomplete="off"
             (input)="onPlaceInput('destination', $any($event.target).value)"
           />
           @if (activePlaceField() === 'destination' && placeSuggestions().length > 0) {
-            <ul class="place-dropdown" role="listbox" aria-label="Suggestions de destination">
+            <ul class="place-dropdown" role="listbox" [attr.aria-label]="i18n.t('search.destination')">
               @for (place of placeSuggestions(); track place.type + place.code + place.name) {
                 <li>
                   <button type="button" (click)="selectPlace('destination', place)">
@@ -198,10 +198,10 @@
             </ul>
           }
           @if (form.controls.destination.touched && form.controls.destination.invalid && activePlaceField() !== 'destination') {
-            <small class="field-error">Sélectionnez un lieu dans la liste ou saisissez un code à 3 lettres.</small>
+            <small class="field-error">{{ i18n.t('search.placeError') }}</small>
           }
           @if (form.hasError('sameAirport') && (form.controls.destination.touched || form.controls.origin.touched)) {
-            <small class="field-error">La destination doit être différente du départ.</small>
+            <small class="field-error">{{ i18n.t('search.samePlaceError') }}</small>
           }
         </div>
       </div>
@@ -209,17 +209,17 @@
       <div class="form-grid">
         @if (isMultimodal()) {
           <div class="field place-field">
-            <label for="alternativeOrigins">Autres départs</label>
+            <label for="alternativeOrigins">{{ i18n.t('search.altOrigins') }}</label>
             <input
               id="alternativeOrigins"
               type="text"
               formControlName="alternativeOrigins"
-              placeholder="ex. GVA, MRS"
+              [placeholder]="i18n.t('search.altOriginsPlaceholder')"
               autocomplete="off"
               (input)="onPlaceInput('altOrigin', $any($event.target).value)"
             />
             @if (activePlaceField() === 'altOrigin' && placeSuggestions().length > 0) {
-              <ul class="place-dropdown" role="listbox" aria-label="Suggestions de départs alternatifs">
+              <ul class="place-dropdown" role="listbox" [attr.aria-label]="i18n.t('search.altOrigins')">
                 @for (place of placeSuggestions(); track place.type + place.code + place.name) {
                   <li>
                     <button type="button" (click)="selectPlace('altOrigin', place)">
@@ -234,18 +234,18 @@
         }
 
         <div class="field">
-          <label for="departureDate">Date aller</label>
+          <label for="departureDate">{{ i18n.t('search.departureDate') }}</label>
           <input id="departureDate" type="date" formControlName="departureDate" [min]="minDate" />
           @if (form.controls.departureDate.touched && form.controls.departureDate.hasError('required')) {
-            <small class="field-error">Date aller obligatoire.</small>
+            <small class="field-error">{{ i18n.t('search.departureRequired') }}</small>
           }
           @if (form.hasError('departureInPast') && form.controls.departureDate.touched) {
-            <small class="field-error">La date aller ne peut pas être dans le passé.</small>
+            <small class="field-error">{{ i18n.t('search.departurePast') }}</small>
           }
         </div>
 
         <div class="field">
-          <label for="returnDate">Date retour</label>
+          <label for="returnDate">{{ i18n.t('search.returnDate') }}</label>
           <input
             id="returnDate"
             type="date"
@@ -253,45 +253,45 @@
             [min]="form.controls.departureDate.value || minDate"
           />
           @if (form.hasError('returnBeforeDeparture') && form.controls.returnDate.touched) {
-            <small class="field-error">Le retour doit être postérieur ou égal à l'aller.</small>
+            <small class="field-error">{{ i18n.t('search.returnBeforeDep') }}</small>
           }
         </div>
 
         <div class="field">
-          <label for="passengers">Passagers</label>
+          <label for="passengers">{{ i18n.t('search.passengers') }}</label>
           <input id="passengers" type="number" formControlName="passengers" min="1" max="9" />
           @if (form.controls.passengers.touched && form.controls.passengers.invalid) {
-            <small class="field-error">Entre 1 et 9 passagers.</small>
+            <small class="field-error">{{ i18n.t('search.passengersError') }}</small>
           }
         </div>
 
         <div class="field">
-          <label for="maxBudget">Budget max (€)</label>
+          <label for="maxBudget">{{ i18n.t('search.maxBudget') }}</label>
           <input
             id="maxBudget"
             type="number"
             formControlName="maxBudget"
             min="1"
             step="1"
-            placeholder="Optionnel"
+            [placeholder]="i18n.t('common.optional')"
           />
           @if (form.controls.maxBudget.touched && form.controls.maxBudget.invalid) {
-            <small class="field-error">Le budget doit être strictement positif.</small>
+            <small class="field-error">{{ i18n.t('search.budgetError') }}</small>
           }
         </div>
 
         @if (isMultimodal()) {
           <div class="field">
-            <label for="sortBy">Tri / Score</label>
+            <label for="sortBy">{{ i18n.t('search.sortBy') }}</label>
             <select id="sortBy" formControlName="sortBy">
-              <option value="BALANCED">Équilibré (50/30/20)</option>
-              <option value="CHEAPEST">Moins cher</option>
-              <option value="FASTEST">Plus rapide</option>
+              <option value="BALANCED">{{ i18n.t('search.sortBalanced') }}</option>
+              <option value="CHEAPEST">{{ i18n.t('search.sortCheapest') }}</option>
+              <option value="FASTEST">{{ i18n.t('search.sortFastest') }}</option>
             </select>
           </div>
         } @else {
           <div class="field">
-            <label for="cabinClass">Cabine</label>
+            <label for="cabinClass">{{ i18n.t('search.cabin') }}</label>
             <select id="cabinClass" formControlName="cabinClass">
               @for (option of cabinOptions; track option.value) {
                 <option [value]="option.value">{{ option.label }}</option>
@@ -300,12 +300,12 @@
           </div>
 
           <div class="field">
-            <label for="maxStops">Escales max</label>
+            <label for="maxStops">{{ i18n.t('search.maxStops') }}</label>
             <select id="maxStops" formControlName="maxStops">
-              <option [ngValue]="null">Indifférent</option>
-              <option [ngValue]="0">Vol direct uniquement</option>
-              <option [ngValue]="1">1 escale max</option>
-              <option [ngValue]="2">2 escales max</option>
+              <option [ngValue]="null">{{ i18n.t('search.stopsAny') }}</option>
+              <option [ngValue]="0">{{ i18n.t('search.stopsDirectOnly') }}</option>
+              <option [ngValue]="1">{{ i18n.t('search.stopsOneMax') }}</option>
+              <option [ngValue]="2">{{ i18n.t('search.stopsTwoMax') }}</option>
             </select>
           </div>
         }
@@ -314,11 +314,11 @@
       <div class="form-footer">
         <button type="submit" class="tm-btn tm-btn-primary submit-btn" [disabled]="status() === 'loading'">
           @if (status() === 'loading') {
-            Recherche en cours...
+            {{ i18n.t('search.submitLoading') }}
           } @else if (isMultimodal()) {
-            Comparer les options
+            {{ i18n.t('search.submitCompare') }}
           } @else {
-            Rechercher des vols
+            {{ i18n.t('search.submitFlights') }}
           }
         </button>
       </div>
@@ -326,22 +326,22 @@
   } @else {
     <form [formGroup]="flexibleForm" (ngSubmit)="onSubmit()" novalidate>
       <div class="transport-bar">
-        <span class="flex-hint-pill">✈ Dates flexibles : avion uniquement (jusqu'à {{ maxFlexibleSlots }} créneaux)</span>
+        <span class="flex-hint-pill">{{ i18n.t('search.flexHint', { max: maxFlexibleSlots }) }}</span>
       </div>
 
       <div class="route-row">
         <div class="field place-field">
-          <label for="flex-origin">Départ</label>
+          <label for="flex-origin">{{ i18n.t('search.origin') }}</label>
           <input
             id="flex-origin"
             type="text"
             formControlName="origin"
-            placeholder="Paris, CDG, Orly..."
+            [placeholder]="i18n.t('search.flexOriginPlaceholder')"
             autocomplete="off"
             (input)="onPlaceInput('flexOrigin', $any($event.target).value)"
           />
           @if (activePlaceField() === 'flexOrigin' && placeSuggestions().length > 0) {
-            <ul class="place-dropdown" role="listbox" aria-label="Suggestions de départ">
+            <ul class="place-dropdown" role="listbox" [attr.aria-label]="i18n.t('search.origin')">
               @for (place of placeSuggestions(); track place.type + place.code + place.name) {
                 <li>
                   <button type="button" (click)="selectPlace('flexOrigin', place)">
@@ -353,7 +353,7 @@
             </ul>
           }
           @if (flexibleForm.controls.origin.touched && flexibleForm.controls.origin.invalid && activePlaceField() !== 'flexOrigin') {
-            <small class="field-error">Sélectionnez un lieu dans la liste ou saisissez un code à 3 lettres.</small>
+            <small class="field-error">{{ i18n.t('search.placeError') }}</small>
           }
         </div>
 
@@ -362,25 +362,25 @@
             type="button"
             class="tm-btn tm-btn-secondary swap-btn"
             (click)="swapAirports()"
-            aria-label="Inverser départ et destination"
-            title="Inverser départ et destination"
+            [attr.aria-label]="i18n.t('search.swapAria')"
+            [title]="i18n.t('search.swapAria')"
           >
             ⇄
           </button>
         </div>
 
         <div class="field place-field">
-          <label for="flex-destination">Destination</label>
+          <label for="flex-destination">{{ i18n.t('search.destination') }}</label>
           <input
             id="flex-destination"
             type="text"
             formControlName="destination"
-            placeholder="Lisbonne, Dubaï..."
+            [placeholder]="i18n.t('search.flexDestPlaceholder')"
             autocomplete="off"
             (input)="onPlaceInput('flexDestination', $any($event.target).value)"
           />
           @if (activePlaceField() === 'flexDestination' && placeSuggestions().length > 0) {
-            <ul class="place-dropdown" role="listbox" aria-label="Suggestions de destination">
+            <ul class="place-dropdown" role="listbox" [attr.aria-label]="i18n.t('search.destination')">
               @for (place of placeSuggestions(); track place.type + place.code + place.name) {
                 <li>
                   <button type="button" (click)="selectPlace('flexDestination', place)">
@@ -392,28 +392,28 @@
             </ul>
           }
           @if (flexibleForm.controls.destination.touched && flexibleForm.controls.destination.invalid && activePlaceField() !== 'flexDestination') {
-            <small class="field-error">Sélectionnez un lieu dans la liste ou saisissez un code à 3 lettres.</small>
+            <small class="field-error">{{ i18n.t('search.placeError') }}</small>
           }
           @if (flexibleForm.hasError('sameAirport') && (flexibleForm.controls.destination.touched || flexibleForm.controls.origin.touched)) {
-            <small class="field-error">La destination doit être différente du départ.</small>
+            <small class="field-error">{{ i18n.t('search.samePlaceError') }}</small>
           }
         </div>
       </div>
 
       <div class="form-grid">
         <div class="field">
-          <label for="windowStartDate">Début de période</label>
+          <label for="windowStartDate">{{ i18n.t('search.windowStart') }}</label>
           <input id="windowStartDate" type="date" formControlName="windowStartDate" [min]="minDate" />
           @if (flexibleForm.controls.windowStartDate.touched && flexibleForm.controls.windowStartDate.hasError('required')) {
-            <small class="field-error">Date de début obligatoire.</small>
+            <small class="field-error">{{ i18n.t('search.windowStartRequired') }}</small>
           }
           @if (flexibleForm.hasError('windowStartInPast') && flexibleForm.controls.windowStartDate.touched) {
-            <small class="field-error">La date de début ne peut pas être dans le passé.</small>
+            <small class="field-error">{{ i18n.t('search.windowStartPast') }}</small>
           }
         </div>
 
         <div class="field">
-          <label for="windowEndDate">Fin de période</label>
+          <label for="windowEndDate">{{ i18n.t('search.windowEnd') }}</label>
           <input
             id="windowEndDate"
             type="date"
@@ -421,51 +421,51 @@
             [min]="flexibleForm.controls.windowStartDate.value || minDate"
           />
           @if (flexibleForm.hasError('windowEndBeforeStart') && flexibleForm.controls.windowEndDate.touched) {
-            <small class="field-error">La fin de période doit être postérieure ou égale au début.</small>
+            <small class="field-error">{{ i18n.t('search.windowEndBeforeStart') }}</small>
           }
           @if (flexibleForm.hasError('tooManySlots')) {
             <small class="field-error">
-              Maximum {{ maxFlexibleSlots }} créneaux autorisés ; réduisez votre fenêtre de dates.
+              {{ i18n.t('search.tooManySlots', { max: maxFlexibleSlots }) }}
             </small>
           }
         </div>
 
         <div class="field">
-          <label for="stayDurationDays">Durée (jours)</label>
+          <label for="stayDurationDays">{{ i18n.t('search.stayDuration') }}</label>
           <input
             id="stayDurationDays"
             type="number"
             formControlName="stayDurationDays"
             min="1"
             max="30"
-            placeholder="Vide = aller simple"
+            [placeholder]="i18n.t('search.stayDurationPlaceholder')"
           />
           @if (flexibleForm.controls.stayDurationDays.touched && flexibleForm.controls.stayDurationDays.invalid) {
-            <small class="field-error">Entre 1 et 30 jours (ou vide pour un aller simple).</small>
+            <small class="field-error">{{ i18n.t('search.stayDurationError') }}</small>
           }
           @if (flexibleForm.hasError('stayExceedsWindow')) {
-            <small class="field-error">La durée du séjour dépasse la période choisie (retour inclus).</small>
+            <small class="field-error">{{ i18n.t('search.stayExceedsWindow') }}</small>
           }
         </div>
 
         <div class="field">
-          <label for="flex-passengers">Passagers</label>
+          <label for="flex-passengers">{{ i18n.t('search.passengers') }}</label>
           <input id="flex-passengers" type="number" formControlName="passengers" min="1" max="9" />
           @if (flexibleForm.controls.passengers.touched && flexibleForm.controls.passengers.invalid) {
-            <small class="field-error">Entre 1 et 9 passagers.</small>
+            <small class="field-error">{{ i18n.t('search.passengersError') }}</small>
           }
         </div>
 
         <div class="field">
-          <label for="flex-maxBudget">Budget max (€)</label>
-          <input id="flex-maxBudget" type="number" formControlName="maxBudget" min="1" step="1" placeholder="Optionnel" />
+          <label for="flex-maxBudget">{{ i18n.t('search.maxBudget') }}</label>
+          <input id="flex-maxBudget" type="number" formControlName="maxBudget" min="1" step="1" [placeholder]="i18n.t('common.optional')" />
           @if (flexibleForm.controls.maxBudget.touched && flexibleForm.controls.maxBudget.invalid) {
-            <small class="field-error">Le budget doit être strictement positif.</small>
+            <small class="field-error">{{ i18n.t('search.budgetError') }}</small>
           }
         </div>
 
         <div class="field">
-          <label for="flex-cabinClass">Cabine</label>
+          <label for="flex-cabinClass">{{ i18n.t('search.cabin') }}</label>
           <select id="flex-cabinClass" formControlName="cabinClass">
             @for (option of cabinOptions; track option.value) {
               <option [value]="option.value">{{ option.label }}</option>
@@ -474,12 +474,12 @@
         </div>
 
         <div class="field">
-          <label for="flex-maxStops">Escales max</label>
+          <label for="flex-maxStops">{{ i18n.t('search.maxStops') }}</label>
           <select id="flex-maxStops" formControlName="maxStops">
-            <option [ngValue]="null">Indifférent</option>
-            <option [ngValue]="0">Vol direct uniquement</option>
-            <option [ngValue]="1">1 escale max</option>
-            <option [ngValue]="2">2 escales max</option>
+            <option [ngValue]="null">{{ i18n.t('search.stopsAny') }}</option>
+            <option [ngValue]="0">{{ i18n.t('search.stopsDirectOnly') }}</option>
+            <option [ngValue]="1">{{ i18n.t('search.stopsOneMax') }}</option>
+            <option [ngValue]="2">{{ i18n.t('search.stopsTwoMax') }}</option>
           </select>
         </div>
       </div>
@@ -493,28 +493,28 @@
           @if (preview.count >= 1 && preview.count <= maxFlexibleSlots) {
             <span>
               <strong>{{ preview.count }}</strong>
-              {{ preview.count > 1 ? 'créneaux à explorer' : 'créneau à explorer' }}
-              (max {{ maxFlexibleSlots }}) :
+              {{ preview.count > 1 ? i18n.t('search.slotExploreMany') : i18n.t('search.slotExploreOne') }}
+              (max {{ maxFlexibleSlots }}):
               @if (preview.firstReturn) {
-                du <strong>{{ formatShortDate(preview.firstDeparture) }} → {{ formatShortDate(preview.firstReturn) }}</strong>
+                <strong>{{ formatShortDate(preview.firstDeparture, i18n.locale()) }} → {{ formatShortDate(preview.firstReturn, i18n.locale()) }}</strong>
                 @if (preview.count > 1 && preview.lastReturn) {
-                  au <strong>{{ formatShortDate(preview.lastDeparture) }} → {{ formatShortDate(preview.lastReturn) }}</strong>
+                  – <strong>{{ formatShortDate(preview.lastDeparture, i18n.locale()) }} → {{ formatShortDate(preview.lastReturn, i18n.locale()) }}</strong>
                 }
               } @else {
-                départs du <strong>{{ formatShortDate(preview.firstDeparture) }}</strong>
+                <strong>{{ formatShortDate(preview.firstDeparture, i18n.locale()) }}</strong>
                 @if (preview.count > 1) {
-                  au <strong>{{ formatShortDate(preview.lastDeparture) }}</strong>
+                  – <strong>{{ formatShortDate(preview.lastDeparture, i18n.locale()) }}</strong>
                 }
-                (aller simple)
+                ({{ i18n.t('common.oneWayLower') }})
               }
             </span>
           } @else if (preview.count > maxFlexibleSlots) {
             <span>
-              <strong>{{ preview.count }} créneaux</strong> calculés : limite fixée à {{ maxFlexibleSlots }} créneaux maximum.
+              {{ i18n.t('search.slotMaxExceeded', { count: preview.count, max: maxFlexibleSlots }) }}
             </span>
           } @else {
             <span>
-              Aucun créneau ne tient dans cette période avec cette durée de séjour (le retour doit être inclus avant la fin de période).
+              {{ i18n.t('search.slotNoneInWindow') }}
             </span>
           }
         </div>
@@ -527,9 +527,9 @@
           [disabled]="status() === 'loading' || flexibleForm.hasError('tooManySlots') || flexibleForm.hasError('stayExceedsWindow')"
         >
           @if (status() === 'loading') {
-            Exploration en cours...
+            {{ i18n.t('search.flexSubmitLoading') }}
           } @else {
-            Explorer les créneaux
+            {{ i18n.t('search.flexSubmit') }}
           }
         </button>
       </div>
@@ -541,21 +541,14 @@
   @case ('idle') {
     <section class="tm-state-card state-idle">
       @if (searchMode() === 'flexible') {
-        <h2>Explorez les meilleurs départs sur votre période</h2>
-        <p>
-          Indiquez votre période de disponibilité (retour inclus), votre durée de séjour et votre budget plafond :
-          TripMint compare jusqu'à {{ maxFlexibleSlots }} créneaux et met en avant les départs les plus économiques.
-        </p>
+        <h2>{{ i18n.t('search.idleFlexTitle') }}</h2>
+        <p>{{ i18n.t('search.idleFlexText', { max: maxFlexibleSlots }) }}</p>
       } @else if (isMultimodal()) {
-        <h2>Comparez avion, train, bus et hébergement sous un seul budget</h2>
-        <p>
-          Activez vos modes de transport ci-dessus et comparez le coût global, la durée et le score pondéré en un clic.
-        </p>
+        <h2>{{ i18n.t('search.idleMultiTitle') }}</h2>
+        <p>{{ i18n.t('search.idleMultiText') }}</p>
       } @else {
-        <h2>Comparez vos vols en un clic</h2>
-        <p>
-          Saisissez votre trajet ou activez Train, Bus et Hébergement ci-dessus pour comparer le budget global.
-        </p>
+        <h2>{{ i18n.t('search.idleFlightTitle') }}</h2>
+        <p>{{ i18n.t('search.idleFlightText') }}</p>
       }
     </section>
   }
@@ -565,20 +558,19 @@
       <div class="tm-spinner" aria-hidden="true"></div>
       @if (searchMode() === 'flexible' && loadingSlotCount() > 0) {
         <p>
-          Exploration de {{ loadingSlotCount() }}
-          {{ loadingSlotCount() > 1 ? 'créneaux' : 'créneau' }} en cours...
+          {{ i18n.t('search.loadingFlex', { count: loadingSlotCount(), unit: loadingSlotCount() > 1 ? i18n.t('search.slotMany') : i18n.t('search.slotOne') }) }}
         </p>
       } @else if (isMultimodal()) {
-        <p>Comparaison des modes de transport et de l'hébergement en cours...</p>
+        <p>{{ i18n.t('search.loadingMulti') }}</p>
       } @else {
-        <p>Recherche des meilleures offres en cours...</p>
+        <p>{{ i18n.t('search.loadingFlights') }}</p>
       }
     </section>
   }
 
   @case ('error') {
     <section class="tm-state-card state-error" role="alert">
-      <h2>Impossible de récupérer les offres</h2>
+      <h2>{{ i18n.t('search.errorTitle') }}</h2>
       <p>{{ errorMessage() }}</p>
       @if (apiFieldErrorEntries().length > 0) {
         <ul class="api-errors">
@@ -588,7 +580,7 @@
         </ul>
       }
       <button type="button" class="tm-btn tm-btn-secondary" (click)="onSubmit()">
-        Réessayer
+        {{ i18n.t('common.retry') }}
       </button>
     </section>
   }
@@ -609,22 +601,19 @@
         @if (res.offers.length === 0) {
           @if (isFilteredOutByBudget()) {
             <section class="tm-state-card state-budget">
-              <h2>Aucun vol sous votre budget de {{ formatPrice(res.meta.maxBudget ?? 0, res.meta.currency) }}</h2>
+              <h2>{{ i18n.t('search.budgetNoneTitle', { budget: formatPrice(res.meta.maxBudget ?? 0, res.meta.currency, i18n.locale()) }) }}</h2>
               <p>
-                <strong>{{ res.meta.filteredOutByBudget }}</strong>
-                {{ res.meta.filteredOutByBudget > 1 ? 'vols existent' : 'vol existe' }} sur ce trajet dès
-                <strong>{{ formatPrice(res.meta.cheapestAvailablePrice ?? 0, res.meta.currency) }}</strong>.
+                {{ i18n.t('search.budgetExistsText', { count: res.meta.filteredOutByBudget, verb: res.meta.filteredOutByBudget > 1 ? i18n.t('search.budgetVerbMany') : i18n.t('search.budgetVerbOne'), price: formatPrice(res.meta.cheapestAvailablePrice ?? 0, res.meta.currency, i18n.locale()) }) }}
               </p>
               <button type="button" class="tm-btn tm-btn-primary" (click)="raiseBudgetToCheapest()">
-                Ajuster mon budget à {{ formatPrice(res.meta.cheapestAvailablePrice ?? 0, res.meta.currency) }}
+                {{ i18n.t('search.adjustBudget', { price: formatPrice(res.meta.cheapestAvailablePrice ?? 0, res.meta.currency, i18n.locale()) }) }}
               </button>
             </section>
           } @else {
             <section class="tm-state-card state-empty">
-              <h2>Aucun vol trouvé</h2>
+              <h2>{{ i18n.t('search.emptyTitle') }}</h2>
               <p>
-                Aucune offre n'est disponible pour <strong>{{ res.meta.origin }} → {{ res.meta.destination }}</strong>
-                aux dates sélectionnées. Essayez d'autres dates ou un code ville (ex. PAR).
+                {{ i18n.t('search.emptyText', { origin: res.meta.origin, dest: res.meta.destination }) }}
               </p>
             </section>
           }
@@ -633,13 +622,13 @@
             <div class="results-summary">
               <div>
                 <strong>{{ res.meta.totalReturned }}</strong>
-                {{ res.meta.totalReturned > 1 ? 'offres trouvées' : 'offre trouvée' }}
-                pour <strong>{{ formatPlaceLabel(res.meta.origin) }} → {{ formatPlaceLabel(res.meta.destination) }}</strong>
+                {{ res.meta.totalReturned > 1 ? i18n.t('search.offersFoundMany') : i18n.t('search.offersFoundOne') }}
+                {{ i18n.isEnglish() ? 'for' : 'pour' }} <strong>{{ formatPlaceLabel(res.meta.origin, i18n.locale()) }} → {{ formatPlaceLabel(res.meta.destination, i18n.locale()) }}</strong>
                 @if (res.meta.filteredOutByBudget > 0) {
-                  <span class="muted">({{ res.meta.filteredOutByBudget }} masquées au-dessus du budget)</span>
+                  <span class="muted">{{ i18n.t('search.hiddenOverBudget', { count: res.meta.filteredOutByBudget }) }}</span>
                 }
               </div>
-              <span class="provider-badge">Source : {{ res.meta.provider }}</span>
+              <span class="provider-badge">{{ i18n.t('common.source') }} {{ res.meta.provider }}</span>
             </div>
 
             @if (priceTrend(); as trend) {
@@ -655,24 +644,24 @@
                         <span class="airline-code">{{ offer.airlineCode }}</span>
                         <span class="airline-name">{{ offer.airlineName }}</span>
                         @if (isNearbyFlightDate(offer, res.meta.departureDate)) {
-                          <span class="stops">Date approchante</span>
+                          <span class="stops">{{ i18n.t('common.nearbyDate') }}</span>
                         }
                       </div>
 
                       <div class="slices">
                         @for (slice of offer.slices; track $index) {
                           <div class="slice-row">
-                            <span class="dir">{{ slice.direction === 'OUTBOUND' ? 'Aller' : 'Retour' }}</span>
+                            <span class="dir">{{ slice.direction === 'OUTBOUND' ? i18n.t('common.outbound') : i18n.t('common.return') }}</span>
                             <span class="hours">
-                              <strong>{{ formatTime(slice.departureAt) }}</strong> {{ formatPlaceLabel(slice.origin) }}
+                              <strong>{{ formatTime(slice.departureAt) }}</strong> {{ formatPlaceLabel(slice.origin, i18n.locale()) }}
                               →
-                              <strong>{{ formatTime(slice.arrivalAt) }}</strong> {{ formatPlaceLabel(slice.destination) }}
+                              <strong>{{ formatTime(slice.arrivalAt) }}</strong> {{ formatPlaceLabel(slice.destination, i18n.locale()) }}
                             </span>
                             <span class="meta">
-                              {{ formatShortDate(slice.departureAt) }} · {{ formatDuration(slice.durationMinutes) }}
+                              {{ formatShortDate(slice.departureAt, i18n.locale()) }} · {{ formatDuration(slice.durationMinutes) }}
                             </span>
                             <span class="stops" [class.direct]="slice.stops === 0">
-                              {{ stopsLabel(slice.stops) }}
+                              {{ stopsLabel(slice.stops, i18n.locale()) }}
                             </span>
                           </div>
                         }
@@ -680,13 +669,13 @@
                     </div>
 
                     <div class="offer-price-col">
-                      <strong class="price">{{ formatPrice(offer.totalAmount, offer.currency) }}</strong>
+                      <strong class="price">{{ formatPrice(offer.totalAmount, offer.currency, i18n.locale()) }}</strong>
                       <button
                         type="button"
                         class="tm-btn tm-btn-secondary detail-btn"
                         (click)="$event.stopPropagation(); openOfferDetail(offer)"
                       >
-                        Voir le détail
+                        {{ i18n.t('common.viewDetail') }}
                       </button>
                     </div>
                   </article>
@@ -695,18 +684,17 @@
             </ul>
 
             @if (totalPages() > 1) {
-              <nav class="tm-pagination" aria-label="Pagination des offres de vols">
+              <nav class="tm-pagination" aria-label="Pagination">
                 <button
                   type="button"
                   class="tm-btn tm-btn-secondary"
                   [disabled]="currentPage() === 1"
                   (click)="goToPage(currentPage() - 1)"
                 >
-                  ← Précédent
+                  {{ i18n.t('common.previous') }}
                 </button>
                 <span class="tm-pagination-info">
-                  Page <strong>{{ currentPage() }}</strong> sur {{ totalPages() }}
-                  ({{ res.offers.length }} offres)
+                  {{ i18n.t('common.pageOf', { page: currentPage(), total: totalPages(), count: res.offers.length, unit: i18n.t('common.offers') }) }}
                 </span>
                 <button
                   type="button"
@@ -714,7 +702,7 @@
                   [disabled]="currentPage() === totalPages()"
                   (click)="goToPage(currentPage() + 1)"
                 >
-                  Suivant →
+                  {{ i18n.t('common.next') }}
                 </button>
               </nav>
             }
@@ -725,34 +713,29 @@
       @if (flexibleResponse(); as flexRes) {
         @if (flexRes.meta.failedSlots > 0) {
           <div class="tm-warning-banner partial-warning" role="status">
-            ⚠️ {{ flexRes.meta.failedSlots }}
-            {{ flexRes.meta.failedSlots > 1 ? "créneaux n'ont pas pu être interrogés" : "créneau n'a pas pu être interrogé" }}
-            suite à une indisponibilité temporaire du fournisseur. Les autres créneaux restent disponibles.
+            {{ i18n.t('search.flexPartialWarning', { count: flexRes.meta.failedSlots, text: flexRes.meta.failedSlots > 1 ? i18n.t('search.flexPartialMany') : i18n.t('search.flexPartialOne') }) }}
           </div>
         }
 
         @if (flexRes.slots.length === 0) {
           @if (isFilteredOutByBudget()) {
             <section class="tm-state-card state-budget">
-              <h2>Aucun créneau sous votre budget de {{ formatPrice(flexRes.meta.maxBudget ?? 0, flexRes.meta.currency) }}</h2>
+              <h2>{{ i18n.t('search.flexBudgetNoneTitle', { budget: formatPrice(flexRes.meta.maxBudget ?? 0, flexRes.meta.currency, i18n.locale()) }) }}</h2>
               <p>
-                <strong>{{ flexRes.meta.filteredOutByBudget }}</strong>
-                {{ flexRes.meta.filteredOutByBudget > 1 ? 'créneaux existent' : 'créneau existe' }} dès
-                <strong>{{ formatPrice(flexRes.meta.cheapestAvailablePrice ?? 0, flexRes.meta.currency) }}</strong>
+                {{ i18n.t('search.flexBudgetExistsText', { count: flexRes.meta.filteredOutByBudget, verb: flexRes.meta.filteredOutByBudget > 1 ? i18n.t('search.flexBudgetVerbMany') : i18n.t('search.flexBudgetVerbOne'), price: formatPrice(flexRes.meta.cheapestAvailablePrice ?? 0, flexRes.meta.currency, i18n.locale()) }) }}
                 @if (flexRes.meta.cheapestAvailableDepartureDate) {
-                  (départ le <strong>{{ formatShortDate(flexRes.meta.cheapestAvailableDepartureDate) }}</strong>)
+                  (<strong>{{ formatShortDate(flexRes.meta.cheapestAvailableDepartureDate, i18n.locale()) }}</strong>)
                 }.
               </p>
               <button type="button" class="tm-btn tm-btn-primary" (click)="raiseBudgetToCheapest()">
-                Ajuster mon budget à {{ formatPrice(flexRes.meta.cheapestAvailablePrice ?? 0, flexRes.meta.currency) }}
+                {{ i18n.t('search.adjustBudget', { price: formatPrice(flexRes.meta.cheapestAvailablePrice ?? 0, flexRes.meta.currency, i18n.locale()) }) }}
               </button>
             </section>
           } @else {
             <section class="tm-state-card state-empty">
-              <h2>Aucun vol trouvé sur cette période</h2>
+              <h2>{{ i18n.t('search.flexEmptyTitle') }}</h2>
               <p>
-                Aucune offre n'est disponible pour <strong>{{ flexRes.meta.origin }} → {{ flexRes.meta.destination }}</strong>
-                entre le {{ formatShortDate(flexRes.meta.windowStartDate) }} et le {{ formatShortDate(flexRes.meta.windowEndDate) }}.
+                {{ i18n.t('search.flexEmptyText', { origin: flexRes.meta.origin, dest: flexRes.meta.destination, start: formatShortDate(flexRes.meta.windowStartDate, i18n.locale()), end: formatShortDate(flexRes.meta.windowEndDate, i18n.locale()) }) }}
               </p>
             </section>
           }
@@ -761,18 +744,18 @@
             <div class="results-summary">
               <div>
                 <strong>{{ flexRes.meta.returnedSlots }}</strong>
-                {{ flexRes.meta.returnedSlots > 1 ? 'créneaux retenus' : 'créneau retenu' }}
-                sur {{ flexRes.meta.evaluatedSlots }} explorés pour
-                <strong>{{ formatPlaceLabel(flexRes.meta.origin) }} → {{ formatPlaceLabel(flexRes.meta.destination) }}</strong>
+                {{ flexRes.meta.returnedSlots > 1 ? i18n.t('search.slotsKeptMany') : i18n.t('search.slotsKeptOne') }}
+                {{ i18n.t('search.slotsExplored', { count: flexRes.meta.evaluatedSlots }) }}
+                <strong>{{ formatPlaceLabel(flexRes.meta.origin, i18n.locale()) }} → {{ formatPlaceLabel(flexRes.meta.destination, i18n.locale()) }}</strong>
                 @if (flexRes.meta.filteredOutByBudget > 0) {
-                  <span class="muted">({{ flexRes.meta.filteredOutByBudget }} masqués au-dessus du budget)</span>
+                  <span class="muted">{{ i18n.t('search.hiddenOverBudget', { count: flexRes.meta.filteredOutByBudget }) }}</span>
                 }
               </div>
               <div class="summary-badges">
                 @if (flexRes.meta.cacheHits > 0) {
-                  <span class="cache-badge">{{ flexRes.meta.cacheHits }} depuis le cache</span>
+                  <span class="cache-badge">{{ i18n.t('search.cacheHits', { count: flexRes.meta.cacheHits }) }}</span>
                 }
-                <span class="provider-badge">Source : {{ flexRes.meta.provider }}</span>
+                <span class="provider-badge">{{ i18n.t('common.source') }} {{ flexRes.meta.provider }}</span>
               </div>
             </div>
 
@@ -787,22 +770,22 @@
                     <div class="offer-main">
                       <div class="slot-header">
                         @if (idx === 0) {
-                          <span class="best-price-badge">Meilleur prix</span>
+                          <span class="best-price-badge">{{ i18n.t('search.bestPriceBadge') }}</span>
                         }
                         <strong class="slot-dates">
-                          {{ formatShortDate(slot.departureDate) }}
+                          {{ formatShortDate(slot.departureDate, i18n.locale()) }}
                           @if (slot.returnDate) {
-                            → {{ formatShortDate(slot.returnDate) }}
+                            → {{ formatShortDate(slot.returnDate, i18n.locale()) }}
                             @if (flexRes.meta.stayDurationDays) {
-                              <span class="muted">· {{ flexRes.meta.stayDurationDays }} jours</span>
+                              <span class="muted">· {{ flexRes.meta.stayDurationDays }} {{ i18n.t('common.days') }}</span>
                             }
                           } @else {
-                            <span class="muted">· Aller simple</span>
+                            <span class="muted">· {{ i18n.t('common.oneWay') }}</span>
                           }
                         </strong>
                         @if (slot.bestOffer.slices[0]; as outbound) {
                           <span class="airport-pill">
-                            {{ formatPlaceLabel(outbound.origin) }} → {{ formatPlaceLabel(outbound.destination) }}
+                            {{ formatPlaceLabel(outbound.origin, i18n.locale()) }} → {{ formatPlaceLabel(outbound.destination, i18n.locale()) }}
                           </span>
                         }
                       </div>
@@ -810,21 +793,21 @@
                       <div class="slot-meta-row">
                         <span class="airline-code">{{ slot.bestOffer.airlineCode }}</span>
                         <span class="airline-name">{{ slot.bestOffer.airlineName }}</span>
-                        <span class="meta">Durée totale : {{ formatDuration(totalDurationMinutes(slot.bestOffer)) }}</span>
+                        <span class="meta">{{ i18n.t('search.totalDuration', { duration: formatDuration(totalDurationMinutes(slot.bestOffer)) }) }}</span>
                         <span class="stops" [class.direct]="maxStopsInOffer(slot.bestOffer) === 0">
-                          {{ stopsLabel(maxStopsInOffer(slot.bestOffer)) }}
+                          {{ stopsLabel(maxStopsInOffer(slot.bestOffer), i18n.locale()) }}
                         </span>
                       </div>
                     </div>
 
                     <div class="offer-price-col">
-                      <strong class="price">{{ formatPrice(slot.bestOffer.totalAmount, slot.bestOffer.currency) }}</strong>
+                      <strong class="price">{{ formatPrice(slot.bestOffer.totalAmount, slot.bestOffer.currency, i18n.locale()) }}</strong>
                       @if (slot.budgetDelta !== null) {
                         <span class="savings-badge">
                           @if (slot.budgetDelta === 0) {
-                            Budget exact
+                            {{ i18n.t('search.exactBudget') }}
                           } @else {
-                            −{{ formatPrice(-slot.budgetDelta, slot.bestOffer.currency) }} sous budget
+                            {{ i18n.t('search.underBudget', { amount: formatPrice(-slot.budgetDelta, slot.bestOffer.currency, i18n.locale()) }) }}
                           }
                         </span>
                       }
@@ -834,7 +817,7 @@
                           class="tm-btn tm-btn-secondary detail-btn"
                           (click)="$event.stopPropagation(); openOfferDetail(slot.bestOffer)"
                         >
-                          Voir le détail
+                          {{ i18n.t('common.viewDetail') }}
                         </button>
                         @if (slot.matchingOffersCount > 1) {
                           <button
@@ -842,7 +825,7 @@
                             class="tm-btn tm-btn-secondary all-offers-btn"
                             (click)="$event.stopPropagation(); viewAllOffersForSlot(slot)"
                           >
-                            Voir toutes les offres ({{ slot.matchingOffersCount }})
+                            {{ i18n.t('search.viewAllOffers', { count: slot.matchingOffersCount }) }}
                           </button>
                         }
                       </div>

@@ -5,6 +5,7 @@ import { ApiError } from '../../models/flight-search.model';
 import { SearchHistoryEntry } from '../../models/search-history.model';
 import { AuthService } from '../../services/auth.service';
 import { SearchHistoryService } from '../../services/search-history.service';
+import { I18nService } from '../../i18n/i18n.service';
 import {
   formatDateTime,
   formatPlaceLabel,
@@ -24,6 +25,7 @@ type LoadStatus = 'loading' | 'success' | 'error';
 export class HistoryPageComponent implements OnInit {
   private readonly searchHistoryService = inject(SearchHistoryService);
   private readonly authService = inject(AuthService);
+  protected readonly i18n = inject(I18nService);
   private readonly router = inject(Router);
 
   protected readonly status = signal<LoadStatus>('loading');

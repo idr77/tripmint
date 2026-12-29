@@ -49,15 +49,15 @@ test.describe('Extension V2.1 (US-F14 / US-T21) — Historique des recherches', 
 
     const historyCards = page.locator('.history-card');
     await expect(historyCards).toHaveCount(1);
-    await expect(historyCards.first()).toContainText('CDG → LIS');
+    await expect(historyCards.first()).toContainText('Paris-CDG (CDG) → Lisbonne (LIS)');
     await expect(historyCards.first()).toContainText('Dates fixes');
-    await expect(historyCards.first()).not.toContainText('CDG → ROM');
+    await expect(historyCards.first()).not.toContainText('Rome (ROM)');
 
     // 5. Relancer pré-remplit le formulaire de recherche.
     await historyCards.first().getByRole('button', { name: 'Relancer' }).click();
     await expect(page).toHaveURL(/\/\?mode=fixed/);
-    await expect(page.locator('#origin')).toHaveValue('CDG');
-    await expect(page.locator('#destination')).toHaveValue('LIS');
+    await expect(page.locator('#origin')).toHaveValue('Paris-CDG (CDG)');
+    await expect(page.locator('#destination')).toHaveValue('Lisbonne (LIS)');
     await expect(page.locator('#departureDate')).toHaveValue(departureDate);
     await expect(page.locator('#returnDate')).toHaveValue(returnDate);
     await expect(page.locator('#maxBudget')).toHaveValue('320');

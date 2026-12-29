@@ -1,5 +1,6 @@
-import { Component, computed, input } from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
 import { PriceTrendResponse } from '../../models/pricing.model';
+import { I18nService } from '../../i18n/i18n.service';
 import { formatPrice } from './flight-format.utils';
 
 @Component({
@@ -10,19 +11,19 @@ import { formatPrice } from './flight-format.utils';
         <span class="trend-pill">{{ verdictLabel() }}</span>
         @if (trend().verdict === 'INSUFFICIENT_DATA') {
           <span class="trend-text">
-            Historique en cours ({{ trend().sampleCount }}/3 relevés sur {{ trend().windowDays }} j)
+            {{ i18n.t('trend.historyInProgress', { count: trend().sampleCount, days: trend().windowDays }) }}
           </span>
         } @else {
           <span class="trend-text">
-            {{ formattedDelta() }} vs moyenne {{ trend().windowDays }} j
-            (<strong>{{ formatPrice(trend().avgPrice ?? 0, trend().currency) }}</strong>)
+            {{ i18n.t('trend.vsAverage', { delta: formattedDelta(), days: trend().windowDays }) }}
+            (<strong>{{ formatPrice(trend().avgPrice ?? 0, trend().currency, i18n.locale()) }}</strong>)
           </span>
         }
       </div>
       @if (trend().minPrice !== null && trend().maxPrice !== null) {
         <span class="trend-range">
-          Min {{ formatPrice(trend().minPrice ?? 0, trend().currency) }} · Max
-          {{ formatPrice(trend().maxPrice ?? 0, trend().currency) }}
+          Min {{ formatPrice(trend().minPrice ?? 0, trend().currency, i18n.locale()) }} · Max
+          {{ formatPrice(trend().maxPrice ?? 0, trend().currency, i18n.locale()) }}
         </span>
       }
     </div>
@@ -87,6 +88,7 @@ import { formatPrice } from './flight-format.utils';
   `,
 })
 export class PriceTrendBadgeComponent {
+  protected readonly i18n = inject(I18nService);
   readonly trend = input.required<PriceTrendResponse>();
 
   protected readonly formatPrice = formatPrice;
@@ -107,13 +109,13 @@ export class PriceTrendBadgeComponent {
   protected readonly verdictLabel = computed(() => {
     switch (this.trend().verdict) {
       case 'GOOD_DEAL':
-        return 'Bonne affaire';
+        return this.i18n.t('trend.goodDeal');
       case 'HIGH':
-        return 'Prix élevé';
+        return this.i18n.t('trend.high');
       case 'FAIR':
-        return 'Prix habituel';
+        return this.i18n.t('trend.fair');
       default:
-        return 'Tendance';
+        return this.i18n.t('trend.insufficient');
     }
   });
 
@@ -123,7 +125,9 @@ export class PriceTrendBadgeComponent {
       return '';
     }
     const sign = delta > 0 ? '+' : '−';
-    const abs = Math.abs(delta).toFixed(1).replace('.', ',');
-    return `${sign}${abs} %`;
+    const abs = this.i18n.isEnglish()
+      ? Math.abs(delta).toFixed(1)
+      : Math.abs(delta).toFixed(1).replace('.', ',');
+    return this.i18n.isEnglish() ? `${sign}${abs}%` : `${sign}${abs} %`;
   });
 }

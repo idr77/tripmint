@@ -2,6 +2,7 @@ import { Component, computed, effect, inject, signal } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AlertService } from './services/alert.service';
 import { AuthService } from './services/auth.service';
+import { I18nService } from './i18n/i18n.service';
 
 @Component({
   selector: 'app-root',
@@ -12,9 +13,10 @@ import { AuthService } from './services/auth.service';
 export class App {
   protected readonly authService = inject(AuthService);
   protected readonly alertService = inject(AlertService);
+  protected readonly i18n = inject(I18nService);
   private readonly router = inject(Router);
   protected readonly appName = signal('TripMint');
-  protected readonly tagline = signal('Vos prochaines escapades au meilleur prix');
+  protected readonly tagline = computed(() => this.i18n.t('nav.tagline'));
   protected readonly accountMenuOpen = signal(false);
 
   // Anonymes : la landing occupe `/`, la recherche reste accessible sur `/search`.
@@ -46,5 +48,9 @@ export class App {
     this.accountMenuOpen.set(false);
     this.authService.logout();
     void this.router.navigateByUrl('/');
+  }
+
+  protected toggleLanguage(): void {
+    this.i18n.toggleLocale();
   }
 }

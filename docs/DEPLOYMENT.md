@@ -49,8 +49,14 @@ Variables d'environnement (`vars` ou configuration de la future plateforme d'hé
 | `SPRING_PROFILES_ACTIVE` | `prod` |
 | `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` | Mappés depuis `PROD_DB_URL`, `PROD_DB_USERNAME`, `PROD_DB_PASSWORD` |
 | `JWT_SECRET`, `JWT_EXPIRATION_SECONDS` | `PROD_JWT_SECRET`, défaut `86400` (24 h) |
-| `FLIGHT_PROVIDER_TYPE` | `duffel` ou `stub` (défaut `stub`) |
+| `FLIGHT_PROVIDER_TYPE` | `composite`, `serpapi`, `travelpayouts`, `duffel` ou `stub` (défaut `stub`) |
+| `TRAIN_PROVIDER_TYPE` | `transitous`, `navitia` ou `stub` (défaut `stub`, `EPIC-F8` / V5) |
+| `BUS_PROVIDER_TYPE` | `transitous` ou `stub` (défaut `stub`, `EPIC-F8` / V5) |
+| `STAY_PROVIDER_TYPE` | `serpapi`, `overpass` ou `stub` (défaut `stub`, `EPIC-F8` / V5) |
 | `DUFFEL_ACCESS_TOKEN` | Mappé depuis `PROD_DUFFEL_ACCESS_TOKEN` si mode `duffel` |
+| `TRAVELPAYOUTS_TOKEN` | Requis si `FLIGHT_PROVIDER_TYPE=travelpayouts` ou `composite` |
+| `SERPAPI_KEY` | Requis si `FLIGHT_PROVIDER_TYPE=serpapi`/`composite` ou `STAY_PROVIDER_TYPE=serpapi` (quota free-tier 250 req/mois) |
+| `NAVITIA_API_KEY` | Requis uniquement si `TRAIN_PROVIDER_TYPE=navitia` |
 | `ALERT_SCHEDULER_ENABLED`, `ALERT_SCHEDULER_CRON` | `true` (prod) et `0 0 */6 * * *` par défaut |
 
 **Bonne pratique :** ajouter une règle de protection sur l'environnement `production` (reviewers obligatoires, branches de déploiement limitées à `main`). Le job `deploy` échoue explicitement avec un message clair si `PROD_DB_URL`, `PROD_DB_USERNAME` ou `PROD_DB_PASSWORD` manquent.

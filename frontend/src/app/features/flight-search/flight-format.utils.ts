@@ -1,3 +1,13 @@
+let activeFormatLocale: 'fr-FR' | 'en-GB' = 'fr-FR';
+
+export function setActiveFormatLocale(locale: 'fr-FR' | 'en-GB'): void {
+  activeFormatLocale = locale;
+}
+
+export function getActiveFormatLocale(): 'fr-FR' | 'en-GB' {
+  return activeFormatLocale;
+}
+
 export function formatDuration(minutes: number): string {
   if (!Number.isFinite(minutes) || minutes <= 0) {
     return '0 min';
@@ -21,7 +31,10 @@ export function formatTime(isoDateTime: string | null | undefined): string {
   return match ? match[1] : isoDateTime;
 }
 
-export function formatShortDate(isoDateOrDateTime: string | null | undefined): string {
+export function formatShortDate(
+  isoDateOrDateTime: string | null | undefined,
+  locale: 'fr-FR' | 'en-GB' = activeFormatLocale,
+): string {
   if (!isoDateOrDateTime) {
     return '';
   }
@@ -31,14 +44,17 @@ export function formatShortDate(isoDateOrDateTime: string | null | undefined): s
     return datePart;
   }
   const date = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2]));
-  return new Intl.DateTimeFormat('fr-FR', {
+  return new Intl.DateTimeFormat(locale, {
     day: 'numeric',
     month: 'short',
     timeZone: 'UTC',
   }).format(date);
 }
 
-export function formatDateTime(isoInstant: string | null | undefined): string {
+export function formatDateTime(
+  isoInstant: string | null | undefined,
+  locale: 'fr-FR' | 'en-GB' = activeFormatLocale,
+): string {
   if (!isoInstant) {
     return '';
   }
@@ -46,7 +62,7 @@ export function formatDateTime(isoInstant: string | null | undefined): string {
   if (Number.isNaN(parsed.getTime())) {
     return isoInstant;
   }
-  return new Intl.DateTimeFormat('fr-FR', {
+  return new Intl.DateTimeFormat(locale, {
     day: 'numeric',
     month: 'short',
     hour: '2-digit',
@@ -54,9 +70,13 @@ export function formatDateTime(isoInstant: string | null | undefined): string {
   }).format(parsed);
 }
 
-export function formatPrice(amount: number, currency: string): string {
+export function formatPrice(
+  amount: number,
+  currency: string,
+  locale: 'fr-FR' | 'en-GB' = activeFormatLocale,
+): string {
   try {
-    return new Intl.NumberFormat('fr-FR', {
+    return new Intl.NumberFormat(locale, {
       style: 'currency',
       currency: currency || 'EUR',
       minimumFractionDigits: 2,
@@ -121,6 +141,24 @@ const PLACE_NAMES: Readonly<Record<string, string>> = {
   RAI: 'Praia',
 };
 
+const PLACE_NAMES_EN: Readonly<Record<string, string>> = {
+  LON: 'London',
+  LHR: 'London Heathrow',
+  LGW: 'London Gatwick',
+  STN: 'London Stansted',
+  LTN: 'London Luton',
+  LIS: 'Lisbon',
+  BRU: 'Brussels',
+  BCN: 'Barcelona',
+  FRA: 'Frankfurt',
+  GVA: 'Geneva',
+  VIE: 'Vienna',
+  CPH: 'Copenhagen',
+  DXB: 'Dubai',
+  ATH: 'Athens',
+  RAK: 'Marrakech',
+};
+
 const dynamicPlaceNames = new Map<string, string>();
 
 export function registerPlaceName(code: string | null | undefined, name: string | null | undefined): void {
@@ -133,12 +171,16 @@ export function registerPlaceName(code: string | null | undefined, name: string 
   }
 }
 
-export function formatPlaceLabel(code: string | null | undefined): string {
+export function formatPlaceLabel(
+  code: string | null | undefined,
+  locale: 'fr-FR' | 'en-GB' = activeFormatLocale,
+): string {
   if (!code) {
     return '';
   }
   const normalized = code.trim().toUpperCase();
-  const name = PLACE_NAMES[normalized] ?? dynamicPlaceNames.get(normalized);
+  const localized = locale === 'en-GB' ? PLACE_NAMES_EN[normalized] : undefined;
+  const name = localized ?? PLACE_NAMES[normalized] ?? dynamicPlaceNames.get(normalized);
   return name ? `${name} (${normalized})` : normalized;
 }
 
@@ -187,9 +229,12 @@ export function formatSegmentSchedule(
   return `${depDate} ${depTime} → ${arrDate} ${arrTime}`;
 }
 
-export function stopsLabel(stops: number): string {
+export function stopsLabel(stops: number, locale: 'fr-FR' | 'en-GB' = activeFormatLocale): string {
   if (stops <= 0) {
     return 'Direct';
+  }
+  if (locale === 'en-GB') {
+    return stops === 1 ? '1 stop' : `${stops} stops`;
   }
   return stops === 1 ? '1 escale' : `${stops} escales`;
 }

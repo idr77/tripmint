@@ -57,7 +57,7 @@ test.describe('Parcours P3 — Inscription, favori et alerte', () => {
     await expect(page).toHaveURL(/\/saved-searches$/);
     const savedCard = page.locator('.saved-card').filter({ hasText: favoriteLabel });
     await expect(savedCard).toBeVisible();
-    await expect(savedCard).toContainText('CDG → LIS');
+    await expect(savedCard).toContainText('Paris-CDG (CDG) → Lisbonne (LIS)');
     await expect(savedCard).toContainText('Dates fixes');
     await expect(savedCard).toContainText('Actif');
     await expect(savedCard.locator('.saved-metrics')).toContainText(/250,00\s*€/);
@@ -95,7 +95,9 @@ test.describe('Parcours P3 — Inscription, favori et alerte', () => {
     await expect(page).toHaveURL(/\/alerts$/);
     const alertCard = page.locator('.alert-card').filter({ hasText: favoriteLabel });
     await expect(alertCard).toBeVisible();
-    await expect(alertCard.locator('.alert-route')).toContainText('CDG → LIS');
+    await expect(alertCard.locator('.alert-route')).toContainText(
+      'Paris-CDG (CDG) → Lisbonne (LIS)',
+    );
     await expect(alertCard.locator('.read-badge')).toHaveText('Non lue');
     await expect(alertCard.locator('.observed-price')).toContainText(/€/);
     await expect(alertCard.locator('.target-price')).toContainText(/250,00\s*€/);
@@ -151,8 +153,8 @@ test.describe('Parcours P3 — Inscription, favori et alerte', () => {
     // 3. Retour automatique sur la recherche pré-remplie (budget inclus).
     await expect(page).toHaveURL(/\/search\?mode=fixed/);
     await expect(page.locator('.nav-user')).toHaveText(displayName);
-    await expect(page.locator('#origin')).toHaveValue('CDG');
-    await expect(page.locator('#destination')).toHaveValue('LIS');
+    await expect(page.locator('#origin')).toHaveValue('Paris-CDG (CDG)');
+    await expect(page.locator('#destination')).toHaveValue('Lisbonne (LIS)');
     await expect(page.locator('#departureDate')).toHaveValue(departureDate);
     await expect(page.locator('#returnDate')).toHaveValue(returnDate);
     await expect(page.locator('#maxBudget')).toHaveValue('260');

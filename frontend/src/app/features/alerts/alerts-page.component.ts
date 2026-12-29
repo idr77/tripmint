@@ -5,6 +5,7 @@ import { AlertItem } from '../../models/alert.model';
 import { ApiError } from '../../models/flight-search.model';
 import { AlertService } from '../../services/alert.service';
 import { AuthService } from '../../services/auth.service';
+import { I18nService } from '../../i18n/i18n.service';
 import {
   formatDateTime,
   formatPlaceLabel,
@@ -24,6 +25,7 @@ type LoadStatus = 'loading' | 'success' | 'error';
 export class AlertsPageComponent implements OnInit {
   private readonly alertService = inject(AlertService);
   private readonly authService = inject(AuthService);
+  protected readonly i18n = inject(I18nService);
   private readonly router = inject(Router);
 
   protected readonly alertServiceRef = this.alertService;

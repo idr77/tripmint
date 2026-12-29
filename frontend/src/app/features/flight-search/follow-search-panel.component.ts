@@ -6,6 +6,7 @@ import { ApiError } from '../../models/flight-search.model';
 import { SavedSearchRequest } from '../../models/saved-search.model';
 import { AuthService } from '../../services/auth.service';
 import { SavedSearchService } from '../../services/saved-search.service';
+import { I18nService } from '../../i18n/i18n.service';
 import { nonBlankValidator } from './flight-search.validators';
 
 type FollowBaseRequest = Omit<SavedSearchRequest, 'label' | 'targetPrice'>;
@@ -20,6 +21,7 @@ export class FollowSearchPanelComponent {
   private readonly fb = inject(FormBuilder);
   private readonly authService = inject(AuthService);
   private readonly savedSearchService = inject(SavedSearchService);
+  protected readonly i18n = inject(I18nService);
   private readonly router = inject(Router);
 
   readonly baseRequest = input.required<FollowBaseRequest>();
