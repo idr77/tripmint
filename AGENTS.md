@@ -96,10 +96,15 @@ Toute décision d'architecture introduite doit être reliée au besoin fonctionn
 ### 2. Transparence pédagogique (Annotations & Mécanismes « niche »)
 * Chaque fois que l'IA introduit une annotation, option ou mécanique non triviale (ex. `@PrePersist`, `@RestControllerAdvice`, `@Transactional(readOnly = true)`, `open-in-view: false`, `toSignal`, `MockRestServiceServer`…), elle **doit expliquer brièvement son rôle, pourquoi elle est choisie et quelles alternatives existent**, afin que le développeur maîtrise 100 % du code livré.
 
-### 3. Suivi JIRA & Journal des Commits obligatoires
+### 3. Suivi Backlog, Issues GitHub, Project v2 & Journal des Commits obligatoires
 * **À chaque commit :**
   1. Mettre à jour **[docs/COMMIT_LOG.md](docs/COMMIT_LOG.md)** (date, hash/référence, branche, EPIC/US, résumé).
   2. Mettre à jour le statut / cases d'acceptation dans **[docs/USER_STORIES.md](docs/USER_STORIES.md)** si une US avance ou se termine.
+* **À chaque ajout ou modification d'une User Story fonctionnelle :**
+  1. Documenter l'EPIC / US dans **[docs/USER_STORIES.md](docs/USER_STORIES.md)** en référençant le numéro d'issue (`#<id>`).
+  2. Créer ou mettre à jour l'**issue GitHub** correspondante (label `enhancement` pour une nouvelle feature, priorité/statut alignés).
+  3. Laisser le workflow **[.github/workflows/project-sync.yml](.github/workflows/project-sync.yml)** (ou l'ajout CLI via `gh project item-add`) rattacher l'issue au **GitHub Project v2**.
+  4. Le workflow vérifie également que les références `#<id>` présentes dans `docs/USER_STORIES.md` pointent vers des issues existantes.
 
 ### 4. Challenge critique avant chaque Pull Request
 * Avant l'ouverture ou la finalisation d'une PR, l'IA présente un court bilan :

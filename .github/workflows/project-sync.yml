@@ -1,0 +1,108 @@
+name: Project & Backlog Sync
+
+on:
+  issues:
+    types: [opened, reopened, edited, labeled]
+  push:
+    paths:
+      - "docs/USER_STORIES.md"
+  pull_request:
+    paths:
+      - "docs/USER_STORIES.md"
+  workflow_dispatch:
+    inputs:
+      sync_all_open_issues:
+        description: "Synchroniser toutes les issues ouvertes vers le Project v2"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  issues: read
+
+jobs:
+  sync-project-v2:
+    name: Sync Issue(s) → GitHub Project v2
+    if: github.event_name == 'issues' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    env:
+      PROJECTS_TOKEN: ${{ secrets.PROJECTS_TOKEN }}
+      PROJECT_NUMBER: ${{ vars.PROJECT_NUMBER }}
+      PROJECT_OWNER: ${{ vars.PROJECT_OWNER || github.repository_owner }}
+    steps:
+      - name: Check Project v2 configuration
+        id: check
+        run: |
+          if [ -z "$PROJECTS_TOKEN" ] || [ -z "$PROJECT_NUMBER" ]; then
+            echo "::notice::Synchronisation Project v2 ignorée : définir le secret PROJECTS_TOKEN (scope project) et la variable PROJECT_NUMBER (Settings → Secrets and variables → Actions)."
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Add triggered issue to Project v2
+        if: steps.check.outputs.enabled == 'true' && github.event_name == 'issues'
+        env:
+          GH_TOKEN: ${{ secrets.PROJECTS_TOKEN }}
+          ISSUE_URL: ${{ github.event.issue.html_url }}
+        run: |
+          gh project item-add "$PROJECT_NUMBER" --owner "$PROJECT_OWNER" --url "$ISSUE_URL"
+
+      - name: Sync all open issues to Project v2 (manual dispatch)
+        if: steps.check.outputs.enabled == 'true' && github.event_name == 'workflow_dispatch' && inputs.sync_all_open_issues
+        env:
+          GH_TOKEN: ${{ secrets.PROJECTS_TOKEN }}
+        run: |
+          gh issue list --repo "${{ github.repository }}" --state open --limit 200 --json url --jq '.[].url' | while read -r url; do
+            echo "Adding $url to project #$PROJECT_NUMBER ($PROJECT_OWNER)"
+            gh project item-add "$PROJECT_NUMBER" --owner "$PROJECT_OWNER" --url "$url" || true
+          done
+
+  verify-backlog-doc-links:
+    name: Verify USER_STORIES.md issue references
+    if: github.event_name == 'push' || github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Check that referenced #issue numbers exist
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import re, subprocess, sys
+          from pathlib import Path
+
+          text = Path("docs/USER_STORIES.md").read_text(encoding="utf-8")
+          # Extract issue numbers inside backticks like `#36` in the USER_STORIES tables
+          nums = sorted({int(m) for m in re.findall(r"`#(\d+)`", text)})
+          if not nums:
+              print("No issue references found in docs/USER_STORIES.md")
+              sys.exit(0)
+
+          existing = set()
+          for state in ("open", "closed"):
+              out = subprocess.check_output(
+                  ["gh", "issue", "list", "--repo", "${{ github.repository }}", "--state", state, "--limit", "500", "--json", "number", "--jq", ".[].number"],
+                  text=True,
+              )
+              for line in out.splitlines():
+                  if line.strip().isdigit():
+                      existing.add(int(line.strip()))
+
+          pr_out = subprocess.check_output(
+              ["gh", "pr", "list", "--repo", "${{ github.repository }}", "--state", "all", "--limit", "500", "--json", "number", "--jq", ".[].number"],
+              text=True,
+          )
+          for line in pr_out.splitlines():
+              if line.strip().isdigit():
+                  existing.add(int(line.strip()))
+
+          missing = [n for n in nums if n not in existing]
+          if missing:
+              print(f"::warning::Références introuvables dans docs/USER_STORIES.md : {missing}")
+          else:
+              print(f"OK : {len(nums)} références #id vérifiées ({nums}).")
+          PY
