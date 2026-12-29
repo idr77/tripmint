@@ -7,7 +7,7 @@
 | **EPIC Technique associée** | `EPIC-T6` (`US-T18` Strategy & Scoring, `US-T19` Virtual Threads bornés, `US-T20` Conteneurisation & Kubernetes) |
 | **Diagrammes UML associés** | [docs/uml/epic-f4-multimodal-scoring.md](../uml/epic-f4-multimodal-scoring.md) |
 | **Dépendance stricte** | V2 (`EPIC-F3`) & V2.1 (`US-F14` / `US-T21`) |
-| **Statut** | 🟡 Spécifié (`feature/epic-f4-prd-multimodal`) — prêt pour implémentation `US-T18` |
+| **Statut** | 🟡 Implémenté (`feature/us-t18-multimodal-strategy`, `feature/us-t19-virtual-threads`, `feature/us-t20-docker-k8s`) — bouclé avec E2E Playwright (`feature/epic-f4-e2e-and-traceability`) |
 
 ---
 
@@ -148,3 +148,14 @@ com.tripmint.multimodal/
 | **Intégration HTTP (`@WebMvcTest` / `@SpringBootTest`)** | `POST /api/v1/trips/compare` public (`200`), validation `@Valid` (`400`), comparaison avion + train + hébergement, `502`/`504` si tous les fournisseurs transport échouent |
 | **Tests Front-end (Vitest)** | Service `TripCompareService`, formulaire multi-modal (modes cochables, toggle hébergement, `sortBy`), affichage du score et badge mode `Avion`/`Train` |
 | **Performance (`US-T19`)** | Test de concurrence bornée (`Semaphore`) + comparaison latence séquentiel vs Virtual Threads sur fournisseurs simulés avec délai |
+| **E2E (Playwright — `EPIC-F4`)** | `frontend/e2e/multimodal-compare.spec.ts` : comparaison avion + train (`US-F10`), hébergement + filtre budget strict (`US-F11`), score + re-tri `FASTEST` (`US-F12`) |
+
+---
+
+## 6. Traçabilité US Fonctionnelles → Branches / Commits
+
+| US Fonctionnelle | US Technique | Branche / Commit | Fichiers principaux |
+| :--- | :---: | :--- | :--- |
+| **`US-F10`** *(comparer avion & train)* | `US-T18`, `US-T19` | `feature/us-t18-multimodal-strategy` (`92e7710`) · `feature/us-t19-virtual-threads` (`cfae5da`) | `TransportProvider`, `FlightTransportProvider`, `StubTrainProvider`, `TransportOption`, `TripCompareService`, `compare-page.component.*` |
+| **`US-F11`** *(hébergement dans le budget global)* | `US-T18`, `US-T19` | `feature/us-t18-multimodal-strategy` (`92e7710`) · `feature/us-t19-virtual-threads` (`cfae5da`) | `StayProvider`, `StubStayProvider`, `StayEstimate`, `TripCompareService`, `compare-page.component.*` |
+| **`US-F12`** *(score prix / durée / escales)* | `US-T18` | `feature/us-t18-multimodal-strategy` (`92e7710`) | `TripScoringService`, `TripSortMode`, `compare-page.component.*` |

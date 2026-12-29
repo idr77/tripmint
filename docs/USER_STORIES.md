@@ -51,7 +51,7 @@ Aucune fonctionnalité n'est codée « par la technique ». Chaque livraison sui
 | **EPIC-F1** | **V1** | P1 | Trouver le vol le moins cher sur des dates fixes | `P0` | `L` | [PRD-F1.md](prd/PRD-F1.md) | ✅ **Mergé dans `develop`** |
 | **EPIC-F2** | **V1** | P2 | Explorer les meilleurs créneaux sur dates flexibles selon un budget | `P1` | `L` | [PRD-F2.md](prd/PRD-F2.md) | ✅ **Mergé dans `develop` / `main` (`v1.0.0`)** |
 | **EPIC-F3** | **V2** | P3 | Suivre l'évolution des prix, gérer son compte et recevoir des alertes | `P1` | `L` | [PRD-F3.md](prd/PRD-F3.md) | 🟡 Implémenté (`feature/epic-f3-p2` — **PR `#12` ouverte vers `feature/epic-f3-prd-pricing-alerts`** après PR `#11` → `develop` ; `US-F07`, `US-F08`, `US-F09`, `US-F13` livrées ; **`US-F14` planifiée V2.1** post-`v2.0.0` ; PR de jalon `develop` → `main` `v2.0.0` à ouvrir après merge) |
-| **EPIC-F4** | **V3** | P4 | Comparer plusieurs modes de transport (train/avion) et l'hébergement | `P2` | `L` | [PRD-F4.md](prd/PRD-F4.md) | 🟡 Implémenté (`feature/us-t18-multimodal-strategy` — `US-T18` livrée ; `US-T19` Virtual Threads & `US-T20` K8s à venir) |
+| **EPIC-F4** | **V3** | P4 | Comparer plusieurs modes de transport (train/avion) et l'hébergement | `P2` | `L` | [PRD-F4.md](prd/PRD-F4.md) | 🟡 Implémenté & E2E validé (`92e7710` / `cfae5da` / `feature/epic-f4-e2e-and-traceability` — `US-F10`, `US-F11`, `US-F12` bouclées) |
 
 ---
 
@@ -99,9 +99,9 @@ Aucune fonctionnalité n'est codée « par la technique ». Chaque livraison sui
 
 | ID | User Story fonctionnelle | Priorité | Charge | Statut |
 | :--- | :--- | :---: | :---: | :--- |
-| **US-F10** | **En tant que** voyageur, **je veux** comparer des trajets en train et en avion dans une même recherche, **afin de** choisir le meilleur compromis prix / temps / confort. | `P2` | `L` | 🟡 Implémenté (`feature/us-t18-multimodal-strategy`) |
-| **US-F11** | **En tant que** voyageur, **je veux** inclure une estimation d'hébergement dans mon budget plafond, **afin de** piloter le coût total de mon séjour. | `P2` | `L` | 🟡 Implémenté (`feature/us-t18-multimodal-strategy`) |
-| **US-F12** | **En tant que** voyageur, **je veux** trier les propositions selon un score combinant prix, durée et escales, **afin de** repérer immédiatement l'option la plus équilibrée. | `P2` | `M` | 🟡 Implémenté (`feature/us-t18-multimodal-strategy`) |
+| **US-F10** | **En tant que** voyageur, **je veux** comparer des trajets en train et en avion dans une même recherche, **afin de** choisir le meilleur compromis prix / temps / confort. | `P2` | `L` | 🟡 Implémenté (`92e7710` / `cfae5da`, E2E `multimodal-compare.spec.ts`) |
+| **US-F11** | **En tant que** voyageur, **je veux** inclure une estimation d'hébergement dans mon budget plafond, **afin de** piloter le coût total de mon séjour. | `P2` | `L` | 🟡 Implémenté (`92e7710` / `cfae5da`, E2E `multimodal-compare.spec.ts`) |
+| **US-F12** | **En tant que** voyageur, **je veux** trier les propositions selon un score combinant prix, durée et escales, **afin de** repérer immédiatement l'option la plus équilibrée. | `P2` | `M` | 🟡 Implémenté (`92e7710`, E2E `multimodal-compare.spec.ts`) |
 
 ---
 
