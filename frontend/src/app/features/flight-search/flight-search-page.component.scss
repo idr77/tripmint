@@ -10,6 +10,18 @@
   box-shadow: var(--tm-shadow);
 }
 
+.transport-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1.1rem;
+}
+
+.mode-error {
+  margin: -0.5rem 0 0.9rem;
+}
+
 .form-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr));
@@ -76,8 +88,8 @@
 }
 
 .mode-bar {
-  margin-bottom: 1.15rem;
-  padding-bottom: 0.9rem;
+  margin-bottom: 1rem;
+  padding-bottom: 0.85rem;
   border-bottom: 1px solid var(--tm-border);
 }
 
@@ -106,27 +118,6 @@
 .meta {
   font-size: 0.84rem;
   color: var(--tm-text-muted);
-}
-
-.preset-chip,
-.city-chip {
-  padding: 0.25rem 0.62rem;
-  border: 1px solid var(--tm-border);
-  border-radius: 999px;
-  background: var(--tm-surface-muted);
-  color: var(--tm-text);
-  font-size: 0.78rem;
-  cursor: pointer;
-
-  &:hover:not(:disabled) {
-    border-color: var(--tm-primary);
-    color: var(--tm-primary-dark);
-  }
-}
-
-.city-chip {
-  background: var(--tm-surface);
-  font-weight: 600;
 }
 
 .mode-tabs {

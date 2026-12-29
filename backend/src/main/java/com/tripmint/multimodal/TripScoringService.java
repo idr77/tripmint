@@ -73,6 +73,7 @@ public class TripScoringService {
 		String carrierLabel = switch (option) {
 			case FlightTransportOption f -> f.carrierName();
 			case TrainTransportOption t -> t.carrierName();
+			case BusTransportOption b -> b.carrierName();
 		};
 		return new TripCompareOptionResponse(
 				option.id(),

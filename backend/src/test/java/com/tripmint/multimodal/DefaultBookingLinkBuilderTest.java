@@ -42,4 +42,18 @@ class DefaultBookingLinkBuilderTest {
 		assertThat(links.get(0).partner()).isEqualTo("Trainline");
 		assertThat(links.get(0).url()).contains("thetrainline.com");
 	}
+
+	@Test
+	void buildsBusBookingLink() {
+		TripCompareRequest request = new TripCompareRequest(
+				"PAR", "LON", LocalDate.of(2027, 5, 10), null,
+				1, List.of(TransportMode.BUS), false, null, TripSortMode.BALANCED);
+		BusTransportOption bus = new BusTransportOption(
+				"b1", "stub-bus", "FlixBus", new BigDecimal("29.00"), "EUR", 470, 0);
+
+		List<BookingLink> links = builder.buildLinks(request, bus, Optional.empty());
+		assertThat(links).hasSize(1);
+		assertThat(links.get(0).partner()).isEqualTo("Omio");
+		assertThat(links.get(0).url()).contains("omio.fr");
+	}
 }

@@ -2,7 +2,6 @@ import { Routes } from '@angular/router';
 import { AlertsPageComponent } from './features/alerts/alerts-page.component';
 import { LoginPageComponent } from './features/auth/login-page.component';
 import { RegisterPageComponent } from './features/auth/register-page.component';
-import { ComparePageComponent } from './features/compare/compare-page.component';
 import { FlightSearchPageComponent } from './features/flight-search/flight-search-page.component';
 import { HistoryPageComponent } from './features/history/history-page.component';
 import { HomePageComponent } from './features/home/home-page.component';
@@ -22,8 +21,8 @@ export const routes: Routes = [
   },
   {
     path: 'compare',
-    component: ComparePageComponent,
-    title: 'TripMint – Comparateur Avion / Train',
+    redirectTo: 'search',
+    pathMatch: 'full',
   },
   {
     path: 'saved-searches',

@@ -489,6 +489,86 @@ describe('FlightSearchPageComponent', () => {
     );
     httpMock.expectNone('/api/v1/saved-searches');
   });
+
+  it('routes to /api/v1/trips/compare when Train/Bus/Stay pills are enabled and applies city chips in unified mode', async () => {
+    const fixture = TestBed.createComponent(FlightSearchPageComponent);
+    await fixture.whenStable();
+
+    const host = fixture.nativeElement as HTMLElement;
+    host.querySelector<HTMLButtonElement>('#mode-train')!.click();
+    host.querySelector<HTMLButtonElement>('#mode-stay')!.click();
+    await fixture.whenStable();
+
+    expect(host.querySelector('#stay-type')).toBeTruthy();
+    expect(host.querySelector('#stay-tier')).toBeTruthy();
+
+    // City chip updates the single unified form origin even in multimodal mode.
+    host.querySelector<HTMLButtonElement>('.city-chip')!.click();
+    await fixture.whenStable();
+    expect(host.querySelector<HTMLInputElement>('#origin')!.value).toBe('PAR');
+
+    host.querySelector<HTMLButtonElement>('button[type="submit"]')!.click();
+    const req = httpMock.expectOne('/api/v1/trips/compare');
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body.origin).toBe('PAR');
+    expect(req.request.body.includeModes).toEqual(['FLIGHT', 'TRAIN']);
+    expect(req.request.body.includeStay).toBe(true);
+    req.flush({
+      meta: {
+        origin: 'PAR',
+        destination: 'LIS',
+        departureDate: addDaysIso(14),
+        returnDate: addDaysIso(19),
+        nights: 5,
+        passengers: 1,
+        maxBudget: 260,
+        sortBy: 'BALANCED',
+        totalResults: 1,
+        filteredOutByBudget: 0,
+        degradedProviders: [],
+        dataSource: 'STUB_DEMO',
+      },
+      options: [
+        {
+          id: 'train-1',
+          mode: 'TRAIN',
+          provider: 'stub-train',
+          carrierName: 'TGV',
+          transportPrice: 110,
+          stayPrice: 120,
+          stayLabel: 'Hôtel 3* (5 nuits)',
+          stayDetails: null,
+          totalTripPrice: 230,
+          currency: 'EUR',
+          totalDurationMinutes: 300,
+          stops: 0,
+          score: 88.5,
+          segments: [],
+          bookingLinks: [],
+        },
+      ],
+    });
+    await fixture.whenStable();
+
+    expect(host.querySelector('app-trip-compare-results')).toBeTruthy();
+    expect(host.textContent).toContain('TGV');
+  });
+
+  it('blocks multimodal submission when all transport modes are toggled off', async () => {
+    const fixture = TestBed.createComponent(FlightSearchPageComponent);
+    await fixture.whenStable();
+
+    const host = fixture.nativeElement as HTMLElement;
+    host.querySelector<HTMLButtonElement>('#mode-flight')!.click(); // FLIGHT off (all 3 off)
+    await fixture.whenStable();
+
+    host.querySelector<HTMLButtonElement>('button[type="submit"]')!.click();
+    await fixture.whenStable();
+
+    httpMock.expectNone('/api/v1/trips/compare');
+    httpMock.expectNone('/api/v1/flights/search');
+    expect(host.textContent).toContain('Sélectionnez au moins un mode de transport');
+  });
 });
 
 describe('FlightSearchPageComponent query param prefill', () => {

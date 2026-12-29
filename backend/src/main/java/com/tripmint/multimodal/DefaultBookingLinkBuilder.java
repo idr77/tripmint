@@ -15,28 +15,42 @@ public class DefaultBookingLinkBuilder implements BookingLinkBuilder {
 			TransportOption option,
 			Optional<StayEstimate> stayEstimate) {
 		List<BookingLink> links = new ArrayList<>();
-		if (option.mode() == TransportMode.FLIGHT) {
-			String query = request.returnDate() == null
-					? "Flights from %s to %s on %s".formatted(request.origin(), request.destination(), request.departureDate())
-					: "Flights from %s to %s on %s through %s".formatted(
-							request.origin(), request.destination(), request.departureDate(), request.returnDate());
-			String url = UriComponentsBuilder
-					.fromUriString("https://www.google.com/travel/flights")
-					.queryParam("q", query)
-					.build()
-					.encode()
-					.toUriString();
-			links.add(new BookingLink("Google Flights", "Voir & réserver le vol", url));
-		} else {
-			String url = UriComponentsBuilder
-					.fromUriString("https://www.thetrainline.com/book/results")
-					.queryParam("origin", request.origin())
-					.queryParam("destination", request.destination())
-					.queryParam("outwardDate", request.departureDate() + "T08:00")
-					.build()
-					.encode()
-					.toUriString();
-			links.add(new BookingLink("Trainline", "Voir & réserver le train", url));
+		switch (option.mode()) {
+			case FLIGHT -> {
+				String query = request.returnDate() == null
+						? "Flights from %s to %s on %s".formatted(request.origin(), request.destination(), request.departureDate())
+						: "Flights from %s to %s on %s through %s".formatted(
+								request.origin(), request.destination(), request.departureDate(), request.returnDate());
+				String url = UriComponentsBuilder
+						.fromUriString("https://www.google.com/travel/flights")
+						.queryParam("q", query)
+						.build()
+						.encode()
+						.toUriString();
+				links.add(new BookingLink("Google Flights", "Voir & réserver le vol", url));
+			}
+			case TRAIN -> {
+				String url = UriComponentsBuilder
+						.fromUriString("https://www.thetrainline.com/book/results")
+						.queryParam("origin", request.origin())
+						.queryParam("destination", request.destination())
+						.queryParam("outwardDate", request.departureDate() + "T08:00")
+						.build()
+						.encode()
+						.toUriString();
+				links.add(new BookingLink("Trainline", "Voir & réserver le train", url));
+			}
+			case BUS -> {
+				String url = UriComponentsBuilder
+						.fromUriString("https://www.omio.fr/search")
+						.queryParam("from", request.origin())
+						.queryParam("to", request.destination())
+						.queryParam("departureDate", request.departureDate())
+						.build()
+						.encode()
+						.toUriString();
+				links.add(new BookingLink("Omio", "Voir & réserver le bus", url));
+			}
 		}
 
 		if (stayEstimate.isPresent() && request.returnDate() != null) {
