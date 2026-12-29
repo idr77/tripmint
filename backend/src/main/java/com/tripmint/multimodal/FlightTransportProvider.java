@@ -54,15 +54,32 @@ public class FlightTransportProvider implements TransportProvider {
 				.flatMap(slice -> slice.segments().stream())
 				.map(this::toSegment)
 				.toList();
+		String effectiveProvider = offer.provider() != null && !offer.provider().isBlank()
+				? offer.provider()
+				: flightProvider.providerName();
+		PriceType priceType = resolvePriceType(effectiveProvider);
 		return new FlightTransportOption(
 				"flight-" + offer.id(),
-				flightProvider.providerName(),
+				effectiveProvider,
 				carrier,
 				offer.totalAmount(),
 				offer.currency(),
 				offer.totalDurationMinutes(),
 				offer.maxStopsAcrossSlices(),
-				segments);
+				segments,
+				priceType,
+				offer.bookingUrl());
+	}
+
+	private PriceType resolvePriceType(String provider) {
+		String normalized = provider == null ? "" : provider.toLowerCase();
+		if (normalized.contains("serpapi") || normalized.contains("travelpayouts")) {
+			return PriceType.LIVE;
+		}
+		if (normalized.contains("duffel")) {
+			return PriceType.SANDBOX;
+		}
+		return PriceType.DEMO;
 	}
 
 	private TransportSegment toSegment(FlightSegment segment) {

@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
+import { Component, computed, DestroyRef, inject, isDevMode, signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, ParamMap } from '@angular/router';
@@ -9,10 +9,11 @@ import {
   distinctUntilChanged,
   of,
   startWith,
+  Subject,
   Subscription,
   switchMap,
 } from 'rxjs';
-import { AirportSuggestion } from '../../models/airport.model';
+import { AirportSuggestion, PlaceSuggestion, PlaceType } from '../../models/airport.model';
 import {
   ApiError,
   CabinClass,
@@ -38,10 +39,13 @@ import { FlightSearchService } from '../../services/flight-search.service';
 import { PricingService } from '../../services/pricing.service';
 import { TripCompareService } from '../../services/trip-compare.service';
 import {
+  extractPlaceCode,
   formatDuration,
+  formatPlaceLabel,
   formatPrice,
   formatShortDate,
   formatTime,
+  registerPlaceName,
   stopsLabel,
 } from './flight-format.utils';
 import { FlightOfferDetailComponent } from './flight-offer-detail.component';
@@ -60,6 +64,7 @@ import { buildSearchQueryParams } from './search-query-params';
 import { TripCompareResultsComponent } from './trip-compare-results.component';
 
 type SearchStatus = 'idle' | 'loading' | 'success' | 'error';
+type PlaceField = 'origin' | 'destination' | 'altOrigin' | 'flexOrigin' | 'flexDestination';
 
 interface QuickRoutePreset {
   readonly label: string;
@@ -98,9 +103,14 @@ export class FlightSearchPageComponent {
   private activeSubscription: Subscription | null = null;
   private trendSubscription: Subscription | null = null;
   private lastAppliedQueryParams: string | null = null;
+  private readonly placeQuery$ = new Subject<{ field: PlaceField; query: string }>();
 
   protected readonly minDate = todayUtcIso();
   protected readonly maxFlexibleSlots = MAX_FLEXIBLE_SLOTS;
+  protected readonly pageSize = 10;
+  protected readonly testToolsAvailable = signal(isDevMode());
+  protected readonly testToolsOpen = signal(false);
+  protected readonly currentPage = signal(1);
 
   protected readonly cityCodeSuggestions: readonly CityCodeSuggestion[] = [
     { code: 'PAR', label: 'PAR — Paris (tous)' },
@@ -110,6 +120,8 @@ export class FlightSearchPageComponent {
 
   protected readonly originSuggestions = signal<readonly AirportSuggestion[]>([]);
   protected readonly destinationSuggestions = signal<readonly AirportSuggestion[]>([]);
+  protected readonly activePlaceField = signal<PlaceField | null>(null);
+  protected readonly placeSuggestions = signal<readonly PlaceSuggestion[]>([]);
 
   protected readonly presets: readonly QuickRoutePreset[] = [
     { label: 'PAR → LON (Multi-modal)', origin: 'PAR', destination: 'LON', maxBudget: null, multimodal: true },
@@ -129,8 +141,9 @@ export class FlightSearchPageComponent {
 
   protected readonly form = this.fb.group(
     {
-      origin: this.fb.nonNullable.control('CDG', [Validators.required, iataCodeValidator()]),
-      destination: this.fb.nonNullable.control('LIS', [Validators.required, iataCodeValidator()]),
+      origin: this.fb.nonNullable.control('', [Validators.required, iataCodeValidator()]),
+      alternativeOrigins: this.fb.nonNullable.control(''),
+      destination: this.fb.nonNullable.control('', [Validators.required, iataCodeValidator()]),
       departureDate: this.fb.nonNullable.control(addDaysIso(14), [Validators.required]),
       returnDate: this.fb.control<string | null>(addDaysIso(19)),
       passengers: this.fb.nonNullable.control(1, [
@@ -154,8 +167,8 @@ export class FlightSearchPageComponent {
 
   protected readonly flexibleForm = this.fb.group(
     {
-      origin: this.fb.nonNullable.control('PAR', [Validators.required, iataCodeValidator()]),
-      destination: this.fb.nonNullable.control('LIS', [Validators.required, iataCodeValidator()]),
+      origin: this.fb.nonNullable.control('', [Validators.required, iataCodeValidator()]),
+      destination: this.fb.nonNullable.control('', [Validators.required, iataCodeValidator()]),
       windowStartDate: this.fb.nonNullable.control(addDaysIso(14), [Validators.required]),
       windowEndDate: this.fb.nonNullable.control(addDaysIso(24), [Validators.required]),
       stayDurationDays: this.fb.control<number | null>(5, [Validators.min(1), Validators.max(30)]),
@@ -212,7 +225,10 @@ export class FlightSearchPageComponent {
       return false;
     }
     const val = this.fixedFormValues();
-    return Boolean(val.includeTrain || val.includeBus || val.includeStay || !val.includeFlight);
+    const hasAltOrigins = (val.alternativeOrigins ?? '').trim().length > 0;
+    return Boolean(
+      val.includeTrain || val.includeBus || val.includeStay || !val.includeFlight || hasAltOrigins,
+    );
   });
 
   protected readonly slotPreview = computed(() => {
@@ -253,8 +269,8 @@ export class FlightSearchPageComponent {
         const raw = this.flexibleFormValues();
         return {
           searchMode: 'FLEXIBLE',
-          origin: (raw.origin ?? '').trim().toUpperCase(),
-          destination: (raw.destination ?? '').trim().toUpperCase(),
+          origin: extractPlaceCode(raw.origin),
+          destination: extractPlaceCode(raw.destination),
           windowStartDate: raw.windowStartDate,
           windowEndDate: raw.windowEndDate,
           stayDurationDays: raw.stayDurationDays ?? null,
@@ -266,8 +282,8 @@ export class FlightSearchPageComponent {
       const raw = this.fixedFormValues();
       return {
         searchMode: 'FIXED',
-        origin: (raw.origin ?? '').trim().toUpperCase(),
-        destination: (raw.destination ?? '').trim().toUpperCase(),
+        origin: extractPlaceCode(raw.origin),
+        destination: extractPlaceCode(raw.destination),
         departureDate: raw.departureDate,
         returnDate: raw.returnDate?.trim() ? raw.returnDate.trim() : null,
         passengers: Number(raw.passengers),
@@ -304,15 +320,38 @@ export class FlightSearchPageComponent {
     });
   });
 
+  protected readonly totalPages = computed(() =>
+    Math.max(1, Math.ceil((this.response()?.offers.length ?? 0) / this.pageSize)),
+  );
+
+  protected readonly pagedOffers = computed(() => {
+    const offers = this.response()?.offers ?? [];
+    const start = (this.currentPage() - 1) * this.pageSize;
+    return offers.slice(start, start + this.pageSize);
+  });
+
   protected readonly formatDuration = formatDuration;
+  protected readonly formatPlaceLabel = formatPlaceLabel;
   protected readonly formatPrice = formatPrice;
   protected readonly formatShortDate = formatShortDate;
   protected readonly formatTime = formatTime;
   protected readonly stopsLabel = stopsLabel;
 
   constructor() {
-    this.bindAirportAutocomplete(this.form.controls.origin, this.originSuggestions);
-    this.bindAirportAutocomplete(this.form.controls.destination, this.destinationSuggestions);
+    this.placeQuery$
+      .pipe(
+        debounceTime(200),
+        distinctUntilChanged((a, b) => a.field === b.field && a.query === b.query),
+        switchMap(({ query }) =>
+          query.length < 2
+            ? of([] as PlaceSuggestion[])
+            : this.airportService
+                .searchPlaces(query)
+                .pipe(catchError(() => of([] as PlaceSuggestion[]))),
+        ),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe((suggestions) => this.placeSuggestions.set(suggestions));
     this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       const key = this.serializeQueryParams(params);
       if (key === this.lastAppliedQueryParams) {
@@ -360,12 +399,74 @@ export class FlightSearchPageComponent {
     this.selectedOffer.set(null);
   }
 
+  protected toggleTestTools(): void {
+    this.testToolsOpen.update((open) => !open);
+  }
+
+  protected goToPage(page: number): void {
+    const clamped = Math.min(Math.max(1, page), this.totalPages());
+    this.currentPage.set(clamped);
+  }
+
   protected toggleControl(
     controlName: 'includeFlight' | 'includeTrain' | 'includeBus' | 'includeStay',
   ): void {
     const ctrl = this.form.controls[controlName];
     ctrl.setValue(!ctrl.value);
     this.modeSelectionError.set(false);
+  }
+
+  protected placeTypeLabel(type: PlaceType): string {
+    switch (type) {
+      case 'CITY':
+        return 'Ville';
+      case 'TRAIN_STATION':
+        return 'Gare';
+      case 'BUS_STATION':
+        return 'Bus';
+      default:
+        return 'Aéroport';
+    }
+  }
+
+  protected onPlaceInput(field: PlaceField, value: string): void {
+    const token = field === 'altOrigin' ? (value.split(',').pop() ?? '').trim() : value.trim();
+    this.activePlaceField.set(field);
+    this.placeQuery$.next({ field, query: token });
+  }
+
+  protected selectPlace(field: PlaceField, place: PlaceSuggestion): void {
+    registerPlaceName(place.code, place.cityName || place.name);
+    if (field === 'altOrigin') {
+      const existingCodes = this.form.controls.alternativeOrigins.value
+        .split(',')
+        .map((c) => extractPlaceCode(c))
+        .filter((c) => /^[A-Z]{3}$/.test(c));
+      if (!existingCodes.includes(place.code)) {
+        existingCodes.push(place.code);
+      }
+      this.form.controls.alternativeOrigins.setValue(
+        existingCodes.slice(0, 3).map((code) => formatPlaceLabel(code)).join(', '),
+      );
+    } else if (field === 'origin') {
+      this.form.controls.origin.setValue(formatPlaceLabel(place.code));
+      this.form.controls.origin.markAsTouched();
+    } else if (field === 'destination') {
+      this.form.controls.destination.setValue(formatPlaceLabel(place.code));
+      this.form.controls.destination.markAsTouched();
+    } else if (field === 'flexOrigin') {
+      this.flexibleForm.controls.origin.setValue(formatPlaceLabel(place.code));
+      this.flexibleForm.controls.origin.markAsTouched();
+    } else {
+      this.flexibleForm.controls.destination.setValue(formatPlaceLabel(place.code));
+      this.flexibleForm.controls.destination.markAsTouched();
+    }
+    this.closeSuggestions();
+  }
+
+  protected closeSuggestions(): void {
+    this.activePlaceField.set(null);
+    this.placeSuggestions.set([]);
   }
 
   protected onSubmit(): void {
@@ -393,20 +494,23 @@ export class FlightSearchPageComponent {
   }
 
   protected applyCityOrigin(code: string): void {
+    const label = formatPlaceLabel(code);
     if (this.searchMode() === 'flexible') {
-      this.flexibleForm.controls.origin.setValue(code);
+      this.flexibleForm.controls.origin.setValue(label);
       this.flexibleForm.controls.origin.markAsTouched();
       return;
     }
-    this.form.controls.origin.setValue(code);
+    this.form.controls.origin.setValue(label);
     this.form.controls.origin.markAsTouched();
   }
 
   protected applyPreset(preset: QuickRoutePreset): void {
+    const originLabel = formatPlaceLabel(preset.origin);
+    const destinationLabel = formatPlaceLabel(preset.destination);
     if (this.searchMode() === 'flexible' && !preset.multimodal) {
       this.flexibleForm.patchValue({
-        origin: preset.origin,
-        destination: preset.destination,
+        origin: originLabel,
+        destination: destinationLabel,
         maxBudget: preset.maxBudget,
       });
       this.submitFlexible();
@@ -415,8 +519,8 @@ export class FlightSearchPageComponent {
     if (preset.multimodal) {
       this.searchMode.set('fixed');
       this.form.patchValue({
-        origin: preset.origin,
-        destination: preset.destination,
+        origin: originLabel,
+        destination: destinationLabel,
         maxBudget: preset.maxBudget,
         includeFlight: true,
         includeTrain: true,
@@ -427,8 +531,8 @@ export class FlightSearchPageComponent {
       return;
     }
     this.form.patchValue({
-      origin: preset.origin,
-      destination: preset.destination,
+      origin: originLabel,
+      destination: destinationLabel,
       maxBudget: preset.maxBudget,
     });
     if (this.isMultimodal()) {
@@ -456,6 +560,13 @@ export class FlightSearchPageComponent {
     this.submitFixed();
   }
 
+  protected isNearbyFlightDate(offer: FlightOffer, requestedDate: string): boolean {
+    if (!offer.slices.length || !requestedDate) {
+      return false;
+    }
+    return offer.slices[0].departureAt.slice(0, 10) !== requestedDate.slice(0, 10);
+  }
+
   protected openOfferDetail(offer: FlightOffer): void {
     this.selectedOffer.set(offer);
   }
@@ -468,8 +579,8 @@ export class FlightSearchPageComponent {
     const flexMeta = this.flexibleResponse()?.meta;
     const rawFlex = this.flexibleForm.getRawValue();
     this.form.patchValue({
-      origin: flexMeta?.origin ?? rawFlex.origin,
-      destination: flexMeta?.destination ?? rawFlex.destination,
+      origin: formatPlaceLabel(flexMeta?.origin ?? extractPlaceCode(rawFlex.origin)),
+      destination: formatPlaceLabel(flexMeta?.destination ?? extractPlaceCode(rawFlex.destination)),
       departureDate: slot.departureDate,
       returnDate: slot.returnDate,
       passengers: flexMeta?.passengers ?? rawFlex.passengers,
@@ -502,6 +613,10 @@ export class FlightSearchPageComponent {
   }
 
   private applyQueryParams(params: ParamMap): void {
+    if (params.get('dev') === '1' || params.get('test') === '1') {
+      this.testToolsAvailable.set(true);
+      this.testToolsOpen.set(true);
+    }
     const mode = params.get('mode');
     if (mode === 'flexible') {
       this.resetSearchForPrefill();
@@ -532,8 +647,10 @@ export class FlightSearchPageComponent {
     const rawReturnDate = params.get('returnDate');
     const rawMaxStops = params.get('maxStops');
     this.form.patchValue({
-      origin: params.get('origin')?.toUpperCase() ?? values.origin,
-      destination: params.get('destination')?.toUpperCase() ?? values.destination,
+      origin: params.get('origin') ? formatPlaceLabel(params.get('origin')) : values.origin,
+      destination: params.get('destination')
+        ? formatPlaceLabel(params.get('destination'))
+        : values.destination,
       departureDate: params.get('departureDate') ?? values.departureDate,
       returnDate: params.has('returnDate') ? rawReturnDate || null : values.returnDate,
       passengers: rawPassengers ? Number(rawPassengers) : values.passengers,
@@ -553,8 +670,10 @@ export class FlightSearchPageComponent {
     const rawStay = params.get('stayDurationDays');
     const rawMaxStops = params.get('maxStops');
     this.flexibleForm.patchValue({
-      origin: params.get('origin')?.toUpperCase() ?? values.origin,
-      destination: params.get('destination')?.toUpperCase() ?? values.destination,
+      origin: params.get('origin') ? formatPlaceLabel(params.get('origin')) : values.origin,
+      destination: params.get('destination')
+        ? formatPlaceLabel(params.get('destination'))
+        : values.destination,
       windowStartDate: params.get('windowStartDate') ?? values.windowStartDate,
       windowEndDate: params.get('windowEndDate') ?? values.windowEndDate,
       stayDurationDays:
@@ -613,11 +732,16 @@ export class FlightSearchPageComponent {
     }
 
     const raw = this.form.getRawValue();
+    const alternativeOrigins = raw.alternativeOrigins
+      .split(',')
+      .map((c) => extractPlaceCode(c))
+      .filter((c) => /^[A-Z]{3}$/.test(c));
+    this.closeSuggestions();
     this.prepareLoadingState();
     this.activeSubscription = this.tripCompareService
       .compare({
-        origin: raw.origin.trim().toUpperCase(),
-        destination: raw.destination.trim().toUpperCase(),
+        origin: extractPlaceCode(raw.origin),
+        destination: extractPlaceCode(raw.destination),
         departureDate: raw.departureDate,
         returnDate: raw.returnDate?.trim() ? raw.returnDate.trim() : null,
         passengers: Number(raw.passengers),
@@ -628,6 +752,7 @@ export class FlightSearchPageComponent {
         maxBudget:
           raw.maxBudget !== null && raw.maxBudget !== undefined ? Number(raw.maxBudget) : null,
         sortBy: raw.sortBy,
+        alternativeOrigins: alternativeOrigins.length > 0 ? alternativeOrigins : undefined,
       })
       .subscribe({
         next: (result) => {
@@ -648,8 +773,8 @@ export class FlightSearchPageComponent {
 
     const raw = this.form.getRawValue();
     const payload: FlightSearchRequest = {
-      origin: raw.origin.trim().toUpperCase(),
-      destination: raw.destination.trim().toUpperCase(),
+      origin: extractPlaceCode(raw.origin),
+      destination: extractPlaceCode(raw.destination),
       departureDate: raw.departureDate,
       returnDate: raw.returnDate?.trim() ? raw.returnDate.trim() : null,
       passengers: Number(raw.passengers),
@@ -693,8 +818,8 @@ export class FlightSearchPageComponent {
         ? Number(raw.stayDurationDays)
         : null;
     const payload: FlexibleFlightSearchRequest = {
-      origin: raw.origin.trim().toUpperCase(),
-      destination: raw.destination.trim().toUpperCase(),
+      origin: extractPlaceCode(raw.origin),
+      destination: extractPlaceCode(raw.destination),
       windowStartDate: raw.windowStartDate,
       windowEndDate: raw.windowEndDate,
       stayDurationDays: stay,
@@ -744,6 +869,7 @@ export class FlightSearchPageComponent {
     this.activeSubscription?.unsubscribe();
     this.trendSubscription?.unsubscribe();
     this.status.set('loading');
+    this.currentPage.set(1);
     this.response.set(null);
     this.flexibleResponse.set(null);
     this.compareResponse.set(null);

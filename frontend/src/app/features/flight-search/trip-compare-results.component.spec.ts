@@ -19,6 +19,7 @@ function sampleCompareResponse(): TripCompareResponse {
       degradedProviders: ['stub-stay'],
       dataSource: 'HYBRID_NAVITIA',
       checkedAt: '2027-05-01T10:15:00Z',
+      originCodes: ['PAR', 'GVA'],
     },
     options: [
       {
@@ -26,6 +27,7 @@ function sampleCompareResponse(): TripCompareResponse {
         mode: 'TRAIN',
         provider: 'navitia-sncf',
         carrierName: 'Eurostar',
+        originCode: 'GVA',
         transportPrice: 118,
         stayPrice: 200,
         stayLabel: 'Hôtel 3* (2 nuits)',
@@ -110,12 +112,16 @@ describe('TripCompareResultsComponent', () => {
     expect(el.textContent).toContain('Score 92.4 / 100');
     expect(el.textContent).toContain('Prix estimé');
     expect(el.textContent).toContain('Open Data SNCF / Navitia');
+    expect(el.textContent).toContain('Départs comparés : Paris (PAR), Genève (GVA)');
+    expect(el.textContent).toContain('Départ Genève (GVA)');
     expect(el.textContent).toContain('Mode dégradé : stub-stay');
 
     el.querySelector<HTMLButtonElement>('.detail-btn')?.click();
     fixture.detectChanges();
 
     expect(el.querySelector('.detail-panel')).toBeTruthy();
+    expect(el.textContent).toContain('10 mai · 08:13 → 10:33');
+    expect(el.textContent).toContain('Paris (PAR) → Londres (LON)');
     expect(el.textContent).toContain('ES 9009');
     expect(el.textContent).toContain('Voir & réserver le train');
     expect(el.textContent).toContain('Annulation gratuite');

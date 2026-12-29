@@ -44,6 +44,7 @@ export interface TripCompareRequest {
   readonly stayTier?: StayTier;
   readonly maxBudget: number | null;
   readonly sortBy: TripSortMode;
+  readonly alternativeOrigins?: readonly string[];
 }
 
 export interface StayOption {
@@ -77,6 +78,7 @@ export interface TripCompareMeta {
   readonly degradedProviders: readonly string[];
   readonly dataSource: string;
   readonly checkedAt?: string;
+  readonly originCodes?: readonly string[];
 }
 
 export interface TripCompareOption {
@@ -96,6 +98,7 @@ export interface TripCompareOption {
   readonly segments: readonly TransportSegment[];
   readonly bookingLinks: readonly BookingLink[];
   readonly priceType?: PriceType;
+  readonly originCode?: string;
 }
 
 export interface TripCompareResponse {

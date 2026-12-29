@@ -62,7 +62,7 @@ describe('HistoryPageComponent', () => {
     const { fixture, navigateSpy } = await setup();
     const el = fixture.nativeElement as HTMLElement;
 
-    expect(el.textContent).toContain('CDG → LIS');
+    expect(el.textContent).toContain('Paris-CDG (CDG) → Lisbonne (LIS)');
     expect(el.textContent).toContain('12 résultats');
 
     el.querySelector<HTMLButtonElement>('.relaunch-btn')?.click();

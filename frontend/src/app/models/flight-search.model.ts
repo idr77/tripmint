@@ -60,6 +60,7 @@ export interface FlightOffer {
   airlineName: string;
   expiresAt: string | null;
   slices: FlightSlice[];
+  bookingUrl?: string | null;
 }
 
 export interface FlightSearchResponse {

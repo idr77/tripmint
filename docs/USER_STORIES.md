@@ -139,13 +139,17 @@ Aucune fonctionnalité n'est codée « par la technique ». Chaque livraison sui
 
 ---
 
-### EPIC-F8 — APIs Réelles : Trains, Bus & Hébergements *(V5 · P2 · Partenariats)*
+### EPIC-F8 — APIs Réelles : Vols, Trains, Bus & Hébergements *(V5 · P2 · Open Data & Partenariats)*
 
 | ID | User Story fonctionnelle | Priorité | Charge | Statut |
 | :--- | :--- | :---: | :---: | :--- |
-| **US-F24** | **En tant que** voyageur, **je veux** voir des **horaires et gares train réels** (via SNCF/Navitia Open Data), avec mention claire si le prix est estimé. | `P2` | `M` | 🟡 Implémenté (`feature/epic-f8-real-api-adapters`) |
+| **US-F24** | **En tant que** voyageur, **je veux** voir des **horaires et gares train réels** (via SNCF/Navitia Open Data ou **Transitous / MOTIS 2** sans clé API), avec mention claire si le prix est estimé. | `P2` | `M` | 🟡 Implémenté (`feature/epic-f8-places-multi-origin`) |
 | **US-F25** | **En tant que** produit évolutif, **je veux** disposer d'un point d'extension `Adapter` bus activable par configuration dès qu'un partenariat est ouvert. | `P2` | `S` | 🟡 Implémenté (`feature/epic-f8-real-api-adapters`) |
-| **US-F26** | **En tant que** voyageur, **je veux** choisir parmi plusieurs **vraies offres d'hébergement** (photo, note, annulation gratuite, prix/nuit) et voir le budget total se recalculer. | `P2` | `L` | 🟡 Implémenté (`feature/epic-f8-real-api-adapters`) |
+| **US-F26** | **En tant que** voyageur, **je veux** choisir parmi plusieurs **vraies offres d'hébergement** (noms réels via **OpenStreetMap Overpass**, note, annulation gratuite, prix/nuit estimé) et voir le budget total se recalculer. | `P2` | `L` | 🟡 Implémenté (`feature/epic-f8-places-multi-origin`) |
+| **US-F29** | **En tant que** voyageur, **je veux** consulter des **tarifs de vols réels en cache** (via **Travelpayouts / Aviasales Data API v3**, alternative gratuite à Duffel Sandbox), **afin de** comparer de vrais prix de compagnies. | `P2` | `M` | 🟡 Implémenté (`feature/epic-f8-places-multi-origin`) |
+| **US-F30** | **En tant que** voyageur, **je veux** obtenir des **vols temps réel à la date exacte** (via **SerpAPI `google_flights`** free tier) combinés en **multi-providers** avec fallback automatique (ex. `serpapi` + `travelpayouts`), avec badge clair **`Tarif live`** / **`Date approchante`**, **afin de** ne plus obtenir `0` vol ni de badge `Démo` trompeur. | `P1` | `L` | 🟡 En cours (`feature/epic-f8-places-multi-origin`) |
+| **US-F31** | **En tant que** voyageur, **je veux** rechercher **n'importe quelle ville ou gare** (sans liste en dur) grâce au **géocodage dynamique** (Transitous `/geocode`), **afin que** toute destination européenne fonctionne en train, bus et hébergement. | `P1` | `M` | 🟡 Implémenté (`feature/epic-f8-places-multi-origin`) |
+| **US-F32** | **En tant que** voyageur, **je veux** consulter des **prix d'hébergements réels en temps réel** (via **SerpAPI `google_hotels`**), avec vraies notes, avis et liens directs, et bascule automatique sur OpenStreetMap Overpass si le quota est atteint, **afin que** le budget global Transport + Séjour reflète la réalité. | `P1` | `M` | 🟡 Implémenté (`feature/epic-f8-places-multi-origin`) |
 
 ---
 
@@ -272,5 +276,28 @@ Aucune fonctionnalité n'est codée « par la technique ». Chaque livraison sui
 | ID | User Story technique | Sert | Charge | Statut |
 | :--- | :--- | :---: | :---: | :--- |
 | **US-T31** | `NavitiaTrainAdapter` (`RestClient`, `MockRestServiceServer`), flag `TRAIN_PROVIDER_TYPE` et `priceType` (`LIVE`/`ESTIMATED`/`SANDBOX`/`DEMO`) | `US-F24` | `M` | 🟡 Implémenté (`feature/epic-f8-real-api-adapters`) |
-| **US-T32** | Configuration `BUS_PROVIDER_TYPE`, contrat d'adaptateur prêt + résilience par fournisseur | `US-F25` | `S` | 🟡 Implémenté (`feature/epic-f8-real-api-adapters`) |
-| **US-T33** | `StayProvider` → `List<StayOption>`, sélecteur hébergement UI & autocomplétion `PlaceSuggestion` | `US-F26` | `L` | 🟡 Implémenté partiellement (`feature/epic-f8-real-api-adapters` — `StayOption` & sélecteur livrés ; `PlaceSuggestion` à brancher avec API gares) |
+| **US-T32** | Configuration `BUS_PROVIDER_TYPE` + `TransitousBusAdapter` (`api.transitous.org/api/v1/plan` mode `COACH,BUS`, sans clé API, `PriceType.ESTIMATED`, `MockRestServiceServer`) | `US-F25` | `S` | 🟡 Implémenté (`feature/epic-f8-places-multi-origin`) |
+| **US-T33** | `StayProvider` → `List<StayOption>`, sélecteur hébergement UI & autocomplétion `PlaceSuggestion` + multi-aéroports/gares inter-villes | `US-F26` | `L` | 🟡 Implémenté (`feature/epic-f8-places-multi-origin` — `StayOption`, `GET /api/v1/places`, autocomplétion unifiée & `alternativeOrigins`) |
+| **US-T36** | `TransitousTrainAdapter` (`api.transitous.org/api/v1/plan`, sans clé API, DTOs confinés, `PriceType.ESTIMATED`, `MockRestServiceServer`) + flag `TRAIN_PROVIDER_TYPE=transitous` | `US-F24` | `M` | 🟡 Implémenté (`5c560a6`) |
+| **US-T37** | `OverpassStayAdapter` (`overpass-api.de`, vrais hôtels OSM, fallback `StubStayProvider`, `MockRestServiceServer`) + flag `STAY_PROVIDER_TYPE=overpass` | `US-F26` | `M` | 🟡 Implémenté (`5c560a6`) |
+| **US-T38** | `TravelpayoutsFlightAdapter` (`aviasales/v3/prices_for_dates`, vrais prix cachés via `TRAVELPAYOUTS_TOKEN`, `MockRestServiceServer`) + flag `FLIGHT_PROVIDER_TYPE=travelpayouts` | `US-F29` | `M` | 🟡 Implémenté (`5c560a6` / `789ca8f`) |
+| **US-T39** | `TransitousGeocoderService` (`api.transitous.org/api/v1/geocode`, cache mémoire thread-safe) branché dans `PlaceService`, `TransitousTrainAdapter`, `TransitousBusAdapter` et `OverpassStayAdapter` pour supprimer les listes/coordonnées en dur | `US-F31` | `M` | 🟡 En cours |
+| **US-T40** | `SerpApiFlightAdapter` (`google_flights` via `SERPAPI_KEY`, `MockRestServiceServer`) + `CompositeFlightProvider` (`FLIGHT_PROVIDER_TYPE=composite`, fallback/agrégation + déduplication) | `US-F30` | `L` | 🟡 En cours |
+| **US-T41** | Propagation correcte de `PriceType` (`LIVE`/`SANDBOX`/`ESTIMATED`/`DEMO`) dans `FlightTransportOption`/`FlightTransportProvider`, badge **`Date approchante`** en UI et suppression du pré-remplissage `Paris → Lisbonne` | `US-F30` | `S` | 🟡 Implémenté (`c648105`) |
+| **US-T42** | `SerpApiStayAdapter` (`engine=google_hotels` via `SERPAPI_KEY`, DTOs confinés, cache mémoire TTL 30 min, `PriceType.LIVE`, fallback automatique `OverpassStayAdapter`, flag `STAY_PROVIDER_TYPE=serpapi`, tests `MockRestServiceServer`) | `US-F32` | `M` | 🟡 Implémenté (`feature/epic-f8-places-multi-origin`) |
+
+---
+
+### EPIC-F9 — Internationalisation & Traduction FR / EN *(V5 / Backlog · P2)*
+
+| ID | User Story fonctionnelle | Priorité | Statut |
+| :--- | :--- | :---: | :--- |
+| **US-F27** | En tant que voyageur international, je veux basculer la langue de l'interface entre **Français (`fr-FR`)** et **Anglais (`en-GB`/`en-US`)** depuis le header, afin d'utiliser TripMint dans ma langue. | `P2` | 📋 Backlog |
+| **US-F28** | En tant que voyageur, je veux que les **dates, heures, devises et libellés** (ex. `11 janv. · 07:55 → 09:17` vs `Jan 11 · 07:55 → 09:17`) suivent automatiquement la locale choisie. | `P2` | 📋 Backlog |
+
+### EPIC-T11 — Implémentation Technique de `EPIC-F9` *(V5 / Backlog · P2)*
+
+| ID | User Story technique | Sert | Charge | Statut |
+| :--- | :--- | :---: | :---: | :--- |
+| **US-T34** | Mettre en place l'infrastructure i18n Angular (`@angular/localize` ou dictionnaire Signals léger) + persistance locale `localStorage` | `US-F27` | `M` | 📋 Backlog |
+| **US-T35** | Externaliser les libellés FR/EN et adapter `flight-format.utils.ts` (`Intl.DateTimeFormat` / `Intl.NumberFormat` pilotés par la locale active) + tests Vitest | `US-F28` | `M` | 📋 Backlog |

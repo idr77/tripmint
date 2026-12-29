@@ -1,4 +1,5 @@
 import { AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
+import { extractPlaceCode } from './flight-format.utils';
 
 const IATA_PATTERN = /^[A-Za-z]{3}$/;
 
@@ -8,7 +9,7 @@ export function iataCodeValidator(): ValidatorFn {
     if (!raw) {
       return null;
     }
-    return IATA_PATTERN.test(raw) ? null : { iataCode: true };
+    return IATA_PATTERN.test(extractPlaceCode(raw)) ? null : { iataCode: true };
   };
 }
 
@@ -24,8 +25,8 @@ export function nonBlankValidator(): ValidatorFn {
 
 export function flightSearchCrossFieldValidator(todayIsoProvider: () => string = todayUtcIso): ValidatorFn {
   return (group: AbstractControl): ValidationErrors | null => {
-    const origin = (group.get('origin')?.value as string | null)?.trim().toUpperCase() ?? '';
-    const destination = (group.get('destination')?.value as string | null)?.trim().toUpperCase() ?? '';
+    const origin = extractPlaceCode(group.get('origin')?.value as string | null);
+    const destination = extractPlaceCode(group.get('destination')?.value as string | null);
     const departureDate = (group.get('departureDate')?.value as string | null)?.trim() ?? '';
     const returnDate = (group.get('returnDate')?.value as string | null)?.trim() ?? '';
 
@@ -107,8 +108,8 @@ export function flexibleSearchCrossFieldValidator(
   maxSlots: number = MAX_FLEXIBLE_SLOTS,
 ): ValidatorFn {
   return (group: AbstractControl): ValidationErrors | null => {
-    const origin = (group.get('origin')?.value as string | null)?.trim().toUpperCase() ?? '';
-    const destination = (group.get('destination')?.value as string | null)?.trim().toUpperCase() ?? '';
+    const origin = extractPlaceCode(group.get('origin')?.value as string | null);
+    const destination = extractPlaceCode(group.get('destination')?.value as string | null);
     const windowStartDate = (group.get('windowStartDate')?.value as string | null)?.trim() ?? '';
     const windowEndDate = (group.get('windowEndDate')?.value as string | null)?.trim() ?? '';
     const rawStay = group.get('stayDurationDays')?.value as number | string | null | undefined;

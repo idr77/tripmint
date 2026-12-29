@@ -4,7 +4,10 @@
       <div class="summary-left">
         <strong>{{ res.meta.totalResults }}</strong>
         {{ res.meta.totalResults > 1 ? 'options classées' : 'option classée' }}
-        pour <strong>{{ res.meta.origin }} → {{ res.meta.destination }}</strong>
+        pour <strong>{{ formatPlaceLabel(res.meta.origin) }} → {{ formatPlaceLabel(res.meta.destination) }}</strong>
+        @if ((res.meta.originCodes?.length ?? 0) > 1) {
+          <span class="origin-pill">Départs comparés : {{ formatOriginList(res.meta.originCodes) }}</span>
+        }
         @if (res.meta.filteredOutByBudget > 0) {
           <span class="muted">({{ res.meta.filteredOutByBudget }} écartée(s) par le budget)</span>
         }
@@ -29,7 +32,7 @@
       </section>
     } @else {
       <ul class="option-list">
-        @for (option of res.options; track option.id) {
+        @for (option of pagedOptions(); track option.id) {
           <li>
             <article
               class="option-card"
@@ -46,6 +49,9 @@
                     {{ option.mode === 'TRAIN' ? '🚆 Train' : option.mode === 'BUS' ? '🚌 Bus' : '✈ Avion' }}
                   </span>
                   <strong class="carrier-name">{{ option.carrierName }}</strong>
+                  @if ((res.meta.originCodes?.length ?? 0) > 1 && option.originCode) {
+                    <span class="origin-pill">Départ {{ formatPlaceLabel(option.originCode) }}</span>
+                  }
                   <span class="score-pill">Score {{ option.score.toFixed(1) }} / 100</span>
                   <span
                     class="price-type-badge"
@@ -54,6 +60,9 @@
                   >
                     {{ priceTypeLabel(option.priceType) }}
                   </span>
+                  @if (isNearbyDate(option, res.meta.departureDate)) {
+                    <span class="price-type-badge estimated">Date approchante</span>
+                  }
                 </div>
                 <p class="option-meta">
                   Durée : {{ formatDuration(option.totalDurationMinutes) }}
@@ -86,6 +95,31 @@
           </li>
         }
       </ul>
+
+      @if (totalPages() > 1) {
+        <nav class="tm-pagination" aria-label="Pagination des résultats multi-modaux">
+          <button
+            type="button"
+            class="tm-btn tm-btn-secondary"
+            [disabled]="currentPage() === 1"
+            (click)="goToPage(currentPage() - 1)"
+          >
+            ← Précédent
+          </button>
+          <span class="tm-pagination-info">
+            Page <strong>{{ currentPage() }}</strong> sur {{ totalPages() }}
+            ({{ res.options.length }} résultats)
+          </span>
+          <button
+            type="button"
+            class="tm-btn tm-btn-secondary"
+            [disabled]="currentPage() === totalPages()"
+            (click)="goToPage(currentPage() + 1)"
+          >
+            Suivant →
+          </button>
+        </nav>
+      }
     }
 
     @if (selectedOption(); as detail) {
@@ -120,8 +154,8 @@
               <ul class="segment-list">
                 @for (seg of detail.segments; track $index) {
                   <li>
-                    <strong>{{ seg.originCode }} → {{ seg.destinationCode }}</strong>
-                    <span>{{ seg.departureAt }} → {{ seg.arrivalAt }}</span>
+                    <strong>{{ formatPlaceLabel(seg.originCode) }} → {{ formatPlaceLabel(seg.destinationCode) }}</strong>
+                    <span>{{ formatSegmentSchedule(seg.departureAt, seg.arrivalAt) }}</span>
                     <span class="option-meta">
                       {{ seg.carrierName }} {{ seg.serviceNumber }} · {{ formatDuration(seg.durationMinutes) }}
                     </span>
@@ -145,7 +179,7 @@
                     <div class="stay-option-main">
                       <strong>{{ stay.propertyName }}</strong>
                       <span class="option-meta">
-                        {{ stay.category }} · {{ stay.neighborhood }} · ★ {{ stay.rating.toFixed(1) }}/10 ({{ stay.reviewCount }} avis)
+                        {{ stay.category }} · {{ stay.neighborhood }} · ★ {{ stay.rating.toFixed(1) }}/10 ({{ stay.reviewCount }} avis) · {{ priceTypeLabel(stay.priceType) }}
                       </span>
                       @if (stay.freeCancellation) {
                         <span class="cancel-badge">Annulation gratuite</span>
@@ -187,11 +221,11 @@
                 @for (link of detail.bookingLinks; track link.url) {
                   <a
                     class="tm-btn tm-btn-primary"
-                    [href]="link.url"
+                    [href]="resolveBookingUrl(link)"
                     target="_blank"
                     rel="noopener noreferrer"
                   >
-                    {{ link.label }} ({{ link.partner }})
+                    {{ link.label }} ({{ resolveBookingPartner(link) }})
                   </a>
                 }
               </div>

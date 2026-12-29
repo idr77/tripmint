@@ -26,6 +26,24 @@ tripmint:
     api-key: ${NAVITIA_API_KEY:}
     connect-timeout: 3s
     read-timeout: 8s
+  transitous:
+    base-url: ${TRANSITOUS_BASE_URL:https://api.transitous.org/api/v1}
+    connect-timeout: 3s
+    read-timeout: 10s
+  overpass:
+    base-url: ${OVERPASS_BASE_URL:https://overpass-api.de/api/interpreter}
+    connect-timeout: 3s
+    read-timeout: 10s
+  travelpayouts:
+    base-url: ${TRAVELPAYOUTS_BASE_URL:https://api.travelpayouts.com}
+    token: ${TRAVELPAYOUTS_TOKEN:}
+    connect-timeout: 3s
+    read-timeout: 10s
+  serpapi:
+    base-url: ${SERPAPI_BASE_URL:https://serpapi.com}
+    api-key: ${SERPAPI_KEY:}
+    connect-timeout: 3s
+    read-timeout: 12s
   flexible-search:
     max-slots: 7
     time-budget: 25s
@@ -39,6 +57,9 @@ tripmint:
     connect-timeout: 3s
     read-timeout: 12s
     supplier-timeout-ms: 10000
+  multimodal:
+    max-concurrency: ${MULTIMODAL_MAX_CONCURRENCY:4}
+    provider-timeout: ${MULTIMODAL_PROVIDER_TIMEOUT:15s}
   jwt:
     secret: ${JWT_SECRET:}
     expiration-seconds: ${JWT_EXPIRATION_SECONDS:86400}

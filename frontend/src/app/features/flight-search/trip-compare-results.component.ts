@@ -1,11 +1,16 @@
-import { Component, computed, HostListener, input, signal } from '@angular/core';
+import { Component, computed, effect, HostListener, input, signal } from '@angular/core';
 import {
   PriceType,
   StayOption,
   TripCompareOption,
   TripCompareResponse,
 } from '../../models/trip-compare.model';
-import { formatDuration, formatPrice } from './flight-format.utils';
+import {
+  formatDuration,
+  formatPlaceLabel,
+  formatPrice,
+  formatSegmentSchedule,
+} from './flight-format.utils';
 
 @Component({
   selector: 'app-trip-compare-results',
@@ -14,11 +19,22 @@ import { formatDuration, formatPrice } from './flight-format.utils';
 })
 export class TripCompareResultsComponent {
   readonly response = input.required<TripCompareResponse>();
+  protected readonly pageSize = 10;
 
+  protected readonly currentPage = signal(1);
   protected readonly selectedOptionId = signal<string | null>(null);
   protected readonly selectedStayId = signal<string | null>(null);
 
   protected readonly isEmpty = computed(() => this.response().options.length === 0);
+
+  protected readonly totalPages = computed(() =>
+    Math.max(1, Math.ceil(this.response().options.length / this.pageSize)),
+  );
+
+  protected readonly pagedOptions = computed(() => {
+    const start = (this.currentPage() - 1) * this.pageSize;
+    return this.response().options.slice(start, start + this.pageSize);
+  });
 
   protected readonly selectedOption = computed<TripCompareOption | null>(() => {
     const id = this.selectedOptionId();
@@ -56,6 +72,14 @@ export class TripCompareResultsComponent {
         return 'Duffel Sandbox (vols réels test)';
       case 'HYBRID_DEMO':
         return 'Hybride : Duffel Sandbox + stubs train/séjour';
+      case 'TRANSITOUS_OPEN_DATA':
+        return 'Transitous / OpenStreetMap (horaires réels, prix estimé)';
+      case 'HYBRID_TRANSITOUS':
+        return 'Hybride : Transitous / OpenStreetMap + autres modes';
+      case 'TRAVELPAYOUTS_LIVE':
+        return 'Travelpayouts / Aviasales (tarifs réels en cache)';
+      case 'HYBRID_TRAVELPAYOUTS':
+        return 'Hybride : Travelpayouts + autres modes';
       case 'NAVITIA_OPEN_DATA':
         return 'Open Data SNCF / Navitia (horaires réels, prix estimé)';
       case 'HYBRID_NAVITIA':
@@ -79,6 +103,32 @@ export class TripCompareResultsComponent {
 
   protected readonly formatPrice = formatPrice;
   protected readonly formatDuration = formatDuration;
+  protected readonly formatPlaceLabel = formatPlaceLabel;
+  protected readonly formatSegmentSchedule = formatSegmentSchedule;
+
+  constructor() {
+    effect(() => {
+      this.response();
+      this.currentPage.set(1);
+    });
+  }
+
+  protected formatOriginList(codes: readonly string[] | undefined): string {
+    return (codes ?? []).map((code) => formatPlaceLabel(code)).join(', ');
+  }
+
+  protected goToPage(page: number): void {
+    const clamped = Math.min(Math.max(1, page), this.totalPages());
+    this.currentPage.set(clamped);
+  }
+
+  protected isNearbyDate(option: TripCompareOption, requestedDate: string): boolean {
+    if (option.mode !== 'FLIGHT' || option.segments.length === 0 || !requestedDate) {
+      return false;
+    }
+    const firstDep = option.segments[0].departureAt?.slice(0, 10);
+    return Boolean(firstDep && firstDep !== requestedDate.slice(0, 10));
+  }
 
   protected priceTypeLabel(priceType?: PriceType): string {
     switch (priceType) {
@@ -91,6 +141,29 @@ export class TripCompareResultsComponent {
       default:
         return 'Démo';
     }
+  }
+
+  protected resolveBookingUrl(link: { readonly partner: string; readonly url: string }): string {
+    if (link.partner.toLowerCase().includes('booking')) {
+      const stay = this.selectedStay();
+      if (stay?.bookingUrl) {
+        return stay.bookingUrl;
+      }
+    }
+    return link.url;
+  }
+
+  protected resolveBookingPartner(link: { readonly partner: string; readonly url: string }): string {
+    if (link.partner.toLowerCase().includes('booking')) {
+      const stayUrl = this.selectedStay()?.bookingUrl ?? '';
+      if (stayUrl.includes('google.com')) {
+        return 'Google Hotels';
+      }
+      if (stayUrl && !stayUrl.includes('booking.com')) {
+        return 'Site hôtel';
+      }
+    }
+    return link.partner;
   }
 
   protected selectStay(stay: StayOption): void {

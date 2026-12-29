@@ -77,9 +77,14 @@ public class TripCompareService {
 				.filter(provider -> requestedModes.contains(provider.mode()))
 				.toList();
 
+		List<String> originCodes = new ArrayList<>();
+		originCodes.add(request.origin());
+		originCodes.addAll(request.alternativeOrigins());
+
 		List<String> degradedProviders = new ArrayList<>();
-		List<TransportOption> allOptions = new ArrayList<>();
-		int failedProviders = 0;
+		List<OriginOption> allOptions = new ArrayList<>();
+		int failedCalls = 0;
+		int totalCalls = 0;
 		int timeoutFailures = 0;
 		ProviderTimeoutException lastTimeout = null;
 		ExternalProviderException lastProviderError = null;
@@ -90,36 +95,51 @@ public class TripCompareService {
 		long timeoutMillis = properties.providerTimeout().toMillis();
 
 		try (ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor()) {
-			List<ProviderCall> transportCalls = activeProviders.stream()
-					.map(provider -> new ProviderCall(
+			List<ProviderCall> transportCalls = new ArrayList<>();
+			for (String originCode : originCodes) {
+				TripCompareRequest originRequest = originCode.equals(request.origin())
+						? request
+						: request.withOrigin(originCode);
+				for (TransportProvider provider : activeProviders) {
+					transportCalls.add(new ProviderCall(
+							originCode,
+							originRequest,
 							provider.providerName(),
-							executor.submit(() -> runBounded(concurrencyLimit, () -> provider.search(request)))))
-					.toList();
+							executor.submit(() -> runBounded(concurrencyLimit, () -> provider.search(originRequest)))));
+				}
+			}
+			totalCalls = transportCalls.size();
 
 			Future<List<StayOption>> stayFuture = (request.includeStay() && nights > 0)
 					? executor.submit(() -> runBounded(concurrencyLimit, () -> stayProvider.listOptions(request, nights)))
 					: null;
 
+			boolean multiOrigin = originCodes.size() > 1;
 			for (ProviderCall call : transportCalls) {
+				String degradedLabel = multiOrigin
+						? call.providerName() + "@" + call.originCode()
+						: call.providerName();
 				try {
-					allOptions.addAll(call.future().get(timeoutMillis, TimeUnit.MILLISECONDS));
+					for (TransportOption option : call.future().get(timeoutMillis, TimeUnit.MILLISECONDS)) {
+						allOptions.add(new OriginOption(call.originCode(), call.request(), option));
+					}
 				} catch (TimeoutException ex) {
 					call.future().cancel(true);
-					failedProviders++;
+					failedCalls++;
 					timeoutFailures++;
 					lastTimeout = new ProviderTimeoutException("Transport provider timed out: " + call.providerName(), ex);
-					degradedProviders.add(call.providerName());
-					log.warn("Transport provider '{}' timed out after {} ms during compare", call.providerName(), timeoutMillis);
+					degradedProviders.add(degradedLabel);
+					log.warn("Transport provider '{}' ({}) timed out after {} ms during compare", call.providerName(), call.originCode(), timeoutMillis);
 				} catch (InterruptedException ex) {
 					Thread.currentThread().interrupt();
 					call.future().cancel(true);
-					failedProviders++;
+					failedCalls++;
 					timeoutFailures++;
 					lastTimeout = new ProviderTimeoutException("Interrupted while waiting on " + call.providerName(), ex);
-					degradedProviders.add(call.providerName());
+					degradedProviders.add(degradedLabel);
 				} catch (ExecutionException ex) {
 					Throwable cause = ex.getCause() != null ? ex.getCause() : ex;
-					failedProviders++;
+					failedCalls++;
 					if (cause instanceof ProviderTimeoutException timeoutEx) {
 						timeoutFailures++;
 						lastTimeout = timeoutEx;
@@ -128,8 +148,8 @@ public class TripCompareService {
 					} else {
 						lastProviderError = new ExternalProviderException("Provider failed: " + call.providerName(), cause);
 					}
-					degradedProviders.add(call.providerName());
-					log.warn("Transport provider '{}' failed during compare: {}", call.providerName(), cause.getMessage());
+					degradedProviders.add(degradedLabel);
+					log.warn("Transport provider '{}' ({}) failed during compare: {}", call.providerName(), call.originCode(), cause.getMessage());
 				}
 			}
 
@@ -170,8 +190,8 @@ public class TripCompareService {
 			}
 		}
 
-		if (!activeProviders.isEmpty() && failedProviders == activeProviders.size()) {
-			if (timeoutFailures == failedProviders && lastTimeout != null) {
+		if (totalCalls > 0 && failedCalls == totalCalls) {
+			if (timeoutFailures == failedCalls && lastTimeout != null) {
 				throw lastTimeout;
 			}
 			throw lastProviderError != null
@@ -185,10 +205,12 @@ public class TripCompareService {
 		Optional<StayEstimate> resolvedStay = stayEstimate;
 
 		List<TripScoringService.ScoredCandidate> allCandidates = allOptions.stream()
-				.map(option -> {
+				.map(entry -> {
+					TransportOption option = entry.option();
 					BigDecimal total = stayPrice == null ? option.price() : option.price().add(stayPrice);
-					List<BookingLink> links = bookingLinkBuilder.buildLinks(request, option, resolvedStay);
-					return new TripScoringService.ScoredCandidate(option, stayPrice, stayLabel, stayDetails, total, links);
+					List<BookingLink> links = bookingLinkBuilder.buildLinks(entry.request(), option, resolvedStay);
+					return new TripScoringService.ScoredCandidate(
+							option, stayPrice, stayLabel, stayDetails, total, links, entry.originCode());
 				})
 				.toList();
 
@@ -214,19 +236,36 @@ public class TripCompareService {
 				filteredOutByBudget,
 				List.copyOf(degradedProviders),
 				dataSource,
-				Instant.now());
+				Instant.now(),
+				List.copyOf(originCodes));
 		return new TripCompareResponse(meta, ranked, List.copyOf(stayOptions));
 	}
 
 	private String resolveDataSource(List<TransportProvider> activeProviders) {
 		boolean hasDuffel = activeProviders.stream()
 				.anyMatch(p -> p.providerName().toLowerCase().contains("duffel"));
+		boolean hasTravelpayouts = activeProviders.stream()
+				.anyMatch(p -> p.providerName().toLowerCase().contains("travelpayouts"));
 		boolean hasNavitia = activeProviders.stream()
 				.anyMatch(p -> p.providerName().toLowerCase().contains("navitia"));
+		boolean hasTransitous = activeProviders.stream()
+				.anyMatch(p -> p.providerName().toLowerCase().contains("transitous"));
 		boolean hasStub = activeProviders.stream()
 				.anyMatch(p -> p.providerName().toLowerCase().contains("stub"));
-		if (hasNavitia && (hasDuffel || hasStub)) {
+		if (hasTransitous && (hasDuffel || hasTravelpayouts || hasStub)) {
+			return "HYBRID_TRANSITOUS";
+		}
+		if (hasTransitous) {
+			return "TRANSITOUS_OPEN_DATA";
+		}
+		if (hasNavitia && (hasDuffel || hasTravelpayouts || hasStub)) {
 			return "HYBRID_NAVITIA";
+		}
+		if (hasTravelpayouts && hasStub) {
+			return "HYBRID_TRAVELPAYOUTS";
+		}
+		if (hasTravelpayouts) {
+			return "TRAVELPAYOUTS_LIVE";
 		}
 		if (hasDuffel && hasStub) {
 			return "HYBRID_DEMO";
@@ -263,6 +302,13 @@ public class TripCompareService {
 		T get() throws Exception;
 	}
 
-	private record ProviderCall(String providerName, Future<List<TransportOption>> future) {
+	private record ProviderCall(
+			String originCode,
+			TripCompareRequest request,
+			String providerName,
+			Future<List<TransportOption>> future) {
+	}
+
+	private record OriginOption(String originCode, TripCompareRequest request, TransportOption option) {
 	}
 }

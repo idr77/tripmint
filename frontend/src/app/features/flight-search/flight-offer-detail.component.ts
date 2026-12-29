@@ -2,6 +2,7 @@ import { Component, computed, input, output } from '@angular/core';
 import { FlightOffer } from '../../models/flight-search.model';
 import {
   formatDuration,
+  formatPlaceLabel,
   formatPrice,
   formatShortDate,
   formatTime,
@@ -21,13 +22,18 @@ export class FlightOfferDetailComponent {
   readonly closed = output<void>();
 
   protected readonly formatDuration = formatDuration;
+  protected readonly formatPlaceLabel = formatPlaceLabel;
   protected readonly formatPrice = formatPrice;
   protected readonly formatShortDate = formatShortDate;
   protected readonly formatTime = formatTime;
   protected readonly stopsLabel = stopsLabel;
 
   protected readonly bookingUrl = computed(() => {
-    const slices = this.offer().slices;
+    const offer = this.offer();
+    if (offer.bookingUrl) {
+      return offer.bookingUrl;
+    }
+    const slices = offer.slices;
     if (slices.length === 0) {
       return null;
     }
@@ -37,7 +43,7 @@ export class FlightOfferDetailComponent {
     const query = retDate
       ? `Flights from ${outbound.origin} to ${outbound.destination} on ${depDate} through ${retDate}`
       : `Flights from ${outbound.origin} to ${outbound.destination} on ${depDate}`;
-    return `https://www.google.com/travel/flights?q=${encodeURIComponent(query)}`;
+    return `https://www.google.com/travel/flights?q=${encodeURIComponent(query)}&curr=EUR`;
   });
 
   protected formatExpiry(isoInstant: string | null): string | null {

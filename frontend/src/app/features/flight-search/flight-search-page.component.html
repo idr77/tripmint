@@ -25,20 +25,49 @@
       </button>
     </div>
 
-    <div class="city-hints" aria-label="Codes villes multi-aéroports">
-      <span class="presets-label">Multi-aéroports :</span>
-      @for (city of cityCodeSuggestions; track city.code) {
-        <button
-          type="button"
-          class="city-chip"
-          [disabled]="status() === 'loading'"
-          (click)="applyCityOrigin(city.code)"
-        >
-          {{ city.label }}
-        </button>
-      }
-    </div>
+    @if (testToolsAvailable()) {
+      <button
+        type="button"
+        class="test-tools-toggle"
+        [class.active]="testToolsOpen()"
+        [attr.aria-expanded]="testToolsOpen()"
+        (click)="toggleTestTools()"
+      >
+        ⚙ Outils de test
+      </button>
+    }
   </div>
+
+  @if (testToolsOpen()) {
+    <div class="test-tools-bar" aria-label="Raccourcis de test">
+      <div class="city-hints" aria-label="Codes villes multi-aéroports">
+        <span class="presets-label">Multi-aéroports :</span>
+        @for (city of cityCodeSuggestions; track city.code) {
+          <button
+            type="button"
+            class="city-chip"
+            [disabled]="status() === 'loading'"
+            (click)="applyCityOrigin(city.code)"
+          >
+            {{ city.label }}
+          </button>
+        }
+      </div>
+      <div class="presets">
+        <span class="presets-label">Tester rapidement :</span>
+        @for (preset of presets; track preset.label) {
+          <button
+            type="button"
+            class="preset-chip"
+            [disabled]="status() === 'loading'"
+            (click)="applyPreset(preset)"
+          >
+            {{ preset.label }}
+          </button>
+        }
+      </div>
+    </div>
+  }
 
   @if (searchMode() === 'fixed') {
     <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
@@ -106,27 +135,31 @@
         </p>
       }
 
-      <div class="form-grid">
-        <div class="field">
-          <label for="origin">Départ (aéroport ou ville IATA)</label>
+      <div class="route-row">
+        <div class="field place-field">
+          <label for="origin">Départ</label>
           <input
             id="origin"
             type="text"
             formControlName="origin"
-            maxlength="3"
-            placeholder="PAR, CDG, ORY"
+            placeholder="Paris, Lyon, gare ou code IATA"
             autocomplete="off"
-            list="origin-airports"
+            (input)="onPlaceInput('origin', $any($event.target).value)"
           />
-          <datalist id="origin-airports">
-            @for (airport of originSuggestions(); track airport.iataCode) {
-              <option [value]="airport.iataCode">
-                {{ airport.iataCode }} — {{ airport.name }} ({{ airport.cityName }})
-              </option>
-            }
-          </datalist>
-          @if (form.controls.origin.touched && form.controls.origin.invalid) {
-            <small class="field-error">Code IATA à 3 lettres requis (ex. PAR ou CDG).</small>
+          @if (activePlaceField() === 'origin' && placeSuggestions().length > 0) {
+            <ul class="place-dropdown" role="listbox" aria-label="Suggestions de départ">
+              @for (place of placeSuggestions(); track place.type + place.code + place.name) {
+                <li>
+                  <button type="button" (click)="selectPlace('origin', place)">
+                    <span class="place-type">{{ placeTypeLabel(place.type) }}</span>
+                    <span>{{ place.name }} <strong>({{ place.code }})</strong></span>
+                  </button>
+                </li>
+              }
+            </ul>
+          }
+          @if (form.controls.origin.touched && form.controls.origin.invalid && activePlaceField() !== 'origin') {
+            <small class="field-error">Sélectionnez un lieu dans la liste ou saisissez un code à 3 lettres.</small>
           }
         </div>
 
@@ -142,31 +175,63 @@
           </button>
         </div>
 
-        <div class="field">
-          <label for="destination">Destination (IATA)</label>
+        <div class="field place-field">
+          <label for="destination">Destination</label>
           <input
             id="destination"
             type="text"
             formControlName="destination"
-            maxlength="3"
-            placeholder="LIS, LON"
+            placeholder="Lisbonne, Londres, Rome..."
             autocomplete="off"
-            list="destination-airports"
+            (input)="onPlaceInput('destination', $any($event.target).value)"
           />
-          <datalist id="destination-airports">
-            @for (airport of destinationSuggestions(); track airport.iataCode) {
-              <option [value]="airport.iataCode">
-                {{ airport.iataCode }} — {{ airport.name }} ({{ airport.cityName }})
-              </option>
-            }
-          </datalist>
-          @if (form.controls.destination.touched && form.controls.destination.invalid) {
-            <small class="field-error">Code IATA à 3 lettres requis (ex. LIS).</small>
+          @if (activePlaceField() === 'destination' && placeSuggestions().length > 0) {
+            <ul class="place-dropdown" role="listbox" aria-label="Suggestions de destination">
+              @for (place of placeSuggestions(); track place.type + place.code + place.name) {
+                <li>
+                  <button type="button" (click)="selectPlace('destination', place)">
+                    <span class="place-type">{{ placeTypeLabel(place.type) }}</span>
+                    <span>{{ place.name }} <strong>({{ place.code }})</strong></span>
+                  </button>
+                </li>
+              }
+            </ul>
+          }
+          @if (form.controls.destination.touched && form.controls.destination.invalid && activePlaceField() !== 'destination') {
+            <small class="field-error">Sélectionnez un lieu dans la liste ou saisissez un code à 3 lettres.</small>
           }
           @if (form.hasError('sameAirport') && (form.controls.destination.touched || form.controls.origin.touched)) {
             <small class="field-error">La destination doit être différente du départ.</small>
           }
         </div>
+      </div>
+
+      <div class="form-grid">
+        @if (isMultimodal()) {
+          <div class="field place-field">
+            <label for="alternativeOrigins">Autres départs</label>
+            <input
+              id="alternativeOrigins"
+              type="text"
+              formControlName="alternativeOrigins"
+              placeholder="ex. GVA, MRS"
+              autocomplete="off"
+              (input)="onPlaceInput('altOrigin', $any($event.target).value)"
+            />
+            @if (activePlaceField() === 'altOrigin' && placeSuggestions().length > 0) {
+              <ul class="place-dropdown" role="listbox" aria-label="Suggestions de départs alternatifs">
+                @for (place of placeSuggestions(); track place.type + place.code + place.name) {
+                  <li>
+                    <button type="button" (click)="selectPlace('altOrigin', place)">
+                      <span class="place-type">{{ placeTypeLabel(place.type) }}</span>
+                      <span>{{ place.name }} <strong>({{ place.code }})</strong></span>
+                    </button>
+                  </li>
+                }
+              </ul>
+            }
+          </div>
+        }
 
         <div class="field">
           <label for="departureDate">Date aller</label>
@@ -180,7 +245,7 @@
         </div>
 
         <div class="field">
-          <label for="returnDate">Date retour (optionnel)</label>
+          <label for="returnDate">Date retour</label>
           <input
             id="returnDate"
             type="date"
@@ -247,20 +312,6 @@
       </div>
 
       <div class="form-footer">
-        <div class="presets">
-          <span class="presets-label">Tester rapidement :</span>
-          @for (preset of presets; track preset.label) {
-            <button
-              type="button"
-              class="preset-chip"
-              [disabled]="status() === 'loading'"
-              (click)="applyPreset(preset)"
-            >
-              {{ preset.label }}
-            </button>
-          }
-        </div>
-
         <button type="submit" class="tm-btn tm-btn-primary submit-btn" [disabled]="status() === 'loading'">
           @if (status() === 'loading') {
             Recherche en cours...
@@ -278,27 +329,31 @@
         <span class="flex-hint-pill">✈ Dates flexibles : avion uniquement (jusqu'à {{ maxFlexibleSlots }} créneaux)</span>
       </div>
 
-      <div class="form-grid">
-        <div class="field">
-          <label for="flex-origin">Départ (aéroport ou ville IATA)</label>
+      <div class="route-row">
+        <div class="field place-field">
+          <label for="flex-origin">Départ</label>
           <input
             id="flex-origin"
             type="text"
             formControlName="origin"
-            maxlength="3"
-            placeholder="PAR, CDG, ORY"
+            placeholder="Paris, CDG, Orly..."
             autocomplete="off"
-            list="origin-airports"
+            (input)="onPlaceInput('flexOrigin', $any($event.target).value)"
           />
-          <datalist id="origin-airports">
-            @for (airport of originSuggestions(); track airport.iataCode) {
-              <option [value]="airport.iataCode">
-                {{ airport.iataCode }} — {{ airport.name }} ({{ airport.cityName }})
-              </option>
-            }
-          </datalist>
-          @if (flexibleForm.controls.origin.touched && flexibleForm.controls.origin.invalid) {
-            <small class="field-error">Code IATA à 3 lettres requis (ex. PAR ou CDG).</small>
+          @if (activePlaceField() === 'flexOrigin' && placeSuggestions().length > 0) {
+            <ul class="place-dropdown" role="listbox" aria-label="Suggestions de départ">
+              @for (place of placeSuggestions(); track place.type + place.code + place.name) {
+                <li>
+                  <button type="button" (click)="selectPlace('flexOrigin', place)">
+                    <span class="place-type">{{ placeTypeLabel(place.type) }}</span>
+                    <span>{{ place.name }} <strong>({{ place.code }})</strong></span>
+                  </button>
+                </li>
+              }
+            </ul>
+          }
+          @if (flexibleForm.controls.origin.touched && flexibleForm.controls.origin.invalid && activePlaceField() !== 'flexOrigin') {
+            <small class="field-error">Sélectionnez un lieu dans la liste ou saisissez un code à 3 lettres.</small>
           }
         </div>
 
@@ -314,32 +369,38 @@
           </button>
         </div>
 
-        <div class="field">
-          <label for="flex-destination">Destination (IATA)</label>
+        <div class="field place-field">
+          <label for="flex-destination">Destination</label>
           <input
             id="flex-destination"
             type="text"
             formControlName="destination"
-            maxlength="3"
-            placeholder="LIS"
+            placeholder="Lisbonne, Dubaï..."
             autocomplete="off"
-            list="destination-airports"
+            (input)="onPlaceInput('flexDestination', $any($event.target).value)"
           />
-          <datalist id="destination-airports">
-            @for (airport of destinationSuggestions(); track airport.iataCode) {
-              <option [value]="airport.iataCode">
-                {{ airport.iataCode }} — {{ airport.name }} ({{ airport.cityName }})
-              </option>
-            }
-          </datalist>
-          @if (flexibleForm.controls.destination.touched && flexibleForm.controls.destination.invalid) {
-            <small class="field-error">Code IATA à 3 lettres requis (ex. LIS).</small>
+          @if (activePlaceField() === 'flexDestination' && placeSuggestions().length > 0) {
+            <ul class="place-dropdown" role="listbox" aria-label="Suggestions de destination">
+              @for (place of placeSuggestions(); track place.type + place.code + place.name) {
+                <li>
+                  <button type="button" (click)="selectPlace('flexDestination', place)">
+                    <span class="place-type">{{ placeTypeLabel(place.type) }}</span>
+                    <span>{{ place.name }} <strong>({{ place.code }})</strong></span>
+                  </button>
+                </li>
+              }
+            </ul>
+          }
+          @if (flexibleForm.controls.destination.touched && flexibleForm.controls.destination.invalid && activePlaceField() !== 'flexDestination') {
+            <small class="field-error">Sélectionnez un lieu dans la liste ou saisissez un code à 3 lettres.</small>
           }
           @if (flexibleForm.hasError('sameAirport') && (flexibleForm.controls.destination.touched || flexibleForm.controls.origin.touched)) {
             <small class="field-error">La destination doit être différente du départ.</small>
           }
         </div>
+      </div>
 
+      <div class="form-grid">
         <div class="field">
           <label for="windowStartDate">Début de période</label>
           <input id="windowStartDate" type="date" formControlName="windowStartDate" [min]="minDate" />
@@ -352,7 +413,7 @@
         </div>
 
         <div class="field">
-          <label for="windowEndDate">Fin de période (retour inclus)</label>
+          <label for="windowEndDate">Fin de période</label>
           <input
             id="windowEndDate"
             type="date"
@@ -370,7 +431,7 @@
         </div>
 
         <div class="field">
-          <label for="stayDurationDays">Durée du séjour (jours)</label>
+          <label for="stayDurationDays">Durée (jours)</label>
           <input
             id="stayDurationDays"
             type="number"
@@ -460,20 +521,6 @@
       }
 
       <div class="form-footer">
-        <div class="presets">
-          <span class="presets-label">Tester rapidement :</span>
-          @for (preset of presets; track preset.label) {
-            <button
-              type="button"
-              class="preset-chip"
-              [disabled]="status() === 'loading'"
-              (click)="applyPreset(preset)"
-            >
-              {{ preset.label }}
-            </button>
-          }
-        </div>
-
         <button
           type="submit"
           class="tm-btn tm-btn-primary submit-btn"
@@ -587,7 +634,7 @@
               <div>
                 <strong>{{ res.meta.totalReturned }}</strong>
                 {{ res.meta.totalReturned > 1 ? 'offres trouvées' : 'offre trouvée' }}
-                pour <strong>{{ res.meta.origin }} → {{ res.meta.destination }}</strong>
+                pour <strong>{{ formatPlaceLabel(res.meta.origin) }} → {{ formatPlaceLabel(res.meta.destination) }}</strong>
                 @if (res.meta.filteredOutByBudget > 0) {
                   <span class="muted">({{ res.meta.filteredOutByBudget }} masquées au-dessus du budget)</span>
                 }
@@ -600,13 +647,16 @@
             }
 
             <ul class="offers-list">
-              @for (offer of res.offers; track offer.id) {
+              @for (offer of pagedOffers(); track offer.id) {
                 <li>
                   <article class="offer-card" (click)="openOfferDetail(offer)">
                     <div class="offer-main">
                       <div class="airline">
                         <span class="airline-code">{{ offer.airlineCode }}</span>
                         <span class="airline-name">{{ offer.airlineName }}</span>
+                        @if (isNearbyFlightDate(offer, res.meta.departureDate)) {
+                          <span class="stops">Date approchante</span>
+                        }
                       </div>
 
                       <div class="slices">
@@ -614,9 +664,9 @@
                           <div class="slice-row">
                             <span class="dir">{{ slice.direction === 'OUTBOUND' ? 'Aller' : 'Retour' }}</span>
                             <span class="hours">
-                              <strong>{{ formatTime(slice.departureAt) }}</strong> {{ slice.origin }}
+                              <strong>{{ formatTime(slice.departureAt) }}</strong> {{ formatPlaceLabel(slice.origin) }}
                               →
-                              <strong>{{ formatTime(slice.arrivalAt) }}</strong> {{ slice.destination }}
+                              <strong>{{ formatTime(slice.arrivalAt) }}</strong> {{ formatPlaceLabel(slice.destination) }}
                             </span>
                             <span class="meta">
                               {{ formatShortDate(slice.departureAt) }} · {{ formatDuration(slice.durationMinutes) }}
@@ -643,6 +693,31 @@
                 </li>
               }
             </ul>
+
+            @if (totalPages() > 1) {
+              <nav class="tm-pagination" aria-label="Pagination des offres de vols">
+                <button
+                  type="button"
+                  class="tm-btn tm-btn-secondary"
+                  [disabled]="currentPage() === 1"
+                  (click)="goToPage(currentPage() - 1)"
+                >
+                  ← Précédent
+                </button>
+                <span class="tm-pagination-info">
+                  Page <strong>{{ currentPage() }}</strong> sur {{ totalPages() }}
+                  ({{ res.offers.length }} offres)
+                </span>
+                <button
+                  type="button"
+                  class="tm-btn tm-btn-secondary"
+                  [disabled]="currentPage() === totalPages()"
+                  (click)="goToPage(currentPage() + 1)"
+                >
+                  Suivant →
+                </button>
+              </nav>
+            }
           </section>
         }
       }
@@ -688,7 +763,7 @@
                 <strong>{{ flexRes.meta.returnedSlots }}</strong>
                 {{ flexRes.meta.returnedSlots > 1 ? 'créneaux retenus' : 'créneau retenu' }}
                 sur {{ flexRes.meta.evaluatedSlots }} explorés pour
-                <strong>{{ flexRes.meta.origin }} → {{ flexRes.meta.destination }}</strong>
+                <strong>{{ formatPlaceLabel(flexRes.meta.origin) }} → {{ formatPlaceLabel(flexRes.meta.destination) }}</strong>
                 @if (flexRes.meta.filteredOutByBudget > 0) {
                   <span class="muted">({{ flexRes.meta.filteredOutByBudget }} masqués au-dessus du budget)</span>
                 }
@@ -727,7 +802,7 @@
                         </strong>
                         @if (slot.bestOffer.slices[0]; as outbound) {
                           <span class="airport-pill">
-                            {{ outbound.origin }} → {{ outbound.destination }}
+                            {{ formatPlaceLabel(outbound.origin) }} → {{ formatPlaceLabel(outbound.destination) }}
                           </span>
                         }
                       </div>
