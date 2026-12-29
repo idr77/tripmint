@@ -73,5 +73,13 @@
         </a>
       </footer>
     }
+
+    <app-trip-export-checklist
+      [tripId]="offer().id"
+      [title]="offer().airlineName + ' (' + offer().airlineCode + ')'"
+      mode="FLIGHT"
+      [segments]="calendarSegments()"
+      [bookingUrl]="bookingUrl()"
+    />
   </div>
 </div>

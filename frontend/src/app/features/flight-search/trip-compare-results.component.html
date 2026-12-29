@@ -292,6 +292,17 @@
               </div>
             </div>
           }
+
+          <app-trip-export-checklist
+            [tripId]="detail.id"
+            [title]="detail.carrierName + ' — ' + formatPlaceLabel(res.meta.origin, i18n.locale()) + ' → ' + formatPlaceLabel(res.meta.destination, i18n.locale())"
+            [mode]="detail.mode"
+            [segments]="detailCalendarSegments()"
+            [stay]="detailCalendarStay()"
+            [bookingUrl]="detail.bookingLinks[0]?.url ?? null"
+            [hasHiddenBaggage]="detailHasHiddenBaggage()"
+            [hasAirportTransfer]="hiddenCosts().includeAirportTransfer"
+          />
         </aside>
       </div>
     }

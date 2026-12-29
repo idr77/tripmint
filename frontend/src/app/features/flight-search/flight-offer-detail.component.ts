@@ -10,11 +10,13 @@ import {
   formatTime,
   stopsLabel,
 } from './flight-format.utils';
+import { CalendarSegmentInput } from './ics-export.utils';
 import { PriceTrendChartComponent } from './price-trend-chart.component';
+import { TripExportChecklistComponent } from './trip-export-checklist.component';
 
 @Component({
   selector: 'app-flight-offer-detail',
-  imports: [PriceTrendChartComponent],
+  imports: [PriceTrendChartComponent, TripExportChecklistComponent],
   templateUrl: './flight-offer-detail.component.html',
   styleUrl: './flight-offer-detail.component.scss',
   host: {
@@ -50,6 +52,29 @@ export class FlightOfferDetailComponent {
       ? `Flights from ${outbound.origin} to ${outbound.destination} on ${depDate} through ${retDate}`
       : `Flights from ${outbound.origin} to ${outbound.destination} on ${depDate}`;
     return `https://www.google.com/travel/flights?q=${encodeURIComponent(query)}&curr=EUR`;
+  });
+
+  protected readonly calendarSegments = computed<readonly CalendarSegmentInput[]>(() => {
+    const offer = this.offer();
+    const bookingUrl = this.bookingUrl();
+    const result: CalendarSegmentInput[] = [];
+    for (const slice of offer.slices) {
+      for (const seg of slice.segments) {
+        const originLabel = formatPlaceLabel(seg.origin, this.i18n.locale());
+        const destinationLabel = formatPlaceLabel(seg.destination, this.i18n.locale());
+        result.push({
+          summary: `${seg.marketingCarrierName} ${seg.flightNumber} — ${originLabel} → ${destinationLabel}`,
+          departureAt: seg.departureAt,
+          arrivalAt: seg.arrivalAt,
+          originLabel,
+          destinationLabel,
+          carrier: seg.marketingCarrierName,
+          serviceNumber: seg.flightNumber,
+          bookingUrl,
+        });
+      }
+    }
+    return result;
   });
 
   protected formatExpiry(isoInstant: string | null): string | null {

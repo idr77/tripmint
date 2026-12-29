@@ -197,6 +197,19 @@ export const EN_TRANSLATIONS: Readonly<Record<TranslationKey, string>> = {
   'filters.emptyTitle': 'No options match your filters',
   'filters.emptyText': 'Relax your time windows or stops, or reset the filters.',
 
+  // Calendar export (.ics) & checklist (US-F42)
+  'export.title': 'Trip preparation',
+  'export.progress': '{done} / {total} ready',
+  'export.icsBtn': '📅 Export (.ics)',
+  'export.icsDone': '✓ Calendar .ics file downloaded.',
+  'export.itemId': 'Valid ID card / passport',
+  'export.itemTicket': 'Ticket or boarding pass downloaded',
+  'export.itemArriveFlight': 'Arrive 2h before flight at the airport',
+  'export.itemArriveStation': 'Arrive 20–30 min before departure at the station',
+  'export.itemBaggage': 'Check baggage weight and dimensions',
+  'export.itemStay': 'Accommodation confirmation and address',
+  'export.itemTransfer': 'Plan airport ↔ city center transfer',
+
   // Flight search page
   'search.formAria': 'Unified search form',
   'search.dateTypeAria': 'Date mode',

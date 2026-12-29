@@ -198,6 +198,19 @@ export const FR_TRANSLATIONS = {
   'filters.emptyTitle': 'Aucune option ne correspond à vos filtres',
   'filters.emptyText': 'Assouplissez vos horaires, escales ou réinitialisez les filtres.',
 
+  // Calendar export (.ics) & checklist (US-F42)
+  'export.title': 'Préparer mon départ',
+  'export.progress': '{done} / {total} prêts',
+  'export.icsBtn': '📅 Exporter (.ics)',
+  'export.icsDone': '✓ Fichier calendrier .ics téléchargé.',
+  'export.itemId': "Pièce d'identité / passeport valide",
+  'export.itemTicket': 'Billet ou carte d’embarquement téléchargé(e)',
+  'export.itemArriveFlight': "Arriver 2 h avant le vol à l'aéroport",
+  'export.itemArriveStation': 'Arriver 20–30 min avant le départ en gare',
+  'export.itemBaggage': 'Vérifier poids et dimensions des bagages',
+  'export.itemStay': "Confirmation et adresse de l'hébergement",
+  'export.itemTransfer': 'Prévoir le transfert aéroport ↔ centre-ville',
+
   // Flight search page
   'search.formAria': 'Formulaire de recherche unifié',
   'search.dateTypeAria': 'Type de dates',

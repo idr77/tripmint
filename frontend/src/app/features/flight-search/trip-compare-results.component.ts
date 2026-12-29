@@ -22,6 +22,7 @@ import {
   HiddenCostsConfig,
 } from './hidden-costs.utils';
 import { HiddenCostsBarComponent } from './hidden-costs-bar.component';
+import { CalendarSegmentInput, CalendarStayInput } from './ics-export.utils';
 import {
   countActiveFilters,
   DEFAULT_MULTIMODAL_FILTERS,
@@ -31,10 +32,16 @@ import {
 } from './multimodal-filters.utils';
 import { MultimodalFiltersBarComponent } from './multimodal-filters-bar.component';
 import { PriceTrendChartComponent } from './price-trend-chart.component';
+import { TripExportChecklistComponent } from './trip-export-checklist.component';
 
 @Component({
   selector: 'app-trip-compare-results',
-  imports: [HiddenCostsBarComponent, MultimodalFiltersBarComponent, PriceTrendChartComponent],
+  imports: [
+    HiddenCostsBarComponent,
+    MultimodalFiltersBarComponent,
+    PriceTrendChartComponent,
+    TripExportChecklistComponent,
+  ],
   templateUrl: './trip-compare-results.component.html',
   styleUrl: './trip-compare-results.component.scss',
 })
@@ -137,6 +144,48 @@ export class TripCompareResultsComponent {
     const stay = this.selectedStay();
     const extra = this.selectedHiddenBreakdown()?.totalExtra ?? 0;
     return (stay ? option.transportPrice + stay.totalPrice : option.totalTripPrice) + extra;
+  });
+
+  protected readonly detailCalendarSegments = computed<readonly CalendarSegmentInput[]>(() => {
+    const detail = this.selectedOption();
+    if (!detail) {
+      return [];
+    }
+    const primaryUrl = detail.bookingLinks[0]?.url ?? null;
+    return detail.segments.map((seg) => {
+      const originLabel = formatPlaceLabel(seg.originCode, this.i18n.locale());
+      const destinationLabel = formatPlaceLabel(seg.destinationCode, this.i18n.locale());
+      return {
+        summary: `${seg.carrierName} ${seg.serviceNumber} — ${originLabel} → ${destinationLabel}`,
+        departureAt: seg.departureAt,
+        arrivalAt: seg.arrivalAt,
+        originLabel,
+        destinationLabel,
+        carrier: seg.carrierName,
+        serviceNumber: seg.serviceNumber,
+        bookingUrl: primaryUrl,
+      };
+    });
+  });
+
+  protected readonly detailCalendarStay = computed<CalendarStayInput | null>(() => {
+    const stay = this.selectedStay();
+    const meta = this.response().meta;
+    if (!stay || !meta.returnDate) {
+      return null;
+    }
+    return {
+      propertyName: stay.propertyName,
+      neighborhood: stay.neighborhood,
+      checkInDate: meta.departureDate,
+      checkOutDate: meta.returnDate,
+      bookingUrl: stay.bookingUrl,
+    };
+  });
+
+  protected readonly detailHasHiddenBaggage = computed(() => {
+    const hc = this.hiddenCosts();
+    return hc.includeCabinBag || hc.includeCheckedBag;
   });
 
   protected readonly dataSourceLabel = computed(() => {
