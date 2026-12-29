@@ -26,7 +26,9 @@ test.describe('Parcours P3 — Inscription, favori et alerte', () => {
 
     await expect(page).toHaveURL(/\/$/);
     await expect(page.locator('.nav-user')).toHaveText(displayName);
-    await expect(page.getByRole('button', { name: 'Déconnexion' })).toBeVisible();
+    await page.locator('.account-trigger').click();
+    await expect(page.getByRole('menuitem', { name: 'Déconnexion' })).toBeVisible();
+    await page.locator('.account-trigger').click();
 
     // 2. Recherche à dates fixes avec dates futures dynamiques.
     await page.locator('#origin').fill('CDG');
@@ -48,9 +50,10 @@ test.describe('Parcours P3 — Inscription, favori et alerte', () => {
     await followPanel.getByRole('button', { name: 'Enregistrer le favori' }).click();
     await expect(page.locator('.follow-success')).toContainText('Favori enregistré');
 
-    // 4. Le favori apparaît sur /saved-searches.
+    // 4. Le favori apparaît sur /saved-searches (via menu Mon compte).
     const mainNav = page.getByRole('navigation', { name: 'Navigation principale' });
-    await mainNav.getByRole('link', { name: 'Mes favoris' }).click();
+    await mainNav.locator('.account-trigger').click();
+    await mainNav.getByRole('menuitem', { name: 'Mes favoris' }).click();
     await expect(page).toHaveURL(/\/saved-searches$/);
     const savedCard = page.locator('.saved-card').filter({ hasText: favoriteLabel });
     await expect(savedCard).toBeVisible();
@@ -155,7 +158,8 @@ test.describe('Parcours P3 — Inscription, favori et alerte', () => {
     await expect(page.locator('#maxBudget')).toHaveValue('260');
 
     // 4. La déconnexion redirige vers / et révoque l'accès aux pages protégées.
-    await page.getByRole('button', { name: 'Déconnexion' }).click();
+    await page.locator('.account-trigger').click();
+    await page.getByRole('menuitem', { name: 'Déconnexion' }).click();
     await expect(page).toHaveURL(/\/$/);
     await expect(page.getByRole('link', { name: 'Connexion' })).toBeVisible();
 

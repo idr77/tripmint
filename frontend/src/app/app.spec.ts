@@ -77,14 +77,16 @@ describe('App', () => {
     expect(compiled.querySelector('nav')?.textContent).toContain('Inscription');
   });
 
-  it('exposes navigation links to search, saved searches and alerts', () => {
+  it('exposes clean navigation links for anonymous visitors', () => {
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
     const compiled = fixture.nativeElement as HTMLElement;
     const navText = compiled.querySelector('nav')?.textContent ?? '';
-    expect(navText).toContain('Recherche');
-    expect(navText).toContain('Mes favoris');
-    expect(navText).toContain('Alertes');
+    expect(navText).toContain('Vols');
+    expect(navText).toContain('Avion + Train');
+    expect(navText).toContain('Découvrir');
+    expect(navText).toContain('Connexion');
+    expect(navText).toContain('Inscription');
     expect(compiled.querySelector('nav a')?.getAttribute('href')).toBe('/search');
   });
 
@@ -114,7 +116,7 @@ describe('App', () => {
     expect(compiled.querySelector('nav')?.textContent).toContain('Alice');
   });
 
-  it('logs out and redirects to / when clicking Déconnexion', async () => {
+  it('logs out and redirects to / when clicking Déconnexion inside account menu', async () => {
     storeSession();
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
@@ -127,6 +129,10 @@ describe('App', () => {
     const authService = TestBed.inject(AuthService);
     const alertService = TestBed.inject(AlertService);
 
+    (fixture.nativeElement.querySelector('.account-trigger') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('Mes favoris');
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('Historique');
     (fixture.nativeElement.querySelector('.nav-logout') as HTMLButtonElement).click();
     fixture.detectChanges();
     await fixture.whenStable();
@@ -201,6 +207,8 @@ describe('App logout from a protected page', () => {
     expect(host.querySelector('.alert-card')).toBeTruthy();
     expect(host.textContent).toContain('Lisbonne printemps');
 
+    (host.querySelector('.account-trigger') as HTMLButtonElement).click();
+    fixture.detectChanges();
     (host.querySelector('.nav-logout') as HTMLButtonElement).click();
     fixture.detectChanges();
     await fixture.whenStable();
