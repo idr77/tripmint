@@ -67,3 +67,9 @@ tripmint:
     scheduler:
       enabled: ${ALERT_SCHEDULER_ENABLED:true}
       cron: ${ALERT_SCHEDULER_CRON:0 0 */6 * * *}
+    webhook:
+      enabled: ${ALERT_WEBHOOK_ENABLED:false}
+      url: ${ALERT_WEBHOOK_URL:}
+      channel: ${ALERT_WEBHOOK_CHANNEL:WEBHOOK}
+      connect-timeout: 3s
+      read-timeout: 5s
