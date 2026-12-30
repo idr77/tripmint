@@ -57,6 +57,7 @@ Aucune fonctionnalité n'est codée « par la technique ». Chaque livraison sui
 | **EPIC-F7** | **V4** | P4++ | Vue de recherche unifiée (Avion, Train, Bus & options d'hébergement) | `P1` | `L` | [PRD-F7.md](prd/PRD-F7.md) | 🟡 Implémenté (`feature/epic-f7-unified-search`) |
 | **EPIC-F8** | **V5** | Partenariats | Connecteurs APIs réelles (Trains Navitia/SNCF, Bus, Hébergements multi-offres) & impacts UI | `P2` | `L` | [PRD-F8.md](prd/PRD-F8.md) | 🟡 Implémenté (`feature/epic-f8-real-api-adapters`) |
 | **EPIC-F10** | **V6+** | Idées produit | Évolutions fonctionnelles & aide à la décision (Vague 1 + Vague 2) | `À définir` | `L` | [PRD-F10.md](prd/PRD-F10.md) | 🟡 Implémenté (`feature/epic-f10-wave2` — `US-F33` → `US-F42` bouclées) |
+| **EPIC-F11** | **V7** | Copilote voyage | Assistant naturel, multi-étapes, carte interactive, alertes intelligentes, vote groupe, budget complet, PWA & observabilité | `P1` | `L` | [PRD-F11.md](prd/PRD-F11.md) | ⚪ Planifié (`US-F43` → `US-F50`) |
 
 ---
 
@@ -170,6 +171,8 @@ Aucune fonctionnalité n'est codée « par la technique ». Chaque livraison sui
 | **EPIC-T8** | **V3.1 / V4** | `EPIC-F6` | Tokens CSS « Esprit Vacances » dans `styles.scss`, épuration des pages & refonte header avec menu `Mon compte` | `P1` | `M` | 🟡 Implémenté (`feature/epic-f6-vacation-ui`) |
 | **EPIC-T9** | **V4** | `EPIC-F7` | Mode `BUS` (`StubBusProvider`), options d'hébergement (`StayType`/`StayTier`), unification UI `/search` + redirect `/compare` | `P1` | `M` | 🟡 Implémenté (`feature/epic-f7-unified-search`) |
 | **EPIC-T10** | **V5** | `EPIC-F8` | `NavitiaTrainAdapter`, config `BUS_PROVIDER_TYPE`, `StayProvider` multi-offres, `PlaceSuggestion` & badges `priceType` | `P2` | `L` | 🟡 Implémenté (`feature/epic-f8-real-api-adapters`) |
+| **EPIC-T12** | **V6+** | `EPIC-F10` | Éco-score `GREEN`, courbe SVG 30 j, coûts cachés, filtres avancés, `.ics`, `/discover`, Trip Board `V7`, flexible multi-modal, multi-origines & webhook `AFTER_COMMIT` | `P1` | `L` | 🟡 Implémenté (`feature/epic-f10-wave2` — `US-T43` → `US-T52`) |
+| **EPIC-T13** | **V7** | `EPIC-F11` | Parseur langage naturel, multi-étapes, carte Leaflet, alertes lowest-30d/digest, votes `V9`, coût journalier, PWA (`< 500 kB`) & observabilité | `P1` | `L` | ⚪ Planifié (`US-T53` → `US-T60`) |
 
 ---
 
@@ -340,3 +343,35 @@ Aucune fonctionnalité n'est codée « par la technique ». Chaque livraison sui
 | **US-F40** | **Budget réaliste (« Coût total caché ») :** toggles optionnels bagage soute/cabine et transfert aéroport-centre recalculant total, tri et budget max. | `#43` | `À définir` | 🟡 Implémenté (`feature/epic-f10-decision-aid` — `US-T45`) |
 | **US-F41** | **Filtres avancés multi-modaux :** plages horaires départ/arrivée, escales max, correspondance min. et annulation gratuite hébergement. | `#44` | `À définir` | 🟡 Implémenté (`feature/epic-f10-decision-aid` — `US-T46`) |
 | **US-F42** | **Export calendrier (`.ics`) & checklist voyage :** export de l'itinéraire retenu avec lien partenaire et mini-checklist de préparation. | `#45` | `À définir` | 🟡 Implémenté (`feature/epic-f10-decision-aid` — `US-T47`) |
+
+---
+
+### EPIC-F11 — Intelligence, Multi-étapes, Collaboratif & Performance *(V7 · Planifié)*
+
+> **Périmètre planifié ([PRD-F11.md](prd/PRD-F11.md)) :** 8 pistes priorisées en 2 vagues parallélisables. Les numéros d'issues GitHub seront renseignés après exécution de `gh issue create` (CLI non authentifiée lors de la planification).
+
+| ID | User Story fonctionnelle | Issue GitHub | Priorité | Charge | Statut |
+| :--- | :--- | :---: | :---: | :---: | :--- |
+| **US-F43** | **Assistant de recherche en langage naturel :** saisir une phrase libre FR/EN pour pré-remplir automatiquement `/search` ou `/discover` (parseur déterministe + extension LLM `QueryParserStrategy`). | À créer | `P1` | `M` | ⚪ Planifié |
+| **US-F44** | **Itinéraires multi-étapes (« Multi-city / Road-trip ») :** enchaîner 2 à 4 tronçons séquentiels avec budget global et export `.ics` unifié. | À créer | `P2` | `L` | ⚪ Planifié |
+| **US-F45** | **Carte interactive des destinations (`/discover`) :** marqueurs colorés par prix, filtres *Train direct < 4 h* / *Soleil* et pré-remplissage `/search` au clic. | À créer | `P1` | `M` | ⚪ Planifié |
+| **US-F46** | **Alertes intelligentes & résumé hebdomadaire :** règle « plus bas des 30 j », prix cible par mode (`TRAIN`/`FLIGHT`/`BUS`) et digest hebdomadaire `AFTER_COMMIT`. | À créer | `P1` | `M` | ⚪ Planifié |
+| **US-F47** | **Voyage en groupe & vote sur Trip Board :** votes 👍/👎 avec pseudo sur `/boards/shared/:token` sans compte obligatoire et mise en avant de l'option gagnante. | À créer | `P1` | `M` | ⚪ Planifié |
+| **US-F48** | **Budget séjour complet (activités & restauration) :** estimation journalière par destination et gamme (toggle optionnel recalculant le coût total). | À créer | `P2` | `S` | ⚪ Planifié |
+| **US-F49** | **Mode PWA / Hors-ligne & performance bundle :** lazy-loading de toutes les routes (`initial < 500 kB`) et consultation hors ligne des Trip Boards, checklists et `.ics`. | À créer | `P1` | `M` | ⚪ Planifié |
+| **US-F50** | **Observabilité & qualité des tarifs live :** suivi des quotas API (`SerpAPI`/`Travelpayouts`), taux cache hit, fraîcheur, fallbacks et alerte 80 % quota. | À créer | `P2` | `M` | ⚪ Planifié |
+
+### EPIC-T13 — Implémentation Technique d'`EPIC-F11` *(V7 · Planifié)*
+
+> **Prérequis strict :** [docs/prd/PRD-F11.md](prd/PRD-F11.md).
+
+| ID | User Story technique | Sert | Priorité | Charge | Vague | Statut |
+| :--- | :--- | :---: | :---: | :---: | :---: | :--- |
+| **US-T53** | `QueryParserStrategy`, `RuleBasedQueryParser`, `POST /api/v1/search/parse`, barre d'intention UI + tests | `US-F43` | `P1` | `M` | Vague 1 | ⚪ À faire |
+| **US-T54** | `MultiCityService` (max 4 tronçons, Virtual Threads), `POST /api/v1/trips/multi-city`, page `/multi-city` + export `.ics` unifié + tests | `US-F44` | `P2` | `L` | Vague 2 | ⚪ À faire |
+| **US-T55** | Coordonnées/tags dans `DiscoverService`, vue carte Leaflet lazy-loaded sur `/discover` + tests | `US-F45` | `P1` | `M` | Vague 1 | ⚪ À faire |
+| **US-T56** | Migration Flyway `V8__extend_saved_searches_smart_alerts.sql`, règle lowest-30d, filtre mode préféré, digest hebdomadaire `AFTER_COMMIT` + tests | `US-F46` | `P1` | `M` | Vague 2 | ⚪ À faire |
+| **US-T57** | Migration Flyway `V9__create_trip_board_votes.sql`, endpoint vote public idempotent, badges vote UI + tests | `US-F47` | `P1` | `M` | Vague 1 | ⚪ À faire |
+| **US-T58** | `daily-living-cost.utils.ts`, toggle coût quotidien dans `TripCompareResultsComponent` / `/discover` + tests | `US-F48` | `P2` | `S` | Vague 1 | ⚪ À faire |
+| **US-T59** | Lazy-loading complet des routes Angular (`initial < 500 kB`), `manifest.webmanifest`, Service Worker PWA + vérif build | `US-F49` | `P1` | `M` | Vague 1 | ⚪ À faire |
+| **US-T60** | `ProviderMetricsRegistry`, `GET /api/v1/ops/metrics` (`ADMIN`), dashboard `/ops/metrics` + tests | `US-F50` | `P2` | `M` | Vague 2 | ⚪ À faire |
