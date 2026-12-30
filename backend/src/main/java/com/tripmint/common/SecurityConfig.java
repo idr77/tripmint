@@ -66,13 +66,16 @@ public class SecurityConfig {
 									"/api/v1/health",
 									"/api/v1/pricing/trends",
 									"/api/v1/airports",
-									"/api/v1/places")
+									"/api/v1/places",
+									"/api/v1/boards/public/**")
 							.permitAll()
 							.requestMatchers(
 									HttpMethod.POST,
 									"/api/v1/flights/search",
 									"/api/v1/flights/search/flexible",
 									"/api/v1/trips/compare",
+									"/api/v1/trips/compare/flexible",
+									"/api/v1/discover",
 									"/api/v1/auth/register",
 									"/api/v1/auth/login")
 							.permitAll()

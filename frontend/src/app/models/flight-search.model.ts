@@ -11,6 +11,7 @@ export interface FlightSearchRequest {
   maxBudget?: number | null;
   cabinClass: CabinClass;
   maxStops?: number | null;
+  alternativeOrigins?: readonly string[];
 }
 
 export interface SearchMeta {
@@ -26,6 +27,7 @@ export interface SearchMeta {
   cheapestAvailablePrice: number | null;
   currency: string;
   searchedAt: string;
+  originCodes?: readonly string[];
 }
 
 export interface FlightSegment {
@@ -80,6 +82,7 @@ export interface FlexibleFlightSearchRequest {
   maxBudget?: number | null;
   cabinClass: CabinClass;
   maxStops?: number | null;
+  alternativeOrigins?: readonly string[];
 }
 
 export interface FlexibleSearchMeta {
@@ -100,6 +103,7 @@ export interface FlexibleSearchMeta {
   cheapestAvailableDepartureDate: string | null;
   currency: string;
   searchedAt: string;
+  originCodes?: readonly string[];
 }
 
 export interface FlexibleDateSlotOffer {

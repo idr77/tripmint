@@ -25,6 +25,29 @@ export const routes: Routes = [
     pathMatch: 'full',
   },
   {
+    path: 'discover',
+    loadComponent: () =>
+      import('./features/discover/discover-page.component').then((m) => m.DiscoverPageComponent),
+    title: 'TripMint – Explorer',
+  },
+  {
+    path: 'boards',
+    loadComponent: () =>
+      import('./features/trip-board/trip-board-page.component').then(
+        (m) => m.TripBoardPageComponent,
+      ),
+    canActivate: [authGuard],
+    title: 'TripMint – Trip Board',
+  },
+  {
+    path: 'boards/shared/:token',
+    loadComponent: () =>
+      import('./features/trip-board/trip-board-public.component').then(
+        (m) => m.TripBoardPublicComponent,
+      ),
+    title: 'TripMint – Trip Board partagé',
+  },
+  {
     path: 'saved-searches',
     component: SavedSearchesPageComponent,
     canActivate: [authGuard],

@@ -21,7 +21,9 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -67,6 +69,10 @@ public class FlexibleFlightSearchService {
 	 * while iterating through external provider HTTP calls.
 	 */
 	public FlexibleFlightSearchResponse searchFlexible(FlexibleFlightSearchRequest request) {
+		List<String> originCodes = new ArrayList<>();
+		originCodes.add(request.origin());
+		originCodes.addAll(request.alternativeOrigins());
+
 		List<DateSlot> candidateSlots = windowGenerator.generateSlots(
 				request.windowStartDate(),
 				request.windowEndDate(),
@@ -105,44 +111,89 @@ public class FlexibleFlightSearchService {
 				break;
 			}
 
-			FlightSearchRequest slotRequest = new FlightSearchRequest(
-					request.origin(),
-					request.destination(),
-					slot.departureDate(),
-					slot.returnDate(),
-					request.passengers(),
-					null,
-					request.cabinClass(),
-					request.maxStops());
+			Map<String, FlightOffer> uniqueById = new LinkedHashMap<>();
+			List<FlightOffer> nullIdOffers = new ArrayList<>();
+			int slotSucceededOrigins = 0;
+			int slotFailedOrigins = 0;
+			int slotTimeoutFailures = 0;
+
+			for (int originIndex = 0; originIndex < originCodes.size(); originIndex++) {
+				String originCode = originCodes.get(originIndex);
+				if (originIndex > 0 && !clock.instant().isBefore(deadline)) {
+					int skippedOrigins = originCodes.size() - originIndex;
+					slotFailedOrigins += skippedOrigins;
+					slotTimeoutFailures += skippedOrigins;
+					log.warn(
+							"Flexible search time budget ({}) exceeded during slot {} ({} -> {}); skipping {} remaining origins",
+							properties.timeBudget(),
+							slot.departureDate(),
+							request.origin(),
+							request.destination(),
+							skippedOrigins);
+					break;
+				}
+
+				FlightSearchRequest slotRequest = new FlightSearchRequest(
+						originCode,
+						request.destination(),
+						slot.departureDate(),
+						slot.returnDate(),
+						request.passengers(),
+						null,
+						request.cabinClass(),
+						request.maxStops());
+
+				try {
+					CachingFlightProvider.CachedSearchResult lookup = fetchSlotOffers(slotRequest);
+					slotSucceededOrigins++;
+					if (lookup.cacheHit()) {
+						cacheHits++;
+					}
+					for (FlightOffer offer : lookup.offers()) {
+						if (offer.id() == null) {
+							nullIdOffers.add(offer);
+						} else {
+							uniqueById.putIfAbsent(offer.id(), offer);
+						}
+					}
+				} catch (ProviderTimeoutException ex) {
+					slotFailedOrigins++;
+					slotTimeoutFailures++;
+					lastTimeout = ex;
+					log.warn(
+							"Slot {} -> {} ({}) timed out: {}",
+							originCode,
+							request.destination(),
+							slot.departureDate(),
+							ex.getMessage());
+				} catch (ExternalProviderException ex) {
+					slotFailedOrigins++;
+					lastProviderError = ex;
+					log.warn(
+							"Slot {} -> {} ({}) failed with provider error: {}",
+							originCode,
+							request.destination(),
+							slot.departureDate(),
+							ex.getMessage());
+				}
+			}
+
+			if (slotSucceededOrigins == 0) {
+				failedSlots++;
+				if (slotTimeoutFailures == slotFailedOrigins) {
+					timeoutFailures++;
+				}
+				continue;
+			}
 
 			List<FlightOffer> rawOffers;
-			try {
-				CachingFlightProvider.CachedSearchResult lookup = fetchSlotOffers(slotRequest);
-				rawOffers = lookup.offers();
-				if (lookup.cacheHit()) {
-					cacheHits++;
-				}
-			} catch (ProviderTimeoutException ex) {
-				failedSlots++;
-				timeoutFailures++;
-				lastTimeout = ex;
-				log.warn(
-						"Slot {} -> {} ({}) timed out: {}",
-						request.origin(),
-						request.destination(),
-						slot.departureDate(),
-						ex.getMessage());
-				continue;
-			} catch (ExternalProviderException ex) {
-				failedSlots++;
-				lastProviderError = ex;
-				log.warn(
-						"Slot {} -> {} ({}) failed with provider error: {}",
-						request.origin(),
-						request.destination(),
-						slot.departureDate(),
-						ex.getMessage());
-				continue;
+			if (nullIdOffers.isEmpty()) {
+				rawOffers = List.copyOf(uniqueById.values());
+			} else {
+				List<FlightOffer> merged = new ArrayList<>(uniqueById.size() + nullIdOffers.size());
+				merged.addAll(uniqueById.values());
+				merged.addAll(nullIdOffers);
+				rawOffers = List.copyOf(merged);
 			}
 
 			evaluatedSlots++;
@@ -231,7 +282,8 @@ public class FlexibleFlightSearchService {
 				cheapestAvailablePrice,
 				cheapestAvailableDepartureDate,
 				currency,
-				clock.instant());
+				clock.instant(),
+				List.copyOf(originCodes));
 
 		return new FlexibleFlightSearchResponse(meta, sortedSlots);
 	}

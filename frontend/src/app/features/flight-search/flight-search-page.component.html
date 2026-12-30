@@ -207,31 +207,29 @@
       </div>
 
       <div class="form-grid">
-        @if (isMultimodal()) {
-          <div class="field place-field">
-            <label for="alternativeOrigins">{{ i18n.t('search.altOrigins') }}</label>
-            <input
-              id="alternativeOrigins"
-              type="text"
-              formControlName="alternativeOrigins"
-              [placeholder]="i18n.t('search.altOriginsPlaceholder')"
-              autocomplete="off"
-              (input)="onPlaceInput('altOrigin', $any($event.target).value)"
-            />
-            @if (activePlaceField() === 'altOrigin' && placeSuggestions().length > 0) {
-              <ul class="place-dropdown" role="listbox" [attr.aria-label]="i18n.t('search.altOrigins')">
-                @for (place of placeSuggestions(); track place.type + place.code + place.name) {
-                  <li>
-                    <button type="button" (click)="selectPlace('altOrigin', place)">
-                      <span class="place-type">{{ placeTypeLabel(place.type) }}</span>
-                      <span>{{ place.name }} <strong>({{ place.code }})</strong></span>
-                    </button>
-                  </li>
-                }
-              </ul>
-            }
-          </div>
-        }
+        <div class="field place-field">
+          <label for="alternativeOrigins">{{ i18n.t('search.altOrigins') }}</label>
+          <input
+            id="alternativeOrigins"
+            type="text"
+            formControlName="alternativeOrigins"
+            [placeholder]="i18n.t('search.altOriginsPlaceholder')"
+            autocomplete="off"
+            (input)="onPlaceInput('altOrigin', $any($event.target).value)"
+          />
+          @if (activePlaceField() === 'altOrigin' && placeSuggestions().length > 0) {
+            <ul class="place-dropdown" role="listbox" [attr.aria-label]="i18n.t('search.altOrigins')">
+              @for (place of placeSuggestions(); track place.type + place.code + place.name) {
+                <li>
+                  <button type="button" (click)="selectPlace('altOrigin', place)">
+                    <span class="place-type">{{ placeTypeLabel(place.type) }}</span>
+                    <span>{{ place.name }} <strong>({{ place.code }})</strong></span>
+                  </button>
+                </li>
+              }
+            </ul>
+          }
+        </div>
 
         <div class="field">
           <label for="departureDate">{{ i18n.t('search.departureDate') }}</label>
@@ -326,9 +324,49 @@
     </form>
   } @else {
     <form [formGroup]="flexibleForm" (ngSubmit)="onSubmit()" novalidate>
-      <div class="transport-bar">
-        <span class="flex-hint-pill">{{ i18n.t('search.flexHint', { max: maxFlexibleSlots }) }}</span>
+      <div class="transport-bar" role="group" [attr.aria-label]="i18n.t('search.modesAria')">
+        <button
+          type="button"
+          class="mode-pill"
+          [class.active]="flexibleForm.controls.includeFlight.value"
+          [attr.aria-pressed]="flexibleForm.controls.includeFlight.value"
+          (click)="toggleFlexibleControl('includeFlight')"
+        >
+          {{ i18n.t('search.modeFlight') }}
+        </button>
+        <button
+          type="button"
+          class="mode-pill train"
+          [class.active]="flexibleForm.controls.includeTrain.value"
+          [attr.aria-pressed]="flexibleForm.controls.includeTrain.value"
+          (click)="toggleFlexibleControl('includeTrain')"
+        >
+          {{ i18n.t('search.modeTrain') }}
+        </button>
+        <button
+          type="button"
+          class="mode-pill bus"
+          [class.active]="flexibleForm.controls.includeBus.value"
+          [attr.aria-pressed]="flexibleForm.controls.includeBus.value"
+          (click)="toggleFlexibleControl('includeBus')"
+        >
+          {{ i18n.t('search.modeBus') }}
+        </button>
+        <button
+          type="button"
+          class="mode-pill stay"
+          [class.active]="flexibleForm.controls.includeStay.value"
+          [attr.aria-pressed]="flexibleForm.controls.includeStay.value"
+          (click)="toggleFlexibleControl('includeStay')"
+        >
+          {{ i18n.t('search.modeStay') }}
+        </button>
       </div>
+      @if (modeSelectionError()) {
+        <p class="field-error mode-error" role="alert">
+          {{ i18n.t('search.modeError') }}
+        </p>
+      }
 
       <div class="route-row">
         <div class="field place-field">
@@ -402,6 +440,17 @@
       </div>
 
       <div class="form-grid">
+        <div class="field">
+          <label for="flex-alternativeOrigins">{{ i18n.t('search.altOrigins') }}</label>
+          <input
+            id="flex-alternativeOrigins"
+            type="text"
+            formControlName="alternativeOrigins"
+            [placeholder]="i18n.t('search.altOriginsPlaceholder')"
+            autocomplete="off"
+          />
+        </div>
+
         <div class="field">
           <label for="windowStartDate">{{ i18n.t('search.windowStart') }}</label>
           <input id="windowStartDate" type="date" formControlName="windowStartDate" [min]="minDate" />
@@ -625,6 +674,9 @@
                 <strong>{{ res.meta.totalReturned }}</strong>
                 {{ res.meta.totalReturned > 1 ? i18n.t('search.offersFoundMany') : i18n.t('search.offersFoundOne') }}
                 {{ i18n.isEnglish() ? 'for' : 'pour' }} <strong>{{ formatPlaceLabel(res.meta.origin, i18n.locale()) }} → {{ formatPlaceLabel(res.meta.destination, i18n.locale()) }}</strong>
+                @if ((res.meta.originCodes?.length ?? 0) > 1) {
+                  <span class="muted"> · {{ i18n.t('search.comparedOrigins', { origins: formatOriginList(res.meta.originCodes) }) }}</span>
+                }
                 @if (res.meta.filteredOutByBudget > 0) {
                   <span class="muted">{{ i18n.t('search.hiddenOverBudget', { count: res.meta.filteredOutByBudget }) }}</span>
                 }
@@ -723,6 +775,11 @@
           </section>
         }
       }
+    } @else if (flexibleCompareResponse(); as flexCompRes) {
+      <app-flexible-compare-results
+        [response]="flexCompRes"
+        (viewAllForSlot)="viewAllOptionsForFlexibleCompareSlot($event)"
+      />
     } @else {
       @if (flexibleResponse(); as flexRes) {
         @if (flexRes.meta.failedSlots > 0) {
@@ -761,6 +818,9 @@
                 {{ flexRes.meta.returnedSlots > 1 ? i18n.t('search.slotsKeptMany') : i18n.t('search.slotsKeptOne') }}
                 {{ i18n.t('search.slotsExplored', { count: flexRes.meta.evaluatedSlots }) }}
                 <strong>{{ formatPlaceLabel(flexRes.meta.origin, i18n.locale()) }} → {{ formatPlaceLabel(flexRes.meta.destination, i18n.locale()) }}</strong>
+                @if ((flexRes.meta.originCodes?.length ?? 0) > 1) {
+                  <span class="muted"> · {{ i18n.t('search.comparedOrigins', { origins: formatOriginList(flexRes.meta.originCodes) }) }}</span>
+                }
                 @if (flexRes.meta.filteredOutByBudget > 0) {
                   <span class="muted">{{ i18n.t('search.hiddenOverBudget', { count: flexRes.meta.filteredOutByBudget }) }}</span>
                 }

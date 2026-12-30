@@ -9,6 +9,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Locale;
 
 @ValidFlexibleFlightSearchRequest
@@ -42,13 +43,53 @@ public record FlexibleFlightSearchRequest(
 
 		@Min(value = 0, message = "Maximum stops must be between 0 and 3")
 		@Max(value = 3, message = "Maximum stops must be between 0 and 3")
-		Integer maxStops) {
+		Integer maxStops,
+
+		List<String> alternativeOrigins) {
+
+	public FlexibleFlightSearchRequest(
+			String origin,
+			String destination,
+			LocalDate windowStartDate,
+			LocalDate windowEndDate,
+			Integer stayDurationDays,
+			Integer passengers,
+			BigDecimal maxBudget,
+			CabinClass cabinClass,
+			Integer maxStops) {
+		this(
+				origin,
+				destination,
+				windowStartDate,
+				windowEndDate,
+				stayDurationDays,
+				passengers,
+				maxBudget,
+				cabinClass,
+				maxStops,
+				List.of());
+	}
 
 	public FlexibleFlightSearchRequest {
 		origin = normalizeIata(origin);
 		destination = normalizeIata(destination);
 		passengers = passengers == null ? 1 : passengers;
 		cabinClass = cabinClass == null ? CabinClass.ECONOMY : cabinClass;
+		alternativeOrigins = FlightSearchRequest.normalizeAlternativeOrigins(alternativeOrigins, origin, destination);
+	}
+
+	public FlexibleFlightSearchRequest withOrigin(String newOrigin) {
+		return new FlexibleFlightSearchRequest(
+				newOrigin,
+				destination,
+				windowStartDate,
+				windowEndDate,
+				stayDurationDays,
+				passengers,
+				maxBudget,
+				cabinClass,
+				maxStops,
+				List.of());
 	}
 
 	private static String normalizeIata(String value) {

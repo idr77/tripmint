@@ -28,6 +28,10 @@ import {
 import { PriceTrendResponse } from '../../models/pricing.model';
 import { SavedSearchRequest } from '../../models/saved-search.model';
 import {
+  FlexibleTripCompareResponse,
+  FlexibleTripCompareSlot,
+} from '../../models/flexible-compare.model';
+import {
   StayTier,
   StayType,
   TransportMode,
@@ -49,6 +53,7 @@ import {
   registerPlaceName,
   stopsLabel,
 } from './flight-format.utils';
+import { FlexibleCompareResultsComponent } from './flexible-compare-results.component';
 import { FlightOfferDetailComponent } from './flight-offer-detail.component';
 import {
   addDaysIso,
@@ -91,6 +96,7 @@ interface CityCodeSuggestion {
   selector: 'app-flight-search-page',
   imports: [
     ReactiveFormsModule,
+    FlexibleCompareResultsComponent,
     FlightOfferDetailComponent,
     FollowSearchPanelComponent,
     HiddenCostsBarComponent,
@@ -178,6 +184,7 @@ export class FlightSearchPageComponent {
   protected readonly flexibleForm = this.fb.group(
     {
       origin: this.fb.nonNullable.control('', [Validators.required, iataCodeValidator()]),
+      alternativeOrigins: this.fb.nonNullable.control(''),
       destination: this.fb.nonNullable.control('', [Validators.required, iataCodeValidator()]),
       windowStartDate: this.fb.nonNullable.control(addDaysIso(14), [Validators.required]),
       windowEndDate: this.fb.nonNullable.control(addDaysIso(24), [Validators.required]),
@@ -190,6 +197,11 @@ export class FlightSearchPageComponent {
       maxBudget: this.fb.control<number | null>(220, [Validators.min(0.01)]),
       cabinClass: this.fb.nonNullable.control<CabinClass>('ECONOMY'),
       maxStops: this.fb.control<number | null>(null),
+      includeFlight: this.fb.nonNullable.control(true),
+      includeTrain: this.fb.nonNullable.control(false),
+      includeBus: this.fb.nonNullable.control(false),
+      includeStay: this.fb.nonNullable.control(false),
+      sortBy: this.fb.nonNullable.control<TripSortMode>('BALANCED'),
     },
     { validators: [flexibleSearchCrossFieldValidator()] },
   );
@@ -208,6 +220,7 @@ export class FlightSearchPageComponent {
   protected readonly status = signal<SearchStatus>('idle');
   protected readonly response = signal<FlightSearchResponse | null>(null);
   protected readonly flexibleResponse = signal<FlexibleFlightSearchResponse | null>(null);
+  protected readonly flexibleCompareResponse = signal<FlexibleTripCompareResponse | null>(null);
   protected readonly compareResponse = signal<TripCompareResponse | null>(null);
   protected readonly priceTrend = signal<PriceTrendResponse | null>(null);
   protected readonly selectedOffer = signal<FlightOffer | null>(null);
@@ -272,10 +285,30 @@ export class FlightSearchPageComponent {
       return false;
     }
     const val = this.fixedFormValues();
-    const hasAltOrigins = (val.alternativeOrigins ?? '').trim().length > 0;
-    return Boolean(
-      val.includeTrain || val.includeBus || val.includeStay || !val.includeFlight || hasAltOrigins,
-    );
+    return Boolean(val.includeTrain || val.includeBus || val.includeStay || !val.includeFlight);
+  });
+
+  protected readonly isFlexibleMultimodal = computed(() => {
+    if (this.searchMode() !== 'flexible') {
+      return false;
+    }
+    const val = this.flexibleFormValues();
+    return Boolean(val.includeTrain || val.includeBus || val.includeStay || !val.includeFlight);
+  });
+
+  protected readonly selectedFlexibleModes = computed<readonly TransportMode[]>(() => {
+    const val = this.flexibleFormValues();
+    const modes: TransportMode[] = [];
+    if (val.includeFlight) {
+      modes.push('FLIGHT');
+    }
+    if (val.includeTrain) {
+      modes.push('TRAIN');
+    }
+    if (val.includeBus) {
+      modes.push('BUS');
+    }
+    return modes;
   });
 
   protected readonly slotPreview = computed(() => {
@@ -458,6 +491,39 @@ export class FlightSearchPageComponent {
   protected goToPage(page: number): void {
     const clamped = Math.min(Math.max(1, page), this.totalPages());
     this.currentPage.set(clamped);
+  }
+
+  protected toggleFlexibleControl(
+    controlName: 'includeFlight' | 'includeTrain' | 'includeBus' | 'includeStay',
+  ): void {
+    const ctrl = this.flexibleForm.controls[controlName];
+    ctrl.setValue(!ctrl.value);
+    this.modeSelectionError.set(false);
+  }
+
+  protected formatOriginList(codes: readonly string[] | undefined): string {
+    return (codes ?? []).map((code) => formatPlaceLabel(code, this.i18n.locale())).join(', ');
+  }
+
+  protected viewAllOptionsForFlexibleCompareSlot(slot: FlexibleTripCompareSlot): void {
+    const flexMeta = this.flexibleCompareResponse()?.meta;
+    const rawFlex = this.flexibleForm.getRawValue();
+    this.form.patchValue({
+      origin: formatPlaceLabel(flexMeta?.origin ?? extractPlaceCode(rawFlex.origin)),
+      destination: formatPlaceLabel(flexMeta?.destination ?? extractPlaceCode(rawFlex.destination)),
+      alternativeOrigins: rawFlex.alternativeOrigins,
+      departureDate: slot.departureDate,
+      returnDate: slot.returnDate,
+      passengers: flexMeta?.passengers ?? rawFlex.passengers,
+      maxBudget: flexMeta ? flexMeta.maxBudget : rawFlex.maxBudget,
+      includeFlight: rawFlex.includeFlight,
+      includeTrain: rawFlex.includeTrain,
+      includeBus: rawFlex.includeBus,
+      includeStay: rawFlex.includeStay,
+      sortBy: rawFlex.sortBy,
+    });
+    this.searchMode.set('fixed');
+    this.submitMultimodal();
   }
 
   protected toggleControl(
@@ -685,6 +751,7 @@ export class FlightSearchPageComponent {
     this.status.set('idle');
     this.response.set(null);
     this.flexibleResponse.set(null);
+    this.flexibleCompareResponse.set(null);
     this.compareResponse.set(null);
     this.priceTrend.set(null);
     this.errorMessage.set(null);
@@ -824,6 +891,7 @@ export class FlightSearchPageComponent {
     }
 
     const raw = this.form.getRawValue();
+    const alternativeOrigins = this.parseAlternativeOrigins(raw.alternativeOrigins);
     const payload: FlightSearchRequest = {
       origin: extractPlaceCode(raw.origin),
       destination: extractPlaceCode(raw.destination),
@@ -834,6 +902,7 @@ export class FlightSearchPageComponent {
         raw.maxBudget !== null && raw.maxBudget !== undefined ? Number(raw.maxBudget) : null,
       cabinClass: raw.cabinClass,
       maxStops: raw.maxStops !== null && raw.maxStops !== undefined ? Number(raw.maxStops) : null,
+      alternativeOrigins: alternativeOrigins.length > 0 ? alternativeOrigins : undefined,
     };
 
     this.prepareLoadingState();
@@ -856,8 +925,62 @@ export class FlightSearchPageComponent {
     });
   }
 
+  private parseAlternativeOrigins(raw: string): string[] {
+    return raw
+      .split(',')
+      .map((c) => extractPlaceCode(c))
+      .filter((c) => /^[A-Z]{3}$/.test(c));
+  }
+
   private submitFlexible(): void {
     this.flexibleForm.markAllAsTouched();
+    if (this.isFlexibleMultimodal()) {
+      const includeModes = this.selectedFlexibleModes();
+      if (includeModes.length === 0) {
+        this.modeSelectionError.set(true);
+        return;
+      }
+      this.modeSelectionError.set(false);
+      if (this.flexibleForm.invalid) {
+        return;
+      }
+      const raw = this.flexibleForm.getRawValue();
+      const stay =
+        raw.stayDurationDays !== null &&
+        raw.stayDurationDays !== undefined &&
+        `${raw.stayDurationDays}` !== ''
+          ? Number(raw.stayDurationDays)
+          : null;
+      const alternativeOrigins = this.parseAlternativeOrigins(raw.alternativeOrigins);
+      this.closeSuggestions();
+      this.prepareLoadingState();
+      this.activeSubscription = this.tripCompareService
+        .compareFlexible({
+          origin: extractPlaceCode(raw.origin),
+          destination: extractPlaceCode(raw.destination),
+          windowStartDate: raw.windowStartDate,
+          windowEndDate: raw.windowEndDate,
+          stayDurationDays: stay,
+          passengers: Number(raw.passengers),
+          includeModes,
+          includeStay: raw.includeStay,
+          maxBudget:
+            raw.maxBudget !== null && raw.maxBudget !== undefined ? Number(raw.maxBudget) : null,
+          sortBy: raw.sortBy,
+          alternativeOrigins: alternativeOrigins.length > 0 ? alternativeOrigins : undefined,
+        })
+        .subscribe({
+          next: (result) => {
+            this.flexibleCompareResponse.set(result);
+            this.status.set('success');
+          },
+          error: (err: unknown) => {
+            this.handleHttpError(err);
+          },
+        });
+      return;
+    }
+
     if (this.flexibleForm.invalid) {
       return;
     }
@@ -869,6 +992,7 @@ export class FlightSearchPageComponent {
       `${raw.stayDurationDays}` !== ''
         ? Number(raw.stayDurationDays)
         : null;
+    const alternativeOrigins = this.parseAlternativeOrigins(raw.alternativeOrigins);
     const payload: FlexibleFlightSearchRequest = {
       origin: extractPlaceCode(raw.origin),
       destination: extractPlaceCode(raw.destination),
@@ -880,6 +1004,7 @@ export class FlightSearchPageComponent {
         raw.maxBudget !== null && raw.maxBudget !== undefined ? Number(raw.maxBudget) : null,
       cabinClass: raw.cabinClass,
       maxStops: raw.maxStops !== null && raw.maxStops !== undefined ? Number(raw.maxStops) : null,
+      alternativeOrigins: alternativeOrigins.length > 0 ? alternativeOrigins : undefined,
     };
 
     this.prepareLoadingState();
@@ -924,6 +1049,7 @@ export class FlightSearchPageComponent {
     this.currentPage.set(1);
     this.response.set(null);
     this.flexibleResponse.set(null);
+    this.flexibleCompareResponse.set(null);
     this.compareResponse.set(null);
     this.priceTrend.set(null);
     this.errorMessage.set(null);
@@ -959,6 +1085,7 @@ export class FlightSearchPageComponent {
     this.status.set('error');
     this.response.set(null);
     this.flexibleResponse.set(null);
+    this.flexibleCompareResponse.set(null);
     this.compareResponse.set(null);
 
     if (err instanceof HttpErrorResponse) {
