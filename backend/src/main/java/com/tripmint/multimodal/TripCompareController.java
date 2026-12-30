@@ -11,13 +11,23 @@ import org.springframework.web.bind.annotation.RestController;
 public class TripCompareController {
 
 	private final TripCompareService tripCompareService;
+	private final FlexibleTripCompareService flexibleTripCompareService;
 
-	public TripCompareController(TripCompareService tripCompareService) {
+	public TripCompareController(
+			TripCompareService tripCompareService,
+			FlexibleTripCompareService flexibleTripCompareService) {
 		this.tripCompareService = tripCompareService;
+		this.flexibleTripCompareService = flexibleTripCompareService;
 	}
 
 	@PostMapping("/compare")
 	public TripCompareResponse compare(@Valid @RequestBody TripCompareRequest request) {
 		return tripCompareService.compare(request);
+	}
+
+	@PostMapping("/compare/flexible")
+	public FlexibleTripCompareResponse compareFlexible(
+			@Valid @RequestBody FlexibleTripCompareRequest request) {
+		return flexibleTripCompareService.compareFlexible(request);
 	}
 }
