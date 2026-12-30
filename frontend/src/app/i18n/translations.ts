@@ -42,6 +42,8 @@ export const FR_TRANSLATIONS = {
   // Header & Navigation
   'nav.aria': 'Navigation principale',
   'nav.search': 'Rechercher',
+  'nav.discoverMode': 'Explorer',
+  'nav.boards': 'Trip Board',
   'nav.alerts': 'Alertes',
   'nav.unreadAria': '{count} alertes non lues',
   'nav.favorites': 'Mes favoris',
@@ -210,6 +212,59 @@ export const FR_TRANSLATIONS = {
   'export.itemBaggage': 'Vérifier poids et dimensions des bagages',
   'export.itemStay': "Confirmation et adresse de l'hébergement",
   'export.itemTransfer': 'Prévoir le transfert aéroport ↔ centre-ville',
+
+  // Discover mode (US-F33)
+  'discover.title': 'Où partir avec mon budget ?',
+  'discover.subtitle': 'Saisissez votre départ et votre budget plafond : TripMint compare les destinations européennes accessibles.',
+  'discover.submit': 'Explorer les destinations',
+  'discover.loading': 'Exploration des destinations en cours...',
+  'discover.emptyTitle': 'Aucune destination sous ce budget',
+  'discover.emptyText': 'Essayez d’augmenter le budget ou d’ajouter le bus/train.',
+  'discover.errorTitle': 'Impossible d’explorer les destinations',
+  'discover.summary': '{matched} destination(s) accessible(s) sur {evaluated} évaluées',
+  'discover.exploreRoute': 'Explorer ce trajet',
+  'discover.bestMode': 'Meilleur mode',
+
+  // Flexible multimodal compare (US-F35)
+  'flexCompare.aria': 'Créneaux flexibles multi-modaux',
+  'flexCompare.emptyTitle': 'Aucun créneau multi-modal sous votre budget',
+  'flexCompare.emptyText': 'Essayez d’élargir la période, d’augmenter le budget ou d’activer un autre mode.',
+  'flexCompare.slotsSummary': '{returned} créneau(x) retenu(s) sur {evaluated} explorés',
+  'flexCompare.viewAllOptions': 'Voir toutes les options de cette date ({count})',
+  'flexCompare.partialWarning': '⚠️ {count} créneau(x) ignoré(s) suite à une indisponibilité temporaire.',
+
+  // Multi-origin flights (US-F36)
+  'search.altOriginsHint': 'Comparez jusqu’à 3 départs proches en une seule recherche',
+  'search.comparedOrigins': 'Départs comparés : {origins}',
+  'search.originBadge': 'Départ {place}',
+
+  // Trip Board / Wishlist (US-F38)
+  'board.title': 'Mes Trip Boards',
+  'board.subtitle': 'Comparez vos options favorites côte à côte et partagez-les via un lien en lecture seule.',
+  'board.createPlaceholder': 'Ex. Week-end à Lisbonne',
+  'board.createBtn': 'Créer un tableau',
+  'board.copyLink': 'Copier le lien',
+  'board.linkCopied': '✓ Lien de partage copié !',
+  'board.deleteBoard': 'Supprimer le tableau',
+  'board.removeItem': 'Retirer',
+  'board.emptyBoards': 'Aucun Trip Board pour le moment. Créez-en un pour comparer vos scénarios.',
+  'board.emptyItems': 'Ce tableau est vide. Ajoutez des options depuis vos résultats de recherche.',
+  'board.publicBadge': 'Vue partagée · Lecture seule',
+  'board.publicError': 'Ce tableau partagé est introuvable ou a été supprimé.',
+  'board.loading': 'Chargement...',
+  'board.colOption': 'Option',
+  'board.colMode': 'Mode',
+  'board.colRoute': 'Trajet & dates',
+  'board.colPrice': 'Prix total',
+  'board.colDuration': 'Durée',
+  'board.colStops': 'Escales',
+  'board.colCo2': 'CO₂',
+  'board.colAction': 'Action',
+  'board.addBtn': '📌 Ajouter au Trip Board',
+  'board.addedDone': '✓ Ajouté au Trip Board !',
+  'board.addError': 'Impossible d’ajouter au Trip Board.',
+  'board.defaultTitle': 'Mes idées voyage',
+  'board.book': 'Réserver',
 
   // Flight search page
   'search.formAria': 'Formulaire de recherche unifié',

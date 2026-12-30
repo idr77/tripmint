@@ -6,7 +6,7 @@
 | **User Stories couvertes** | `US-F34` (`#37`), `US-F39` (`#42`), `US-F40` (`#43`), `US-F41` (`#44`), `US-F42` (`#45`) |
 | **EPIC Technique associée** | `EPIC-T12` (`US-T43` → `US-T47`) |
 | **Dépendances** | `EPIC-F3` (`GET /api/v1/pricing/trends`), `EPIC-F7`/`EPIC-F8` (`POST /api/v1/trips/compare`), `EPIC-F9` (i18n FR/EN) |
-| **Statut** | 🟡 Spécifié & en cours d'implémentation (`feature/epic-f10-decision-aid`) |
+| **Statut** | 🟡 Vague 1 livrée (`feature/epic-f10-decision-aid`) · Vague 2 en cours (`feature/epic-f10-wave2`) |
 
 ---
 
@@ -110,3 +110,44 @@ Compléter le comparateur multi-modal et la recherche de vols avec **5 briques d
 | **`US-T45`** | `US-F40` | `hidden-costs.utils.ts`, `HiddenCostsBarComponent`, intégration multi-modal & vols dates fixes (prix réaliste, re-tri, filtrage `maxBudget`) & tests |
 | **`US-T46`** | `US-F41` | `multimodal-filters.utils.ts`, `MultimodalFiltersBarComponent`, chaînage avec coûts cachés dans `TripCompareResultsComponent` & tests |
 | **`US-T47`** | `US-F42` | `ics-export.utils.ts` (RFC 5545), `TripExportChecklistComponent` (export + checklist persistée), intégration dans les deux tiroirs détail & tests |
+
+---
+
+## 5. Vague 2 — `US-F33`, `US-F35`, `US-F36`, `US-F37`, `US-F38`
+
+### 5.1 `US-F33` / `US-T50` — Mode Découverte « Où partir avec mon budget ? » (`#36`)
+* Endpoint public `POST /api/v1/discover` (`DiscoverController` → `DiscoverService` sans `@Transactional`).
+* Catalogue curaté de 10 destinations européennes majeures (`LON`, `LIS`, `BCN`, `MAD`, `ROM`, `AMS`, `BER`, `MIL`, `NCE`, `MRS`), excluant `origin` et borné à **8 destinations max** par requête.
+* Parallélisation via Virtual Threads bornés (`Semaphore(4)`), appelant `TripCompareService.compare(...)` par destination.
+* Conserve la meilleure option sous `maxBudget` et trie par prix croissant (ou score selon `sortBy`).
+* UI Angular `/discover` : formulaire compact + grille de destinations avec lien « Explorer ce trajet » pré-remplissant `/search`.
+
+### 5.2 `US-F35` / `US-T51` — Dates flexibles multi-modales (`#38`)
+* Endpoint public `POST /api/v1/trips/compare/flexible` (`TripCompareController` → `FlexibleTripCompareService` sans `@Transactional`).
+* Réutilise `FlexibleDateWindowGenerator` (max 7 créneaux) + `TripCompareService.compare(...)` par créneau.
+* Tolère les échecs partiels (throw si 100 % des créneaux échouent), calcule `budgetDelta` et `matchingOptionsCount`.
+* UI Angular : pills `Avion`/`Train`/`Bus`/`+ Hébergement` disponibles sur l'onglet `Dates flexibles` (avion seul par défaut), affichage via `FlexibleCompareResultsComponent` avec bouton « Voir toutes les options de cette date ».
+
+### 5.3 `US-F36` / `US-T52` — Recherche multi-origines vols fixes & flexibles (`#39`)
+* Ajout rétrocompatible de `alternativeOrigins` (normalisé 3 lettres majuscules, max 3, dédupliqué, excluant `origin` et `destination`) sur `FlightSearchRequest` et `FlexibleFlightSearchRequest`, et `originCodes` sur `SearchMeta` et `FlexibleSearchMeta`.
+* `FlightSearchService` : fan-out concurrent en Virtual Threads bornés (`Semaphore(4)`) lorsque `originCodes.size() > 1`, déduplication par `id`, tri `CHEAPEST_THEN_FASTEST`, tolérance aux échecs partiels.
+* `FlexibleFlightSearchService` : interroge toutes les origines par créneau et retient la meilleure offre globale (avec l'aéroport réel gagnant).
+* UI Angular : champ `Autres départs` accessible aussi en vols fixes seuls et en dates flexibles, avec badges « Départs comparés » et « Départ XXX ».
+
+### 5.4 `US-F37` / `US-T48` — Alertes hors application (`AFTER_COMMIT`, `#40`)
+* `PriceAlertCreatedEvent` publié par `InAppAlertNotifier` (`@Primary`) après `priceAlertRepository.save(alert)`.
+* `WebhookAlertNotifier` (`@ConditionalOnProperty("tripmint.alert.webhook.enabled", havingValue="true")`) implémente `AlertNotifier` (OCP) et écoute `@TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)` pour garantir **zéro I/O HTTP pendant la transaction JDBC** (`ADR-05`).
+* Payload JSON structuré (`channel`: `EMAIL` | `WEB_PUSH` | `WEBHOOK`), erreurs HTTP attrapées et loguées en `WARN`.
+
+### 5.5 `US-F38` / `US-T49` — Partage & comparateur de scénarios « Trip Board / Wishlist » (`#41`)
+* Migration Flyway `V7__create_trip_boards.sql` (`trip_boards` + `trip_board_items`, SQL standard H2 `MODE=PostgreSQL` + PostgreSQL 18).
+* API `com.tripmint.board` : `GET/POST /api/v1/boards`, `POST/DELETE /api/v1/boards/{boardId}/items[/{itemId}]`, `DELETE /api/v1/boards/{boardId}` (isolation propriétaire, max 10 boards/user, max 6 items/board) et `GET /api/v1/boards/public/{shareToken}` (public lecture seule).
+* UI Angular : `/boards` (protégé `authGuard`), `/boards/shared/:token` (public lecture seule), et bouton « Ajouter au Trip Board » dans `TripCompareResultsComponent`.
+
+| US Tech | Sert | Contenu |
+| :--- | :---: | :--- |
+| **`US-T48`** | `US-F37` | `PriceAlertCreatedEvent`, `AlertWebhookProperties`, `WebhookAlertNotifier` (`AFTER_COMMIT`, `RestClient`), `InAppAlertNotifier` (`@Primary`) + tests `MockRestServiceServer` & intégration |
+| **`US-T49`** | `US-F38` | Migration `V7__create_trip_boards.sql`, package `com.tripmint.board`, service/pages `/boards` & `/boards/shared/:token`, bouton d'ajout dans les résultats + tests |
+| **`US-T50`** | `US-F33` | Package `com.tripmint.discover` (Virtual Threads `Semaphore(4)`), service/page `/discover` + lien nav `Explorer` + tests |
+| **`US-T51`** | `US-F35` | `FlexibleTripCompareRequest/Slot/Response/Service`, endpoint `POST /api/v1/trips/compare/flexible`, `FlexibleCompareResultsComponent` + pills flexibles + tests |
+| **`US-T52`** | `US-F36` | `alternativeOrigins`/`originCodes` rétrocompatibles sur vols fixes & flexibles (fan-out Virtual Threads) + champ UI & badges + tests |

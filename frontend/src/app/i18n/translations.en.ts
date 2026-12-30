@@ -42,6 +42,8 @@ export const EN_TRANSLATIONS: Readonly<Record<TranslationKey, string>> = {
   // Header & Navigation
   'nav.aria': 'Main navigation',
   'nav.search': 'Search',
+  'nav.discoverMode': 'Explore',
+  'nav.boards': 'Trip Board',
   'nav.alerts': 'Alerts',
   'nav.unreadAria': '{count} unread alerts',
   'nav.favorites': 'Saved searches',
@@ -209,6 +211,59 @@ export const EN_TRANSLATIONS: Readonly<Record<TranslationKey, string>> = {
   'export.itemBaggage': 'Check baggage weight and dimensions',
   'export.itemStay': 'Accommodation confirmation and address',
   'export.itemTransfer': 'Plan airport ↔ city center transfer',
+
+  // Discover mode (US-F33)
+  'discover.title': 'Where can I go on my budget?',
+  'discover.subtitle': 'Enter your origin and max budget: TripMint compares reachable European destinations.',
+  'discover.submit': 'Explore destinations',
+  'discover.loading': 'Exploring destinations...',
+  'discover.emptyTitle': 'No destinations under this budget',
+  'discover.emptyText': 'Try raising your budget or enabling bus/train.',
+  'discover.errorTitle': 'Unable to explore destinations',
+  'discover.summary': '{matched} reachable destination(s) out of {evaluated} evaluated',
+  'discover.exploreRoute': 'Explore this route',
+  'discover.bestMode': 'Best mode',
+
+  // Flexible multimodal compare (US-F35)
+  'flexCompare.aria': 'Flexible multimodal windows',
+  'flexCompare.emptyTitle': 'No multimodal window under your budget',
+  'flexCompare.emptyText': 'Try widening your date window, raising your budget, or enabling another mode.',
+  'flexCompare.slotsSummary': '{returned} window(s) matched out of {evaluated} explored',
+  'flexCompare.viewAllOptions': 'View all options for this date ({count})',
+  'flexCompare.partialWarning': '⚠️ {count} window(s) skipped due to temporary unavailability.',
+
+  // Multi-origin flights (US-F36)
+  'search.altOriginsHint': 'Compare up to 3 nearby origins in a single search',
+  'search.comparedOrigins': 'Origins compared: {origins}',
+  'search.originBadge': 'From {place}',
+
+  // Trip Board / Wishlist (US-F38)
+  'board.title': 'My Trip Boards',
+  'board.subtitle': 'Compare your favorite options side by side and share them via a read-only link.',
+  'board.createPlaceholder': 'e.g. Lisbon weekend',
+  'board.createBtn': 'Create board',
+  'board.copyLink': 'Copy link',
+  'board.linkCopied': '✓ Share link copied!',
+  'board.deleteBoard': 'Delete board',
+  'board.removeItem': 'Remove',
+  'board.emptyBoards': 'No Trip Boards yet. Create one to compare scenarios.',
+  'board.emptyItems': 'This board is empty. Add options from your search results.',
+  'board.publicBadge': 'Shared view · Read only',
+  'board.publicError': 'This shared board could not be found or was deleted.',
+  'board.loading': 'Loading...',
+  'board.colOption': 'Option',
+  'board.colMode': 'Mode',
+  'board.colRoute': 'Route & dates',
+  'board.colPrice': 'Total price',
+  'board.colDuration': 'Duration',
+  'board.colStops': 'Stops',
+  'board.colCo2': 'CO₂',
+  'board.colAction': 'Action',
+  'board.addBtn': '📌 Add to Trip Board',
+  'board.addedDone': '✓ Added to Trip Board!',
+  'board.addError': 'Unable to add to Trip Board.',
+  'board.defaultTitle': 'My trip ideas',
+  'board.book': 'Book',
 
   // Flight search page
   'search.formAria': 'Unified search form',

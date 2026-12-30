@@ -56,7 +56,7 @@ Aucune fonctionnalité n'est codée « par la technique ». Chaque livraison sui
 | **EPIC-F6** | **V3.1 / V4** | Transverse | Refonte UX/UI « Esprit Vacances » & navigation épurée | `P1` | `M` | [PRD-F6.md](prd/PRD-F6.md) | 🟡 Implémenté (`feature/epic-f6-vacation-ui` — `US-F19`, `US-F20` livrées) |
 | **EPIC-F7** | **V4** | P4++ | Vue de recherche unifiée (Avion, Train, Bus & options d'hébergement) | `P1` | `L` | [PRD-F7.md](prd/PRD-F7.md) | 🟡 Implémenté (`feature/epic-f7-unified-search`) |
 | **EPIC-F8** | **V5** | Partenariats | Connecteurs APIs réelles (Trains Navitia/SNCF, Bus, Hébergements multi-offres) & impacts UI | `P2` | `L` | [PRD-F8.md](prd/PRD-F8.md) | 🟡 Implémenté (`feature/epic-f8-real-api-adapters`) |
-| **EPIC-F10** | **V6+** | Idées produit | Évolutions fonctionnelles & aide à la décision (backlog à prioriser) | `À définir` | `L` | [PRD-F10.md](prd/PRD-F10.md) | 🟡 En cours (`feature/epic-f10-decision-aid` — `US-F34`/`F39`/`F40`/`F41`/`F42`) |
+| **EPIC-F10** | **V6+** | Idées produit | Évolutions fonctionnelles & aide à la décision (Vague 1 + Vague 2) | `À définir` | `L` | [PRD-F10.md](prd/PRD-F10.md) | 🟡 En cours (`feature/epic-f10-wave2` — `US-F33` → `US-F42`) |
 
 ---
 
@@ -316,6 +316,11 @@ Aucune fonctionnalité n'est codée « par la technique ». Chaque livraison sui
 | **US-T45** | `hidden-costs.utils.ts`, `HiddenCostsBarComponent`, recalcul prix réaliste + re-tri + filtrage `maxBudget` (multi-modal & vols fixes) + tests | `US-F40` | `M` | 🟡 Implémenté (`feature/epic-f10-decision-aid`) |
 | **US-T46** | `multimodal-filters.utils.ts`, `MultimodalFiltersBarComponent`, chaînage filtres + coûts cachés + état vide dédié + tests | `US-F41` | `M` | 🟡 Implémenté (`feature/epic-f10-decision-aid`) |
 | **US-T47** | `ics-export.utils.ts` (RFC 5545), `TripExportChecklistComponent` (export `.ics` + checklist `localStorage`), intégration tiroirs détail + tests | `US-F42` | `M` | 🟡 Implémenté (`feature/epic-f10-decision-aid`) |
+| **US-T48** | `PriceAlertCreatedEvent`, `AlertWebhookProperties`, `WebhookAlertNotifier` (`AFTER_COMMIT`), `InAppAlertNotifier` (`@Primary`) + tests | `US-F37` | `M` | ⚪ À faire |
+| **US-T49** | Flyway `V7__create_trip_boards.sql`, package `com.tripmint.board`, pages `/boards` & `/boards/shared/:token`, bouton d'ajout + tests | `US-F38` | `L` | ⚪ À faire |
+| **US-T50** | Package `com.tripmint.discover` (Virtual Threads `Semaphore(4)`), `POST /api/v1/discover`, page `/discover` + tests | `US-F33` | `M` | ⚪ À faire |
+| **US-T51** | `FlexibleTripCompareRequest/Slot/Response/Service`, `POST /api/v1/trips/compare/flexible`, `FlexibleCompareResultsComponent` + tests | `US-F35` | `M` | ⚪ À faire |
+| **US-T52** | `alternativeOrigins`/`originCodes` rétrocompatibles sur vols fixes & flexibles (fan-out Virtual Threads) + champ UI & badges + tests | `US-F36` | `M` | ⚪ À faire |
 
 ---
 
