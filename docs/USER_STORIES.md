@@ -348,18 +348,18 @@ Aucune fonctionnalité n'est codée « par la technique ». Chaque livraison sui
 
 ### EPIC-F11 — Intelligence, Multi-étapes, Collaboratif & Performance *(V7 · Planifié)*
 
-> **Périmètre planifié ([PRD-F11.md](prd/PRD-F11.md)) :** 8 pistes priorisées en 2 vagues parallélisables. Les numéros d'issues GitHub seront renseignés après exécution de `gh issue create` (CLI non authentifiée lors de la planification).
+> **Périmètre planifié ([PRD-F11.md](prd/PRD-F11.md)) :** 8 pistes priorisées en 2 vagues parallélisables, liées aux issues GitHub `#46` → `#53` et rattachées aux Projects v2 `TripMint` (`#6`) & `TripMint Features` (`#5`).
 
 | ID | User Story fonctionnelle | Issue GitHub | Priorité | Charge | Statut |
 | :--- | :--- | :---: | :---: | :---: | :--- |
-| **US-F43** | **Assistant de recherche en langage naturel :** saisir une phrase libre FR/EN pour pré-remplir automatiquement `/search` ou `/discover` (parseur déterministe + extension LLM `QueryParserStrategy`). | À créer | `P1` | `M` | ⚪ Planifié |
-| **US-F44** | **Itinéraires multi-étapes (« Multi-city / Road-trip ») :** enchaîner 2 à 4 tronçons séquentiels avec budget global et export `.ics` unifié. | À créer | `P2` | `L` | ⚪ Planifié |
-| **US-F45** | **Carte interactive des destinations (`/discover`) :** marqueurs colorés par prix, filtres *Train direct < 4 h* / *Soleil* et pré-remplissage `/search` au clic. | À créer | `P1` | `M` | ⚪ Planifié |
-| **US-F46** | **Alertes intelligentes & résumé hebdomadaire :** règle « plus bas des 30 j », prix cible par mode (`TRAIN`/`FLIGHT`/`BUS`) et digest hebdomadaire `AFTER_COMMIT`. | À créer | `P1` | `M` | ⚪ Planifié |
-| **US-F47** | **Voyage en groupe & vote sur Trip Board :** votes 👍/👎 avec pseudo sur `/boards/shared/:token` sans compte obligatoire et mise en avant de l'option gagnante. | À créer | `P1` | `M` | ⚪ Planifié |
-| **US-F48** | **Budget séjour complet (activités & restauration) :** estimation journalière par destination et gamme (toggle optionnel recalculant le coût total). | À créer | `P2` | `S` | ⚪ Planifié |
-| **US-F49** | **Mode PWA / Hors-ligne & performance bundle :** lazy-loading de toutes les routes (`initial < 500 kB`) et consultation hors ligne des Trip Boards, checklists et `.ics`. | À créer | `P1` | `M` | ⚪ Planifié |
-| **US-F50** | **Observabilité & qualité des tarifs live :** suivi des quotas API (`SerpAPI`/`Travelpayouts`), taux cache hit, fraîcheur, fallbacks et alerte 80 % quota. | À créer | `P2` | `M` | ⚪ Planifié |
+| **US-F43** | **Assistant de recherche en langage naturel :** saisir une phrase libre FR/EN pour pré-remplir automatiquement `/search` ou `/discover` (parseur déterministe + extension LLM `QueryParserStrategy`). | `#46` | `P1` | `M` | ⚪ Planifié |
+| **US-F44** | **Itinéraires multi-étapes (« Multi-city / Road-trip ») :** enchaîner 2 à 4 tronçons séquentiels avec budget global et export `.ics` unifié. | `#47` | `P2` | `L` | ⚪ Planifié |
+| **US-F45** | **Carte interactive des destinations (`/discover`) :** marqueurs colorés par prix, filtres *Train direct < 4 h* / *Soleil* et pré-remplissage `/search` au clic. | `#48` | `P1` | `M` | ⚪ Planifié |
+| **US-F46** | **Alertes intelligentes & résumé hebdomadaire :** règle « plus bas des 30 j », prix cible par mode (`TRAIN`/`FLIGHT`/`BUS`) et digest hebdomadaire `AFTER_COMMIT`. | `#49` | `P1` | `M` | ⚪ Planifié |
+| **US-F47** | **Voyage en groupe & vote sur Trip Board :** votes 👍/👎 avec pseudo sur `/boards/shared/:token` sans compte obligatoire et mise en avant de l'option gagnante. | `#50` | `P1` | `M` | ⚪ Planifié |
+| **US-F48** | **Budget séjour complet (activités & restauration) :** estimation journalière par destination et gamme (toggle optionnel recalculant le coût total). | `#51` | `P2` | `S` | ⚪ Planifié |
+| **US-F49** | **Mode PWA / Hors-ligne & performance bundle :** lazy-loading de toutes les routes (`initial < 500 kB`) et consultation hors ligne des Trip Boards, checklists et `.ics`. | `#52` | `P1` | `M` | ⚪ Planifié |
+| **US-F50** | **Observabilité & qualité des tarifs live :** suivi des quotas API (`SerpAPI`/`Travelpayouts`), taux cache hit, fraîcheur, fallbacks et alerte 80 % quota. | `#53` | `P2` | `M` | ⚪ Planifié |
 
 ### EPIC-T13 — Implémentation Technique d'`EPIC-F11` *(V7 · Planifié)*
 

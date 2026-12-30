@@ -3,7 +3,7 @@
 | Champ | Valeur |
 | :--- | :--- |
 | **EPIC Fonctionnelle** | `EPIC-F11` — Expérience augmentée, planification de groupe, multi-étapes & robustesse produit (Jalon **V7**) |
-| **User Stories couvertes** | `US-F43` → `US-F50` (issues GitHub à créer — voir commandes `gh issue create`) |
+| **User Stories couvertes** | `US-F43` (`#46`), `US-F44` (`#47`), `US-F45` (`#48`), `US-F46` (`#49`), `US-F47` (`#50`), `US-F48` (`#51`), `US-F49` (`#52`), `US-F50` (`#53`) |
 | **EPIC Technique associée** | `EPIC-T13` (`US-T53` → `US-T60`) |
 | **Dépendances** | `EPIC-F10` (`PRD-F10.md` — vagues 1 & 2 livrées sur `feature/epic-f10-wave2`) |
 | **Statut** | ⚪ Planifié — prêt pour découpage et implémentation en 2 vagues |
