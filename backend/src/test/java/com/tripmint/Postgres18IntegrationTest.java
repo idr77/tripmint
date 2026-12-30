@@ -144,13 +144,14 @@ class Postgres18IntegrationTest {
 		List<String> appliedVersions = jdbcTemplate.queryForList(
 				"SELECT version FROM flyway_schema_history WHERE success = true ORDER BY installed_rank",
 				String.class);
-		assertThat(appliedVersions).containsExactly("1", "2", "3", "4", "5", "6");
+		assertThat(appliedVersions).containsExactly("1", "2", "3", "4", "5", "6", "7");
 
 		List<String> tables = jdbcTemplate.queryForList(
 				"SELECT table_name FROM information_schema.tables WHERE table_schema = 'public'",
 				String.class);
 		assertThat(tables).contains(
-				"search_logs", "price_snapshots", "users", "saved_searches", "price_alerts");
+				"search_logs", "price_snapshots", "users", "saved_searches", "price_alerts",
+				"trip_boards", "trip_board_items");
 
 		List<String> indexes = jdbcTemplate.queryForList(
 				"SELECT indexname FROM pg_indexes WHERE schemaname = 'public'",
@@ -160,7 +161,9 @@ class Postgres18IntegrationTest {
 				"idx_search_logs_user_created",
 				"idx_price_snapshots_route_date",
 				"idx_saved_searches_user_active",
-				"idx_price_alerts_user_unread");
+				"idx_price_alerts_user_unread",
+				"idx_trip_boards_user_created",
+				"idx_trip_board_items_board");
 
 		List<String> foreignKeys = jdbcTemplate.queryForList(
 				"SELECT pg_get_constraintdef(oid) FROM pg_constraint WHERE contype = 'f'",

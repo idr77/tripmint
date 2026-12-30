@@ -1,5 +1,5 @@
 import { Component, computed, effect, HostListener, inject, input, signal } from '@angular/core';
-import { catchError, of } from 'rxjs';
+import { catchError, of, switchMap } from 'rxjs';
 import { I18nService } from '../../i18n/i18n.service';
 import { PriceTrendResponse } from '../../models/pricing.model';
 import {
@@ -8,7 +8,9 @@ import {
   TripCompareOption,
   TripCompareResponse,
 } from '../../models/trip-compare.model';
+import { AuthService } from '../../services/auth.service';
 import { PricingService } from '../../services/pricing.service';
+import { TripBoardService } from '../../services/trip-board.service';
 import {
   formatDuration,
   formatPlaceLabel,
@@ -47,6 +49,8 @@ import { TripExportChecklistComponent } from './trip-export-checklist.component'
 })
 export class TripCompareResultsComponent {
   private readonly pricingService = inject(PricingService);
+  private readonly tripBoardService = inject(TripBoardService);
+  protected readonly authService = inject(AuthService);
   protected readonly i18n = inject(I18nService);
   readonly response = input.required<TripCompareResponse>();
   protected readonly pageSize = 10;
@@ -57,6 +61,7 @@ export class TripCompareResultsComponent {
   protected readonly selectedOptionId = signal<string | null>(null);
   protected readonly selectedStayId = signal<string | null>(null);
   protected readonly selectedOptionTrend = signal<PriceTrendResponse | null>(null);
+  protected readonly boardAddStatus = signal<'idle' | 'saving' | 'added' | 'error'>('idle');
   protected readonly hiddenCosts = signal<HiddenCostsConfig>(DEFAULT_HIDDEN_COSTS);
   protected readonly filters = signal<MultimodalFilters>(DEFAULT_MULTIMODAL_FILTERS);
 
@@ -342,11 +347,54 @@ export class TripCompareResultsComponent {
   protected closeDetail(): void {
     this.selectedOptionId.set(null);
     this.selectedOptionTrend.set(null);
+    this.boardAddStatus.set('idle');
   }
 
   protected openDetail(option: TripCompareOption): void {
     this.selectedOptionId.set(option.id);
+    this.boardAddStatus.set('idle');
     this.loadTrendForOption(option);
+  }
+
+  protected addSelectedToBoard(option: TripCompareOption): void {
+    if (!this.authService.isAuthenticated()) {
+      return;
+    }
+    const meta = this.response().meta;
+    const totalPrice = this.detailTotalPrice() ?? option.totalTripPrice;
+    const origin = (option.originCode || meta.origin).trim().toUpperCase();
+    const bookingUrl = option.bookingLinks[0]?.url ?? null;
+    this.boardAddStatus.set('saving');
+    this.tripBoardService
+      .listBoards()
+      .pipe(
+        switchMap((boards) =>
+          boards.length > 0
+            ? of(boards[0])
+            : this.tripBoardService.createBoard({ title: this.i18n.t('board.defaultTitle') }),
+        ),
+        switchMap((board) =>
+          this.tripBoardService.addItem(board.id, {
+            label: `${option.carrierName} — ${formatPlaceLabel(origin, this.i18n.locale())} → ${formatPlaceLabel(meta.destination, this.i18n.locale())}`,
+            mode: option.mode,
+            origin,
+            destination: meta.destination,
+            departureDate: meta.departureDate,
+            returnDate: meta.returnDate,
+            carrierName: option.carrierName,
+            totalPrice,
+            currency: option.currency,
+            durationMinutes: option.totalDurationMinutes,
+            stops: option.stops,
+            co2Kg: option.estimatedCo2Kg ?? null,
+            bookingUrl,
+          }),
+        ),
+      )
+      .subscribe({
+        next: () => this.boardAddStatus.set('added'),
+        error: () => this.boardAddStatus.set('error'),
+      });
   }
 
   private loadTrendForOption(option: TripCompareOption): void {

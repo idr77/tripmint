@@ -293,6 +293,22 @@
             </div>
           }
 
+          @if (authService.isAuthenticated()) {
+            <div class="detail-section">
+              <button
+                type="button"
+                class="tm-btn tm-btn-secondary"
+                [disabled]="boardAddStatus() === 'saving'"
+                (click)="addSelectedToBoard(detail)"
+              >
+                {{ boardAddStatus() === 'added' ? i18n.t('board.addedDone') : i18n.t('board.addBtn') }}
+              </button>
+              @if (boardAddStatus() === 'error') {
+                <p class="option-meta">{{ i18n.t('board.addError') }}</p>
+              }
+            </div>
+          }
+
           <app-trip-export-checklist
             [tripId]="detail.id"
             [title]="detail.carrierName + ' — ' + formatPlaceLabel(res.meta.origin, i18n.locale()) + ' → ' + formatPlaceLabel(res.meta.destination, i18n.locale())"
